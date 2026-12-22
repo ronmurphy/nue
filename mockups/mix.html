@@ -1,0 +1,22 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const bg='linear-gradient(170deg,#3c3a5e,#1d4a4a 55%,#0d1c22)';
+const grp=(name,a,s=38,b='')=>`<span style="width:${s}px;height:${s}px;border-radius:32%;background:#ffffff2b;display:inline-grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.map(n=>ic(n,s*.36)).join('')}</span>`;
+const cell=(n,b='')=>`<div class=row style="gap:10px;height:58px">${ic(n,38)}<span style="font-size:15.5px">${n}${b?` <small style="color:#ffd479">${b}</small>`:''}</span></div>`;
+const gcell=(n,a,b='')=>`<div class=row style="gap:10px;height:58px">${grp(n,a)}<span style="font-size:15.5px">${n}${b?` <small style="color:#ffd479">${b}</small>`:''}</span></div>`;
+const S=['Messages','Discord','Mail','Contacts'],M=['Music','Gallery','Camera','Files'],W=['Notes','Drive','Calendar','Calculator'];
+const grid=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px">${gcell('Media',M)+gcell('Work',W)+cell('Maps')+cell('Notes')+cell('Camera')+cell('Music')+cell('Chrome')+cell('Phone')+gcell('Social',S,'3')+cell('Messages','2')}</div>`;
+const clock='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:44px;font-weight:300;line-height:1">9:41</span><span style="text-align:right;font-size:14px">Tue 22 Dec<br>41° cloudy</span></div>';
+const agenda='<small>TODAY</small><div style="line-height:1.8"><b>11:30</b> Dentist<br><b>14:00</b> Call with Alex<br><b>18:30</b> Dinner</div>';
+const music=`<div style="display:flex;gap:12px;align-items:center">${ic('Music',46)}<div style="flex:1"><b>Night Drive</b><br><small>Paused</small></div><span style="font-size:20px">◀◀ ▶ ▶▶</span></div>`;
+const card=(h,x='')=>`<div class=card style="margin-bottom:8px;${x}">${h}</div>`;
+const low=strip(-1,'right',356,13.2);
+page('nue, round 2: B and C mixed, with groups',[
+phone('E. Two columns, widgets on top','Widgets start right under the status bar at full width, and can be resized. Ten favourites or groups sit low, by your thumb. Search is off.',bg,
+ at('left:14px;right:14px;top:34px',card(clock)+card(agenda)+card(music))+at('left:20px;top:420px;width:296px',grid)+low),
+phone('F. One column, widgets on top','B’s bigger rows with room for notification text. Fewer fit, so groups do more of the work. Search is off.',bg,
+ at('left:14px;right:14px;top:34px',card(clock)+card(agenda))+at('left:24px;top:308px;width:285px',[row('Maps'),`<div class=row>${grp('',M,40)}<div class=t><b>Media</b></div></div>`,row('Camera'),row('Chrome'),row('Phone'),`<div class=row>${grp('',S,40)}<div class=t><b>Social</b><small>Discord, Mail</small></div><u>3</u></div>`,row('Messages','Sam: running ten minutes late','2')].join(''))+low),
+phone('G. Widgets above and below','As E, with a second widget spot at the bottom where search would be. The bottom spot holds a widget, the search bar or nothing.',bg,
+ at('left:14px;right:14px;top:34px',card(clock)+card(agenda))+at('left:20px;top:338px;width:296px',grid)+at('left:14px;right:14px;bottom:18px',card(music,'margin:0'))+strip(-1,'right',290,13.2)),
+phone('H. Opening a group','However high the group sits, it opens at the bottom under your thumb. Tap an app, or press, slide and let go in one movement.',bg,
+ at('left:0;right:0;top:0;bottom:0;opacity:.28',at('left:14px;right:14px;top:34px',card(clock)+card(agenda)+card(music))+at('left:20px;top:420px;width:296px',grid))+at('left:12px;right:12px;bottom:22px',`<div class=card style="background:#3f6468;padding:16px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="font-size:19px">Media</b><span>＋ Add</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">${['Gallery','Files','Discord','Drive','Music','Camera'].map(n=>cell(n)).join('')}</div></div>`))])
+</script>

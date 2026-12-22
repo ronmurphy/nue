@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package dev.victorialauncher.data
+
+/** What nue adds to the home screen, kept together so it travels as one value. */
+data class NueSettings(
+    /** Favorites side by side (2) or one under another (1). */
+    val columns: Int = 2,
+    /** Apps rest at the bottom of the screen, by the thumb, whatever is above them. */
+    val lowFavorites: Boolean = true,
+    /** A group opens in a panel at the bottom instead of unfolding where it is. */
+    val groupPanel: Boolean = true,
+    /** A search bar at the very bottom of the home screen. */
+    val searchBar: Boolean = false,
+    val showWidgets: Boolean = true,
+    /** Widgets switched off but kept, with their settings and place. */
+    val hiddenWidgets: Set<Int> = emptySet(),
+) {
+    /** Two columns leave no room to unfold a group in place, so they always use the panel. */
+    val opensInPanel: Boolean get() = groupPanel || columns == 2
+
+    fun shown(widgetIds: List<Int>): List<Int> =
+        if (showWidgets) widgetIds.filter { it !in hiddenWidgets } else emptyList()
+}
+
+/** What the settings screen needs to show and change [NueSettings]. */
+class LayoutSettings(
+    val nue: NueSettings,
+    /** Every widget on the home screen with its name, hidden ones too. */
+    val homeWidgets: List<Pair<Int, String>>,
+    val onUpdate: ((NueSettings) -> NueSettings) -> Unit,
+)
