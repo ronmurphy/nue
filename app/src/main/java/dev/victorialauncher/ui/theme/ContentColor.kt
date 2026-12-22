@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.theme
 
+import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.Parcel
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -48,11 +50,7 @@ fun rememberWallpaperIsLight(): Boolean {
             val colors = runCatching {
                 manager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
             }.getOrNull()
-            wallpaperIsLight = colors != null && wallpaperLuminance(
-                colors.primaryColor.luminance(),
-                colors.secondaryColor?.luminance(),
-                colors.tertiaryColor?.luminance(),
-            ) > LIGHT_WALLPAPER
+            wallpaperIsLight = colors != null && luminanceOf(colors) > LIGHT_WALLPAPER
         }
         refresh()
 
@@ -70,12 +68,48 @@ fun rememberWallpaperIsLight(): Boolean {
 internal const val LIGHT_WALLPAPER = 0.35f
 
 /**
- * How light a wallpaper is from its three main colors, the first counting double. The first
- * alone called a pale picture with a mid-blue sky dark, and white text vanished on it.
+ * How light the wallpaper is over its whole area.
+ *
+ * The three colors Android names are picked for being vivid, not for covering much: a picture
+ * that is mostly pale cloud can be named after its ivy. The full list, with how much of the
+ * picture each color covers, is only in the parcel form, so it is read from there; if that
+ * ever changes shape the named colors are used instead.
  */
-internal fun wallpaperLuminance(primary: Float, secondary: Float?, tertiary: Float?): Float {
-    val others = listOfNotNull(secondary, tertiary)
-    return (primary * 2f + others.sum()) / (2f + others.size)
+private fun luminanceOf(colors: WallpaperColors): Float {
+    val parcel = Parcel.obtain()
+    val ints = try {
+        colors.writeToParcel(parcel, 0)
+        val size = parcel.dataSize() / 4
+        parcel.setDataPosition(0)
+        IntArray(size) { parcel.readInt() }
+    } catch (_: RuntimeException) {
+        IntArray(0)
+    } finally {
+        parcel.recycle()
+    }
+    val named = listOfNotNull(colors.primaryColor, colors.secondaryColor, colors.tertiaryColor)
+    return coverageLuminance(ints) { Color(it).luminance() }
+        ?: named.map { it.luminance() }.average().toFloat()
+}
+
+/**
+ * The average luminance, by area, of a parcelled WallpaperColors: a count and that many named
+ * colors, a count and that many color and area pairs, then the hints. Null when it is not that.
+ */
+internal fun coverageLuminance(ints: IntArray, luminance: (Int) -> Float): Float? {
+    val named = ints.firstOrNull()?.takeIf { it in 1..ints.size } ?: return null
+    val pairs = ints.getOrNull(1 + named)?.takeIf { it in 1..ints.size } ?: return null
+    val first = 2 + named
+    if (first + pairs * 2 + 1 != ints.size) return null
+    var area = 0.0
+    var sum = 0.0
+    for (i in 0 until pairs) {
+        val covers = ints[first + i * 2 + 1]
+        if (covers < 0) return null
+        area += covers
+        sum += covers.toDouble() * luminance(ints[first + i * 2])
+    }
+    return if (area > 0.0) (sum / area).toFloat() else null
 }
 
 /** A deep shade of the wallpaper's color on a light wallpaper, a pale one on a dark. */
