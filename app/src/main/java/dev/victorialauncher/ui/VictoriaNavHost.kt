@@ -441,7 +441,8 @@ fun VictoriaNavHost(
     val hasCustomLayout by app.prefs.hasCustomLayout.collectAsState(initial = true)
     val hasCustomFavoritesTop by app.prefs.hasCustomFavoritesTop.collectAsState(initial = true)
     var settingsTick by remember { mutableIntStateOf(0) }
-    val contentColor = rememberContentColor(textColorMode, textColorCustom)
+    val nue by app.prefs.nue.collectAsState(initial = NueSettings())
+    val contentColor = rememberContentColor(textColorMode, textColorCustom, nue.letterStyle)
     val homeIconOverrides by app.prefs.homeIconOverrides.collectAsState(initial = emptyMap())
 
     // The status bar icons were always light, which a light wallpaper swallows (#229). Over the
@@ -592,7 +593,6 @@ fun VictoriaNavHost(
         }
     }
 
-    val nue by app.prefs.nue.collectAsState(initial = NueSettings())
     val settings = HomeSettings(
         iconSizeDp = iconSizeDp,
         labelSizeSp = labelSizeSp,

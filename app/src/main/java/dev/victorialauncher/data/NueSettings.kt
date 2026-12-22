@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+/** How text over the wallpaper is kept readable. The text color setting, unless Auto, still picks the color. */
+enum class LetterStyle {
+    /** Dark or light, whichever reads on the wallpaper. */
+    PLAIN,
+    /** A shade of the wallpaper's own color with a soft edge. */
+    GLOW,
+    /** White with a dark edge, whatever the wallpaper. */
+    EDGE,
+    /** As [GLOW], with the alphabet on a tinted bar. */
+    STRIP,
+}
+
 /** What nue adds to the home screen, kept together so it travels as one value. */
 data class NueSettings(
     /** Favorites side by side (2) or one under another (1). */
@@ -11,6 +23,7 @@ data class NueSettings(
     val groupPanel: Boolean = true,
     /** A search bar at the very bottom of the home screen. */
     val searchBar: Boolean = false,
+    val letterStyle: LetterStyle = LetterStyle.GLOW,
     val showWidgets: Boolean = true,
     /** Widgets switched off but kept, with their settings and place. */
     val hiddenWidgets: Set<Int> = emptySet(),

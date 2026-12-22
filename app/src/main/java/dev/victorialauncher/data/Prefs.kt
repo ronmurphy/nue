@@ -262,6 +262,7 @@ class Prefs(private val context: Context) {
         val NUE_LOW_FAVORITES = booleanPreferencesKey("nue_low_favorites")
         val NUE_GROUP_PANEL = booleanPreferencesKey("nue_group_panel")
         val NUE_SEARCH_BAR = booleanPreferencesKey("nue_search_bar")
+        val NUE_LETTER_STYLE = stringPreferencesKey("nue_letter_style")
         val NUE_SHOW_WIDGETS = booleanPreferencesKey("nue_show_widgets")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
@@ -525,6 +526,7 @@ class Prefs(private val context: Context) {
         lowFavorites = pref[Keys.NUE_LOW_FAVORITES] ?: true,
         groupPanel = pref[Keys.NUE_GROUP_PANEL] ?: true,
         searchBar = pref[Keys.NUE_SEARCH_BAR] ?: false,
+        letterStyle = LetterStyle.entries.firstOrNull { it.name == pref[Keys.NUE_LETTER_STYLE] } ?: LetterStyle.GLOW,
         showWidgets = pref[Keys.NUE_SHOW_WIDGETS] ?: true,
         hiddenWidgets = pref[Keys.NUE_HIDDEN_WIDGETS].orEmpty().mapNotNull { it.toIntOrNull() }.toSet(),
     )
@@ -538,6 +540,7 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_LOW_FAVORITES] = next.lowFavorites
             pref[Keys.NUE_GROUP_PANEL] = next.groupPanel
             pref[Keys.NUE_SEARCH_BAR] = next.searchBar
+            pref[Keys.NUE_LETTER_STYLE] = next.letterStyle.name
             pref[Keys.NUE_SHOW_WIDGETS] = next.showWidgets
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }

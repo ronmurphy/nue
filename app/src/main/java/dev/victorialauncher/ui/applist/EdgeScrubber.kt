@@ -2,12 +2,19 @@
 package dev.victorialauncher.ui.applist
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalTextStyle
+import dev.victorialauncher.data.LetterStyle
+import dev.victorialauncher.ui.home.LocalNueHome
+import dev.victorialauncher.ui.theme.OutlinedText
+import dev.victorialauncher.ui.theme.stripTint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +56,9 @@ private const val EDGE_INSET_DP = 28f
  * is for.
  */
 private const val BELL_AMPLITUDE_DP = 112f
+
+/** The letters at rest. Lower, and they were lost against a pale wallpaper. */
+private const val RESTING_ALPHA = 0.9f
 
 /** Half the letter cell, so the peak is measured by its edge rather than its middle. */
 private const val LETTER_HALF_DP = 10f
@@ -139,6 +149,7 @@ fun EdgeScrubber(
     color: Color = Color.White,
 ) {
     if (letters.isEmpty()) return
+    val letterStyle = LocalNueHome.current.settings.letterStyle
     val density = LocalDensity.current.density
     val spacingPx = band.heightPx / letters.size
     // Wide enough that a good stretch of the alphabet takes part in the curve.
@@ -226,6 +237,24 @@ fun EdgeScrubber(
             .fillMaxHeight()
             .padding(horizontal = EDGE_INSET_DP.dp),
     ) {
+        if (letterStyle == LetterStyle.STRIP) {
+            Box(
+                Modifier
+                    .align(if (side == EdgeSide.LEFT) Alignment.TopStart else Alignment.TopEnd)
+                    .offset {
+                        val out = 4.dp.roundToPx()
+                        IntOffset(
+                            if (side == EdgeSide.LEFT) -out else out,
+                            (band.topPx - 6.dp.toPx() + shiftPx()).roundToInt(),
+                        )
+                    }
+                    .width(28.dp)
+                    .height((band.heightPx / density).dp + 12.dp)
+                    // Gone while the letters are bulged out of it, or it is an empty bar.
+                    .graphicsLayer { alpha = if (scrubY() == null) 1f else 0f }
+                    .background(stripTint(color), CircleShape),
+            )
+        }
         letters.forEachIndexed { index, c ->
             val centerY = centerYs[index]
 
@@ -256,11 +285,11 @@ fun EdgeScrubber(
                         // Position only — the glyph is never scaled.
                         translationX = if (side == EdgeSide.LEFT) outward else -outward
                         translationY = shiftPx()
-                        alpha = 0.55f + 0.45f * gain
+                        alpha = RESTING_ALPHA + (1f - RESTING_ALPHA) * gain
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = c.toString(), fontSize = 13.sp, color = color)
+                OutlinedText(c.toString(), color = color, fontSize = 13.sp, outlined = true)
             }
         }
     }

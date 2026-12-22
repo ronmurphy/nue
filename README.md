@@ -13,6 +13,7 @@ nue is built on [Victoria Launcher](https://github.com/adelmonte/victoria-launch
 - Groups (folders) open in a panel at the bottom.
 - A widget spot below the apps as well as the one at the top.
 - Settings › Layout, show and hide: a switch for each widget, the search bar, names, icons and the A-Z strip.
+- Settings › Appearance › Letter style: four ways to keep the alphabet and names readable on the wallpaper.
 
 ## Build
 

@@ -99,6 +99,7 @@ import dev.victorialauncher.ui.applist.EdgeScrubber
 import dev.victorialauncher.ui.applist.EdgeTouchZone
 import dev.victorialauncher.ui.applist.ScrubBand
 import dev.victorialauncher.ui.applist.ScrubberGeometry
+import dev.victorialauncher.ui.applist.scrubEdgeInsetDp
 import dev.victorialauncher.ui.applist.ScrubState
 import dev.victorialauncher.ui.applist.buildAppListModel
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
@@ -433,7 +434,19 @@ fun HomeRoute(
     val safeBottomPx = with(gestureDensity) {
         maxOf(WindowInsets.systemGestures.getBottom(this), WindowInsets.navigationBars.getBottom(this)) + 16.dp.toPx()
     }
-    fun ScrubBand.clearOfGestures() = within(safeTopPx, viewportHeightPx - safeBottomPx, minBandHeightPx)
+    val lettersFloorPx = with(gestureDensity) {
+        val reach = (scrubEdgeInsetDp() + 24f).dp.toPx()
+        ScrubberGeometry.floorAboveCorner(
+            floorPx = viewportHeightPx - safeBottomPx,
+            cornerTopPx = cornerButtonBounds?.top,
+            underLetters = cornerButtonBounds?.let {
+                (settings.edgeSide != EdgeSide.RIGHT && it.left < reach) ||
+                    (settings.edgeSide != EdgeSide.LEFT && it.right > view.width - reach)
+            } == true,
+            gapPx = 8.dp.toPx(),
+        )
+    }
+    fun ScrubBand.clearOfGestures() = within(safeTopPx, lettersFloorPx, minBandHeightPx)
     val band = liveBand ?: storedBand ?: favBand?.clearOfGestures() ?: ScrubBand.fallbackFor(viewportHeightPx)
 
     /** Locking is a strip gesture now, so the toast that explains it lives with the strip. */

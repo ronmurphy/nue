@@ -6,6 +6,7 @@ import dev.victorialauncher.ui.applist.scrubBellDp
 import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.LayoutSettings
+import dev.victorialauncher.data.LetterStyle
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.offset
@@ -497,6 +498,9 @@ fun SettingsScreen(
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_color), "colour") {
             TextColorRow(textColorMode, textColorCustom, onSetTextColorMode, onSetTextColorCustom)
+        },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.nue_letters), "alphabet contrast readability wallpaper glow outline strip color colour") {
+            LetterStyleRow(nue.letterStyle) { style -> onUpdateNue { it.copy(letterStyle = style) } }
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.icon_shape), "shape") {
             IconShapeRow(iconShape, onSetIconShape)
@@ -1816,6 +1820,34 @@ private fun TextColorRow(
             onConfirm = { onSetCustom(it); picking = false },
             onDismiss = { picking = false },
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LetterStyleRow(selected: LetterStyle, onSelect: (LetterStyle) -> Unit) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(stringResource(R.string.nue_letters), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.nue_letters_detail),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            LetterStyle.entries.forEach { style ->
+                val label = when (style) {
+                    LetterStyle.PLAIN -> R.string.nue_letters_plain
+                    LetterStyle.GLOW -> R.string.nue_letters_glow
+                    LetterStyle.EDGE -> R.string.nue_letters_edge
+                    LetterStyle.STRIP -> R.string.nue_letters_strip
+                }
+                FilledChip(stringResource(label), selected == style) { onSelect(style) }
+            }
+        }
     }
 }
 

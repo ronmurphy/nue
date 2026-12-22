@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.luminance
+import dev.victorialauncher.data.LetterStyle
 import dev.victorialauncher.data.TextColorMode
 
 private val LightText = Color(0xFFFFFFFF)
@@ -46,8 +48,11 @@ fun rememberWallpaperIsLight(): Boolean {
             val colors = runCatching {
                 manager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
             }.getOrNull()
-            val primary = colors?.primaryColor
-            wallpaperIsLight = primary != null && primary.luminance() > 0.5f
+            wallpaperIsLight = colors != null && wallpaperLuminance(
+                colors.primaryColor.luminance(),
+                colors.secondaryColor?.luminance(),
+                colors.tertiaryColor?.luminance(),
+            ) > LIGHT_WALLPAPER
         }
         refresh()
 
@@ -59,6 +64,39 @@ fun rememberWallpaperIsLight(): Boolean {
     }
 
     return wallpaperIsLight
+}
+
+/** Above this, dark text has clearly more contrast than white. */
+internal const val LIGHT_WALLPAPER = 0.35f
+
+/**
+ * How light a wallpaper is from its three main colors, the first counting double. The first
+ * alone called a pale picture with a mid-blue sky dark, and white text vanished on it.
+ */
+internal fun wallpaperLuminance(primary: Float, secondary: Float?, tertiary: Float?): Float {
+    val others = listOfNotNull(secondary, tertiary)
+    return (primary * 2f + others.sum()) / (2f + others.size)
+}
+
+/** A deep shade of the wallpaper's color on a light wallpaper, a pale one on a dark. */
+@Composable
+private fun wallpaperShade(light: Boolean): Color {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return if (light) DarkText else LightText
+    val id = if (light) android.R.color.system_accent1_700 else android.R.color.system_accent1_100
+    return Color(LocalContext.current.getColor(id))
+}
+
+/** The edge that separates text of [textColor] from whatever is behind it. */
+fun haloFor(textColor: Color): Color =
+    if (textColor.luminance() < 0.5f) Color(0xFFF2F8FF) else Color(0xFF06141F)
+
+/** The bar behind the alphabet in [LetterStyle.STRIP], tinted like the text on it. */
+@Composable
+fun stripTint(textColor: Color): Color {
+    val light = textColor.luminance() < 0.5f
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return haloFor(textColor).copy(alpha = 0.8f)
+    val id = if (light) android.R.color.system_accent1_100 else android.R.color.system_accent1_800
+    return Color(LocalContext.current.getColor(id)).copy(alpha = 0.82f)
 }
 
 /**
@@ -77,7 +115,7 @@ fun rememberWallpaperPalette(): ColorScheme? {
 }
 
 @Composable
-fun rememberContentColor(mode: TextColorMode, customArgb: Int = 0xFFFFFFFF.toInt()): Color {
+fun rememberContentColor(mode: TextColorMode, customArgb: Int = 0xFFFFFFFF.toInt(), style: LetterStyle = LetterStyle.PLAIN): Color {
     // MATERIAL needs the same reading as AUTO: which of the palette's two extremes to take
     // depends on what the wallpaper is doing behind the text.
     val wallpaperIsLight = rememberWallpaperIsLight()
@@ -86,7 +124,11 @@ fun rememberContentColor(mode: TextColorMode, customArgb: Int = 0xFFFFFFFF.toInt
     return when (mode) {
         TextColorMode.LIGHT -> LightText
         TextColorMode.DARK -> DarkText
-        TextColorMode.AUTO -> if (wallpaperIsLight) DarkText else LightText
+        TextColorMode.AUTO -> when (style) {
+            LetterStyle.PLAIN -> if (wallpaperIsLight) DarkText else LightText
+            LetterStyle.EDGE -> LightText
+            LetterStyle.GLOW, LetterStyle.STRIP -> wallpaperShade(wallpaperIsLight)
+        }
         TextColorMode.CUSTOM -> Color(customArgb)
         // The accent, taken from whichever scheme matches the wallpaper — a pale tint over a
         // dark one, a deep one over a light one, each designed to read on that surface. The

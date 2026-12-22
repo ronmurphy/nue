@@ -91,6 +91,7 @@ import androidx.compose.material.icons.filled.Height
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LocalTextStyle
+import dev.victorialauncher.ui.theme.OutlinedText
 import dev.victorialauncher.ui.theme.launcherTextShadow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -1820,7 +1821,7 @@ private fun FavoriteRow(
                 icon = { AppIcon(app = app, sizeDp = iconSizeDp) },
             ) { labelModifier ->
                 Column(labelModifier, horizontalAlignment = alignment.columnAlignment()) {
-                    if (showLabels) Text(
+                    if (showLabels) OutlinedText(
                         label,
                         // Same dimming a hidden app gets in the A-Z list: a shortcut its
                         // publisher has switched off is still listed, but tapping it only
@@ -2092,7 +2093,7 @@ private fun FolderRow(
                     },
                 ) { labelModifier ->
                     Column(labelModifier, horizontalAlignment = alignment.columnAlignment()) {
-                        if (showLabels) Text(
+                        if (showLabels) OutlinedText(
                             folder.name,
                             color = contentColor,
                             fontSize = labelSizeSp.sp,
@@ -2257,7 +2258,7 @@ private fun FolderRow(
                             icon = { AppIcon(app = member, sizeDp = (iconSizeDp * 0.8f).toInt()) },
                         ) { labelModifier ->
                             Column(labelModifier, horizontalAlignment = alignment.columnAlignment()) {
-                                if (showLabels) Text(
+                                if (showLabels) OutlinedText(
                                     displayName(member),
                                     color = if (member.disabled || member.unavailable) contentColor.copy(alpha = 0.5f) else contentColor,
                                     fontSize = labelSizeSp.sp,

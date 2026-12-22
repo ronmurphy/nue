@@ -7,6 +7,12 @@
     <string name="nue_panel">Open groups at the bottom</string>
     <string name="nue_panel_detail">Off unfolds a group where it is. With two columns, groups always open at the bottom</string>
     <string name="nue_search_bar">Search bar on the home screen</string>
+    <string name="nue_letters">Letter style</string>
+    <string name="nue_letters_detail">How the alphabet and app names stand out from the wallpaper. Any text color other than Auto is kept</string>
+    <string name="nue_letters_plain">Plain</string>
+    <string name="nue_letters_glow">Wallpaper glow</string>
+    <string name="nue_letters_edge">White, dark edge</string>
+    <string name="nue_letters_strip">Tinted strip</string>
     <string name="nue_widgets">Widgets</string>
     <string name="nue_widget_to_bottom">Move below the apps</string>
     <string name="nue_widget_hide">Hide (Settings brings it back)</string>

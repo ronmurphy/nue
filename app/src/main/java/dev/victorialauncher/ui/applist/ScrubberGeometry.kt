@@ -59,6 +59,13 @@ object ScrubberGeometry {
         return ScrubBand(top, wanted)
     }
 
+    /**
+     * The lowest the strip may reach: [floorPx], or the top of the corner button when that sits
+     * under the letters, which would otherwise hide the last of them. Null when there is none.
+     */
+    fun floorAboveCorner(floorPx: Float, cornerTopPx: Float?, underLetters: Boolean, gapPx: Float): Float =
+        if (cornerTopPx == null || !underLetters) floorPx else minOf(floorPx, cornerTopPx - gapPx)
+
     /** Screen-space center of the letter at [index]. */
     fun letterCenterY(index: Int, topPx: Float, heightPx: Float, count: Int): Float {
         if (count <= 0) return topPx

@@ -13,6 +13,9 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
+import dev.victorialauncher.data.LetterStyle
+import dev.victorialauncher.ui.home.LocalNueHome
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -137,6 +140,10 @@ fun VictoriaTheme(
  */
 @Composable
 internal fun launcherTextShadow(enabled: Boolean, textColor: Color, strength: Int = DEFAULT_SHADOW_STRENGTH): Shadow? {
+    // nue's letter styles carry an edge of their own, for dark text as well as light.
+    if (LocalNueHome.current.settings.letterStyle != LetterStyle.PLAIN) {
+        return Shadow(color = haloFor(textColor), offset = Offset.Zero, blurRadius = 3f * LocalDensity.current.density)
+    }
     if (!enabled) return null
     if (textColor.luminance() < 0.5f) return null
     // One number moving darkness and spread together. Five is what it always was, so the

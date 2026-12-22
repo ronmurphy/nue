@@ -77,6 +77,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
+import dev.victorialauncher.ui.theme.OutlinedText
 import dev.victorialauncher.ui.theme.launcherTextShadow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -1595,7 +1596,7 @@ private fun SectionHeader(text: String, labelSizeSp: Int, contentColor: Color, a
             HomeAlignment.RIGHT -> Alignment.CenterEnd
         },
     ) {
-        Text(
+        OutlinedText(
             text = text,
             color = contentColor,
             fontSize = (labelSizeSp + 2).sp,
@@ -1697,7 +1698,7 @@ private fun AppRow(
             // beside it; a plain weight spans the row and pins the icon to the far edge.
             val labelModifier = Modifier.weight(1f, fill = false)
             val text: @Composable () -> Unit = {
-                Text(
+                OutlinedText(
                     label,
                     // Dimmed, because a hidden app only ever turns up here through a search
                     // and nothing else on the row says it is one. A shortcut its publisher
@@ -1905,7 +1906,7 @@ private fun FolderListRow(
                 FolderIcon(row.members, iconSizeDp, contentColor, row.folder.icon)
             }
             val text: @Composable () -> Unit = {
-                Text(
+                OutlinedText(
                     row.folder.name,
                     color = contentColor,
                     fontSize = labelSizeSp.sp,
