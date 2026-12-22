@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.icons.IconColours
+import dev.nue.icons.IconEffects
+import dev.nue.icons.Icons
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -263,6 +266,9 @@ class Prefs(private val context: Context) {
         val NUE_GROUP_PANEL = booleanPreferencesKey("nue_group_panel")
         val NUE_SEARCH_BAR = booleanPreferencesKey("nue_search_bar")
         val NUE_LETTER_STYLE = stringPreferencesKey("nue_letter_style")
+        val NUE_ICON_STYLE = intPreferencesKey("nue_icon_style")
+        val NUE_ICON_COLOURS = stringPreferencesKey("nue_icon_colours")
+        val NUE_ICON_EFFECT = stringPreferencesKey("nue_icon_effect")
         val NUE_SHOW_WIDGETS = booleanPreferencesKey("nue_show_widgets")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
@@ -527,6 +533,9 @@ class Prefs(private val context: Context) {
         groupPanel = pref[Keys.NUE_GROUP_PANEL] ?: true,
         searchBar = pref[Keys.NUE_SEARCH_BAR] ?: false,
         letterStyle = LetterStyle.entries.firstOrNull { it.name == pref[Keys.NUE_LETTER_STYLE] } ?: LetterStyle.GLOW,
+        iconStyle = pref[Keys.NUE_ICON_STYLE]?.takeIf { it in Icons.STYLES.indices } ?: Icons.ORIGINAL,
+        iconColours = pref[Keys.NUE_ICON_COLOURS]?.takeIf { IconColours.isColours(it) } ?: IconColours.APP,
+        iconEffect = pref[Keys.NUE_ICON_EFFECT]?.takeIf { IconEffects.isEffect(it) } ?: IconEffects.NONE,
         showWidgets = pref[Keys.NUE_SHOW_WIDGETS] ?: true,
         hiddenWidgets = pref[Keys.NUE_HIDDEN_WIDGETS].orEmpty().mapNotNull { it.toIntOrNull() }.toSet(),
     )
@@ -541,6 +550,9 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_GROUP_PANEL] = next.groupPanel
             pref[Keys.NUE_SEARCH_BAR] = next.searchBar
             pref[Keys.NUE_LETTER_STYLE] = next.letterStyle.name
+            pref[Keys.NUE_ICON_STYLE] = next.iconStyle
+            pref[Keys.NUE_ICON_COLOURS] = next.iconColours
+            pref[Keys.NUE_ICON_EFFECT] = next.iconEffect
             pref[Keys.NUE_SHOW_WIDGETS] = next.showWidgets
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }

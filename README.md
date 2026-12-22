@@ -14,6 +14,8 @@ nue is built on [Victoria Launcher](https://github.com/adelmonte/victoria-launch
 - A widget spot below the apps as well as the one at the top.
 - Settings › Layout, show and hide: a switch for each widget, the search bar, names, icons and the A-Z strip.
 - Settings › Appearance › Letter style: four ways to keep the alphabet and names readable on the wallpaper.
+- Settings › Appearance › Icon style: eight redrawn icon looks with 20 color sets and 12 effects, from TabDesk (`dev/nue/icons`).
+- Settings › Appearance › Font: over 1,200 Google Fonts, fetched through Google Play services (`dev/nue/fonts`).
 
 ## Build
 
@@ -29,3 +31,5 @@ Without a `keystore.properties`, the release is signed with this computer's debu
 - The code keeps Victoria's package name (`dev.victorialauncher`), so its fixes are easier to bring over. The app installs as `dev.nue`.
 - `HomeRoute` and the settings destination are as large as one method can be. Pass new values around them (`NueHome`, `LayoutSettings`), not through them.
 - Keep Kotlin at 2.0.20 until those are split: 2.2.20 refuses the settings destination. The Android Gradle plugin must stay newer than 8.5.2, whose debug builds crash on start.
+
+Icon symbols are Google's Material Symbols, Apache License 2.0 (`assets/symbols.ttf`, names in `assets/symbols.txt`). nue needs Android 12 or later.

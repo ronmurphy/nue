@@ -532,6 +532,7 @@ fun VictoriaNavHost(
             themed = iconCfg.themed,
             background = scheme.primaryContainer.toArgb(),
             foreground = scheme.onPrimaryContainer.toArgb(),
+            art = iconCfg.art,
         )
     }
     val cacheGeneration by iconCacheGeneration.collectAsState()

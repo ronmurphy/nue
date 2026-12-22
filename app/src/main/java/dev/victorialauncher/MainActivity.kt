@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher
 
+import dev.nue.icons.rememberIconArt
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Build
@@ -165,7 +166,9 @@ class MainActivity : ComponentActivity() {
             }
 
             VictoriaTheme(font = font, fontFile = fontFile) {
-                CompositionLocalProvider(LocalIconConfig provides iconConfig) {
+                val nue by app.prefs.nue.collectAsState(initial = null)
+                val art = nue?.let { rememberIconArt(it) }
+                CompositionLocalProvider(LocalIconConfig provides remember(iconConfig, art) { iconConfig.copy(art = art) }) {
                     VictoriaNavHost(
                         app = app,
                         homeIntentTick = homeIntentTick,

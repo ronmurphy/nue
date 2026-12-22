@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.common
 
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import dev.nue.icons.Icons
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import android.content.Context
@@ -118,7 +121,7 @@ private fun iconCacheKey(
     override: String?,
     px: Int,
     style: IconStyle,
-) = "${app.key}|${app.componentName.className}|$iconPack|$override|$px|${style.shape}|${style.themed}|${style.background}"
+) = "${app.key}|${app.componentName.className}|$iconPack|$override|$px|${style.shape}|${style.themed}|${style.background}|${style.art}"
 
 /** Everything about how an icon is drawn that is not the icon itself. */
 @Immutable
@@ -127,7 +130,18 @@ data class IconStyle(
     val themed: Boolean,
     val background: Int,
     val foreground: Int,
+    /** Redrawn in one of nue's styles; null leaves the icon as it is. */
+    val art: Icons.Spec? = null,
 )
+
+/** [drawable] as [style] asks for it. Only an app's own icon is redrawn, never a shortcut's. */
+private fun drawIcon(context: Context, app: AppInfo, drawable: Drawable, px: Int, style: IconStyle): Bitmap {
+    val own = renderIcon(drawable, px, style.shape, style.themed, style.background, style.foreground)
+    val art = style.art ?: return own
+    if (app.kind != EntryKind.APP) return own
+    val info = runCatching { context.packageManager.getApplicationInfo(app.packageName, 0) }.getOrNull()
+    return Icons.make(context, drawable, own, app.packageName, app.label, info, px, art)
+}
 
 /**
  * Decode every app's icon ahead of time, off the main thread. Without this the first open of
@@ -153,12 +167,12 @@ suspend fun warmIconCache(
     fun warm(app: AppInfo) {
         val override = overrides[app.key]
         val styled = override == null && iconPack == null
-        val own = if (styled) style else style.copy(shape = IconShape.SYSTEM, themed = false)
+        val own = if (styled) style else style.copy(shape = IconShape.SYSTEM, themed = false, art = null)
         val key = iconCacheKey(app, iconPack, override, px, own)
         if (IconCache.get(key) != null) return
         runCatching {
             val drawable = resolveDrawable(context, victoriaApp, app, iconPack, override)
-            val bitmap = renderIcon(drawable, px, own.shape, own.themed, own.background, own.foreground)
+            val bitmap = drawIcon(context, app, drawable, px, own)
             IconCache.put(key, bitmap.asImageBitmap())
         }
     }
@@ -201,6 +215,8 @@ data class IconConfig(
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,
     val shape: IconShape,
+    /** nue's icon style, for icons that are the app's own. */
+    val art: Icons.Spec? = null,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -250,16 +266,24 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
         themed = styled && config.themed,
         background = scheme.primaryContainer.toArgb(),
         foreground = scheme.onPrimaryContainer.toArgb(),
+        art = config.art.takeIf { styled },
     )
 
     val cacheKey = iconCacheKey(app, iconPackPackage, overrideValue, px, style)
-    val bitmap: ImageBitmap? = remember(cacheKey) {
-        IconCache.get(cacheKey) ?: runCatching {
-            val drawable = resolveDrawable(context, victoriaApp, app, iconPackPackage, overrideValue)
-            renderIcon(drawable, px, style.shape, style.themed, style.background, style.foreground)
-                .asImageBitmap()
-                .also { IconCache.put(cacheKey, it) }
-        }.getOrNull()
+    fun draw(): ImageBitmap? = runCatching {
+        val drawable = resolveDrawable(context, victoriaApp, app, iconPackPackage, overrideValue)
+        drawIcon(context, app, drawable, px, style).asImageBitmap().also { IconCache.put(cacheKey, it) }
+    }.getOrNull()
+    // Painting one in a style takes far longer than decoding it, so that is never done while
+    // the screen waits: the icon appears when it is ready.
+    val bitmap: ImageBitmap? = if (style.art == null) {
+        remember(cacheKey) { IconCache.get(cacheKey) ?: draw() }
+    } else {
+        key(cacheKey) {
+            produceState(remember { IconCache.get(cacheKey) }) {
+                if (value == null) value = withContext(Dispatchers.Default) { draw() }
+            }.value
+        }
     }
 
     // Badged rather than drawn into the bitmap: the count changes while the icon does not, and

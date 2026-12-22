@@ -7,6 +7,17 @@
     <string name="nue_panel">Open groups at the bottom</string>
     <string name="nue_panel_detail">Off unfolds a group where it is. With two columns, groups always open at the bottom</string>
     <string name="nue_search_bar">Search bar on the home screen</string>
+    <string name="nue_icon_style">Icon style</string>
+    <string name="nue_icon_style_detail">Redraws every app\'s icon in one look. Icons you picked yourself are kept</string>
+    <string name="nue_icon_colours">Icon colors</string>
+    <string name="nue_icon_effect">Icon effect</string>
+    <string name="nue_fonts_google">Google Fonts</string>
+    <string name="nue_fonts_browse">Browse Google Fonts…</string>
+    <string name="nue_fonts_search">Search %1$d fonts</string>
+    <string name="nue_fonts_getting">Getting %1$s…</string>
+    <string name="nue_fonts_failed">Couldn\'t get %1$s. Check the connection and try again</string>
+    <string name="nue_fonts_none">No fonts match</string>
+    <string name="nue_fonts_unavailable">This needs Google Play services</string>
     <string name="nue_letters">Letter style</string>
     <string name="nue_letters_detail">How the alphabet and app names stand out from the wallpaper. Any text color other than Auto is kept</string>
     <string name="nue_letters_plain">Plain</string>

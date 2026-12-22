@@ -6,6 +6,8 @@ import dev.victorialauncher.ui.applist.scrubBellDp
 import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.LayoutSettings
+import dev.nue.fonts.FontPicker
+import dev.nue.icons.IconLooksRow
 import dev.victorialauncher.data.LetterStyle
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
 import androidx.compose.ui.graphics.RectangleShape
@@ -461,6 +463,12 @@ fun SettingsScreen(
                 onSetIconPack, onSetShowAppIcons, onSetShowFavoriteIcons, onSetThemedIcons,
             )
         },
+        SettingsEntry(
+            SettingsSection.APPEARANCE, stringResource(R.string.nue_icon_style),
+            "icons style watercolour watercolor inked minimal outline paper shadow badge colors colours effect glass neon sticker theme",
+            // A pack is a look of its own, and wins.
+            visible = iconPackPackage == null,
+        ) { IconLooksRow(nue, previewApp, onUpdateNue) },
         SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.settings_icons_favorites), "icons") {
             SwitchRow(stringResource(R.string.settings_icons_favorites), showFavoriteIcons, onSetShowFavoriteIcons)
         },
@@ -1679,6 +1687,8 @@ private fun FontRow(
     // application/octet-stream, sometimes nothing at all — so the filter would hide the file
     // as often as it helped.
     fun open() = picker.launch(arrayOf("*/*"))
+    var browsing by remember { mutableStateOf(false) }
+    if (browsing) FontPicker(onPick = { browsing = false; onPickFile(it) }, onDismiss = { browsing = false })
 
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(stringResource(R.string.settings_font), style = MaterialTheme.typography.bodyMedium)
@@ -1699,6 +1709,9 @@ private fun FontRow(
                     },
                 )
             }
+        }
+        TextButton(onClick = { browsing = true }, contentPadding = PaddingValues(0.dp)) {
+            Text(stringResource(R.string.nue_fonts_browse))
         }
         if (selected == AppFont.CUSTOM) {
             Text(

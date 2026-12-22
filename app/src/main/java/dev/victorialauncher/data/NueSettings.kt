@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.icons.IconColours
+import dev.nue.icons.IconEffects
+import dev.nue.icons.Icons
+
 /** How text over the wallpaper is kept readable. The text color setting, unless Auto, still picks the color. */
 enum class LetterStyle {
     /** Dark or light, whichever reads on the wallpaper. */
@@ -24,6 +28,10 @@ data class NueSettings(
     /** A search bar at the very bottom of the home screen. */
     val searchBar: Boolean = false,
     val letterStyle: LetterStyle = LetterStyle.GLOW,
+    /** How app icons are redrawn: an index of [dev.nue.icons.Icons.STYLES], 0 for the apps' own. */
+    val iconStyle: Int = Icons.ORIGINAL,
+    val iconColours: String = IconColours.APP,
+    val iconEffect: String = IconEffects.NONE,
     val showWidgets: Boolean = true,
     /** Widgets switched off but kept, with their settings and place. */
     val hiddenWidgets: Set<Int> = emptySet(),
