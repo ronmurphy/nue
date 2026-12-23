@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.CreateNewFolder
@@ -225,6 +226,8 @@ private sealed interface HomeItem {
     data object Clock : HomeItem
     /** A widget given a place of its own, outside the widget slot (#208). */
     data class LoneWidget(val id: Int) : HomeItem
+    /** A group standing apart from the apps. */
+    data class LoneGroup(val folder: Folder) : HomeItem
 }
 
 /** Where a row that is not a favorite sits, or null for a favorite. */
@@ -234,6 +237,7 @@ private val HomeItem.layoutToken: String?
         HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
         HomeItem.Clock -> HomeLayout.CLOCK
         is HomeItem.LoneWidget -> HomeLayout.lone(id)
+        is HomeItem.LoneGroup -> HomeLayout.group(folder.id)
         is HomeItem.Favorite, is HomeItem.FolderItem -> null
     }
 
@@ -256,7 +260,7 @@ private val HomeItem.section: HomeSection
         HomeItem.Clock -> HomeSection.CLOCK
         HomeItem.Widget, is HomeItem.LoneWidget -> HomeSection.WIDGETS
         HomeItem.NowPlaying -> HomeSection.NOW_PLAYING
-        is HomeItem.Favorite, is HomeItem.FolderItem -> HomeSection.APPS
+        is HomeItem.Favorite, is HomeItem.FolderItem, is HomeItem.LoneGroup -> HomeSection.APPS
     }
 
 private fun buildHomeItems(
@@ -266,8 +270,12 @@ private fun buildHomeItems(
     showNowPlaying: Boolean,
     showClock: Boolean,
     loneIds: Set<Int>,
-): List<HomeItem> = HomeLayout.interleave(
-    favorites.map { entry ->
+): List<HomeItem> {
+    val apart = HomeLayout.groupIds(layout).toSet()
+    val groups = favorites.mapNotNull { (it as? FavoriteEntry.FolderRef)?.folder }.filter { it.id in apart }
+        .associateBy { HomeLayout.group(it.id) }
+    return HomeLayout.interleave(
+    favorites.filterNot { it is FavoriteEntry.FolderRef && it.folder.id in apart }.map { entry ->
         when (entry) {
             is FavoriteEntry.App -> HomeItem.Favorite(entry.app)
             is FavoriteEntry.FolderRef -> HomeItem.FolderItem(entry.folder)
@@ -279,7 +287,9 @@ private fun buildHomeItems(
         HomeLayout.WIDGETS -> HomeItem.Widget.takeIf { showWidgetSlot }
         HomeLayout.NOW_PLAYING -> HomeItem.NowPlaying.takeIf { showNowPlaying }
         HomeLayout.CLOCK -> HomeItem.Clock.takeIf { showClock }
-        else -> HomeLayout.loneId(token)?.takeIf { it in loneIds }?.let { HomeItem.LoneWidget(it) }
+        else -> groups[token]?.let { HomeItem.LoneGroup(it) }
+            ?: HomeLayout.loneId(token)?.takeIf { it in loneIds }?.let { HomeItem.LoneWidget(it) }
+    }
     }
 }
 
@@ -493,14 +503,20 @@ fun HomeScreen(
 
     // Show the widget slot when a widget exists, and also in edit mode when there isn't one —
     // that placeholder is the only way back to the picker once a widget has been removed.
-    val layout = remember(homeLayoutRaw, widgetPosition, widgetIds.isNotEmpty()) {
+    val storedLayout = remember(homeLayoutRaw, widgetPosition, widgetIds.isNotEmpty()) {
         HomeLayout.withClock(HomeLayout.parse(homeLayoutRaw, widgetPosition, widgetIds.isNotEmpty()))
     }
     // A widget given its own place is drawn there and nowhere else; the slot keeps the rest.
-    val loneIds = remember(layout, widgetIds) { HomeLayout.loneIds(layout).filter { it in widgetIds }.toSet() }
+    val loneIds = remember(storedLayout, widgetIds) { HomeLayout.loneIds(storedLayout).filter { it in widgetIds }.toSet() }
     val slotIds = remember(widgetIds, loneIds) { widgetIds.filterNot { it in loneIds } }
     val hasWidget = slotIds.isNotEmpty()
     val showWidgetSlot = hasWidget || editMode
+    // Empty, the slot goes under everything: among the apps it would look like something that
+    // keeps them apart, and then be gone from the home screen itself.
+    val layout = remember(storedLayout, hasWidget) {
+        if (hasWidget) storedLayout
+        else storedLayout.filterNot { it.first == HomeLayout.WIDGETS } + (HomeLayout.WIDGETS to HomeLayout.BOTTOM)
+    }
     // Kept in edit layout whether or not anything is playing: it has a height and paddings to
     // set, and silence is no reason to be unable to set them. It is most often adjusted when it
     // is in the way, which is exactly when the music has stopped.
@@ -557,27 +573,54 @@ fun HomeScreen(
         HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
         HomeItem.Clock -> HomeLayout.CLOCK
         is HomeItem.LoneWidget -> HomeLayout.lone(item.id)
+        is HomeItem.LoneGroup -> HomeLayout.group(item.folder.id)
     }
 
     fun tokensOf(items: List<HomeItem>) = items.mapNotNull {
         when (it) {
             is HomeItem.Favorite -> it.app.key
             is HomeItem.FolderItem -> folderToken(it.folder.id)
+            is HomeItem.LoneGroup -> folderToken(it.folder.id)
             else -> null
         }
     }
 
+    fun commitOrder(shown: List<HomeItem>, previous: List<Pair<String, Int>> = storedLayout) {
+        // An empty widget slot is only shown out of the way, not moved there.
+        val order = if (hasWidget) shown else shown - HomeItem.Widget
+        val newLayout = HomeLayout.pinBottom(
+            HomeLayout.fromOrder(order, { it.layoutToken }, previous),
+            order.count { it.layoutToken == null },
+        )
+        val widgetPos = newLayout.firstOrNull { it.first == HomeLayout.WIDGETS }?.second ?: widgetPosition
+        onReorderHome(tokensOf(order), HomeLayout.encode(newLayout), widgetPos)
+    }
+
     fun commitDragOrder() {
-        val order = dragOrder
-        if (order != null) {
-            val newLayout = HomeLayout.pinBottom(
-                HomeLayout.fromOrder(order, { it.layoutToken }, layout),
-                order.count { it.layoutToken == null },
-            )
-            val widgetPos = newLayout.firstOrNull { it.first == HomeLayout.WIDGETS }?.second ?: widgetPosition
-            onReorderHome(tokensOf(order), HomeLayout.encode(newLayout), widgetPos)
-        }
+        dragOrder?.let { commitOrder(it) }
         dragOrder = null
+    }
+
+    nueHome.standsAlone = { id ->
+        displayItems.firstNotNullOfOrNull {
+            when {
+                !favoritesReorderable -> null
+                it is HomeItem.LoneGroup && it.folder.id == id -> true
+                it is HomeItem.FolderItem && it.folder.id == id -> false
+                else -> null
+            }
+        }
+    }
+    // Either way it goes to the top of the apps: just above them, or first among them.
+    nueHome.onPlaceGroup = { id, alone ->
+        fun groupOf(item: HomeItem) = (item as? HomeItem.FolderItem)?.folder ?: (item as? HomeItem.LoneGroup)?.folder
+        val order = homeItems.toMutableList()
+        order.firstNotNullOfOrNull { item -> groupOf(item)?.takeIf { it.id == id } }?.let { group ->
+            order.removeAll { groupOf(it)?.id == id }
+            val top = order.indexOfFirst { it.layoutToken == null }.let { if (it < 0) order.size else it }
+            order.add(top, if (alone) HomeItem.LoneGroup(group) else HomeItem.FolderItem(group))
+            commitOrder(order, storedLayout.filterNot { it.first == HomeLayout.group(id) })
+        }
     }
 
     /** What is held has been carried to [to]; the rest make room for it there. */
@@ -611,7 +654,7 @@ fun HomeScreen(
     var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
 
     fun refreshFavBounds() {
-        val blocks = displayItems.filter { it.layoutToken != null }.mapNotNull { item ->
+        val blocks = displayItems.filter { it.layoutToken != null && it !is HomeItem.LoneGroup }.mapNotNull { item ->
             val top = itemTops[measureKey(item)] ?: return@mapNotNull null
             val height = itemHeights[measureKey(item)] ?: return@mapNotNull null
             top to top + height
@@ -1255,7 +1298,9 @@ fun HomeScreen(
                 val itemKey = measureKey(item)
                 // Apps and the clock are dragged from anywhere on them. A widget keeps a handle,
                 // since the widget itself may want the touch.
-                val dragHandle = if (editMode && favoritesReorderable && item.layoutToken != null && item != HomeItem.Clock) {
+                val dragHandle = if (editMode && favoritesReorderable && item.layoutToken != null && item != HomeItem.Clock &&
+                    item !is HomeItem.LoneGroup && (item != HomeItem.Widget || hasWidget)
+                ) {
                     Modifier.onGloballyPositioned { arrangeState.handle(itemKey, it) }
                 } else {
                     null
@@ -1308,7 +1353,9 @@ fun HomeScreen(
                         }
                     }
                 }
-                if (editMode && (index == firstRowIndex || (item.layoutToken != null && (item != HomeItem.Widget || hasWidget)))) {
+                if (editMode && (index == firstRowIndex || (item.layoutToken != null && (item != HomeItem.Widget || hasWidget) &&
+                        (item !is HomeItem.LoneGroup || firstRowIndex < 0)))
+                ) {
                     SectionButton(
                         section, nueHome.editing == section,
                         hint = if (!favoritesReorderable || index != firstRowIndex) null
@@ -1323,7 +1370,7 @@ fun HomeScreen(
                         // Not the widget: it has a side padding of its own that someone has
                         // already set to taste, and moving it would be answering a complaint
                         // about the favorites by shifting something else.
-                        .then(if (item.layoutToken != null && item != HomeItem.Clock) Modifier else stripInset)
+                        .then(if (item.layoutToken != null && item != HomeItem.Clock && item !is HomeItem.LoneGroup) Modifier else stripInset)
                         .onGloballyPositioned { coords ->
                             val measured = measureKey(item)
                             itemHeights[measured] = coords.size.height
@@ -1441,6 +1488,19 @@ fun HomeScreen(
                                         .then(dragHandle),
                                 )
                             }
+                        }
+
+                        // As wide as one of two columns, so it lines up with them, unless its
+                        // apps are unfolded under it.
+                        is HomeItem.LoneGroup -> Row(
+                            Modifier.fillMaxWidth().padding(horizontal = (sidePaddingDp - 8).coerceAtLeast(0).dp, vertical = 10.dp),
+                            horizontalArrangement = alignment.arrangement(),
+                        ) {
+                            Box(
+                                Modifier.fillMaxWidth(if (item.folder.id in expandedFolders) 1f else 0.5f)
+                                    .onGloballyPositioned { arrangeState.content(itemKey, it) }
+                                    .then(if (editMode) Modifier.tile(arrangeState.held == itemKey) else Modifier),
+                            ) { EntryContent(HomeItem.FolderItem(item.folder), null, 8, sectionColor) }
                         }
 
                         is HomeItem.FolderItem, is HomeItem.Favorite -> if (gridColumns == 2) {
@@ -1976,6 +2036,12 @@ private fun FolderMenuItems(
         onClick = { more = !more },
     )
     if (!more) return
+    val home = LocalNueHome.current
+    home.standsAlone(folder.id)?.let { alone ->
+        item(if (alone) R.string.nue_group_with_apps else R.string.nue_group_alone, Icons.Filled.OpenWith) {
+            onDismiss(); home.onPlaceGroup(folder.id, !alone)
+        }
+    }
     item(R.string.action_edit_icon_and_name, Icons.Filled.Edit, onEdit)
     item(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing, Icons.Filled.PlayArrow) {
         onDismiss(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying)

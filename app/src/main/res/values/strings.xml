@@ -13,6 +13,8 @@
     <string name="nue_more_closed">Folded</string>
     <string name="nue_tile_half">Half width</string>
     <string name="nue_tile_full">Full width</string>
+    <string name="nue_group_alone">Place on its own</string>
+    <string name="nue_group_with_apps">Place with the apps</string>
     <string name="nue_group_empty">Empty. Tap ⋮ to add widgets or apps</string>
     <string name="nue_panel_detail">Off unfolds a group where it is. With two columns, groups always open in a panel</string>
     <string name="nue_search_bar">Search bar on the home screen</string>

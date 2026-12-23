@@ -22,6 +22,15 @@ object HomeLayout {
     fun loneId(token: String): Int? =
         if (token.startsWith(LONE_PREFIX)) token.removePrefix(LONE_PREFIX).toIntOrNull() else null
 
+    const val GROUP_PREFIX = "group:"
+
+    /** A group standing apart from the apps, in an area of its own. */
+    fun group(id: String) = "$GROUP_PREFIX$id"
+
+    /** The groups that have a place of their own, in the layout's order. */
+    fun groupIds(layout: List<Pair<String, Int>>): List<String> =
+        layout.mapNotNull { (token, _) -> token.takeIf { it.startsWith(GROUP_PREFIX) }?.removePrefix(GROUP_PREFIX) }
+
     /**
      * What a home screen looked like before any of this could move: Now Playing right under
      * the widget slot, or at the top when there is no widget to sit under.

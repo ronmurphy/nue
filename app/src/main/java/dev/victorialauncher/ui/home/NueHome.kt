@@ -65,6 +65,9 @@ class NueHome {
     var namingGroup by mutableStateOf(false)
     /** A group just made, to open once the home screen has it. */
     var opening by mutableStateOf<String?>(null)
+    /** Whether a group stands apart from the apps, or null for one that is not on the home screen itself. */
+    var standsAlone: (String) -> Boolean? = { null }
+    var onPlaceGroup: (String, Boolean) -> Unit = { _, _ -> }
     var onNewGroup: (String) -> Unit = {}
 
     var onSave: (NueSettings) -> Unit = {}

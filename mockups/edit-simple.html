@@ -1,0 +1,67 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const pic=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='350' height='750'><defs><linearGradient id='s' x2='0' y2='1'><stop stop-color='#3f7fb0'/><stop offset='1' stop-color='#6fa3bd'/></linearGradient></defs><rect width='350' height='750' fill='url(#s)'/><g fill='#4d7898' stroke='#35607f' stroke-width='1.5'><circle cx='90' cy='420' r='95'/><circle cx='200' cy='330' r='110'/><circle cx='300' cy='430' r='90'/><circle cx='170' cy='480' r='110'/></g><path d='M0 590Q90 520 190 580T350 550V750H0Z' fill='#5f9160'/><path d='M0 670Q120 600 230 660T350 640V750H0Z' fill='#e0b45c'/><g fill='#c65f55'><circle cx='250' cy='620' r='16'/><circle cx='290' cy='690' r='20'/><circle cx='150' cy='700' r='14'/></g></svg>`)}") center/cover`, bg='var(--pic)';
+document.documentElement.style.setProperty('--pic',pic);
+document.head.insertAdjacentHTML('beforeend','<style>main{display:grid!important;grid-template-columns:repeat(3,360px)!important;gap:28px!important}</style>');
+const mini=a=>`<span style="width:40px;height:40px;border-radius:32%;background:#ffffff40;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.slice(0,4).map(x=>ic(x,14)).join('')}</span>`;
+const grp=(n,a)=>`<div class=row>${mini(a)}<div class=t><b>${n}</b></div></div>`;
+const S=['Messages','Mail','Phone','Notes','Chrome','Calendar','Camera','Music'],M=['Camera','Gallery','Music','Maps'];
+const P=['Phone','Messages','Camera','Chrome','Music','Maps'];
+const clock=at('left:24px;top:52px','<div class=big>9:41</div><div style="font-size:15px">Tuesday, December 22</div>');
+const home=(o,g=o)=>at('left:20px;bottom:96px;width:145px',`<div style="opacity:${o}">${row('Chrome')+row('Maps')}</div><div style="opacity:${g}">${grp('Online',S)}</div>`)+at('left:168px;bottom:96px;width:135px',`<div style="opacity:${o}">${row('Calendar')+row('Notes')+grp('Media',M)}</div>`);
+const dim=at('inset:0;background:#0006','');
+const GL={liquid:'background:linear-gradient(135deg,#ffffff38,#ffffff14);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);box-shadow:inset 0 0 0 1.5px #ffffff90,inset 0 0 22px #ffffff50,0 6px 24px #0006',aero:'background:linear-gradient(170deg,#ffffff66,#7fb6dc55 45%,#3d7fae66);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffffa0,0 6px 24px #0006',solid:'background:#17364bf2;box-shadow:0 6px 24px #0007'};
+const cx=304,cy=696;
+const disc=(x,y,r,k)=>at(`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;${GL[k]}`,'');
+const panel=(css,k,h)=>at(`${css};border-radius:28px;${GL[k]}`,h);
+const pin=on=>at(`left:${cx-28}px;top:${cy-28}px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:${on?'#ffd479':'#ffffff40'};color:${on?'#2a2412':'#fff'}`,'★');
+const thumb=(x,y)=>at(`left:${x-27}px;top:${y-27}px;width:54px;height:54px;border-radius:50%;background:#ffd47955;border:2px solid #ffd479`,'');
+const fan=(x0,y0,r,a0,a1,names,hot,b=46)=>names.map((n,i)=>{const a=(a0+(a1-a0)*i/(names.length-1))*Math.PI/180,x=x0+r*Math.cos(a),y=y0-r*Math.sin(a),s=i==hot?b+14:b;return at(`left:${x-s/2}px;top:${y-s/2}px;${i==hot?'border-radius:32%;box-shadow:0 0 0 4px #ffd479;z-index:2':''}`,ic(n,s))}).join('');
+const tag=(css,t)=>at(css+';z-index:3',`<span class="pill on" style="font-size:17px">${t}</span>`);
+const grid=(names,hot,cols,cell=68)=>`<div style="display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:8px 0;justify-content:center">${names.map((n,i)=>`<div style="text-align:center;font-size:11px;padding:5px 0;border-radius:16px;${i==hot?'background:#ffd479;color:#2a2412;font-weight:700':''}">${ic(n,42)}<div>${n}</div></div>`).join('')}</div>`;
+const btn=(t,x='')=>`<span style="min-width:34px;height:34px;border-radius:17px;background:#ffffff38;display:inline-grid;place-items:center;font-size:16px;${x}">${t}</span>`;
+const pencil='<svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg>';
+const head=(t,b)=>`<div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;padding:0 4px 8px 8px"><span>${t}</span>${b}</div>`;
+const own=at('left:20px;bottom:96px;width:145px',grp('Online',S));
+const near='left:14px;top:340px;width:300px;padding:12px 12px 12px';
+const menu=(css,a)=>at(css+';z-index:4;background:#20262e;border-radius:16px;padding:8px 0;width:178px;box-shadow:0 8px 28px #0009',a.map(t=>`<div style="padding:10px 16px;font-size:14.5px">${t}</div>`).join(''));
+const media=`<div class=card style="display:flex;align-items:center;gap:12px;margin:0 4px 10px;padding:10px 12px">${ic('Music',38)}<div style="flex:1;font-size:13px"><b>Song title</b><div style="opacity:.8">Artist</div></div><span style="font-size:17px;letter-spacing:7px">⏮⏸⏭</span></div>`;
+
+const GN={Widgets:1};
+const wicon=(s=40)=>`<span style="width:${s}px;height:${s}px;border-radius:32%;background:#ffffff40;display:grid;place-items:center;flex:none"><svg width="${s*.6}" height="${s*.6}" viewBox="0 0 24 24" fill="#fff"><path d="M13 13v8h8v-8zM3 21h8v-8H3zM3 3v8h8V3zm13.7-1.3L11 7.3l5.7 5.7 5.6-5.7z"/></svg></span>`;
+const wg=at('left:20px;bottom:96px;width:145px',`<div class=row>${wicon()}<div class=t><b>Widgets</b></div></div>`);
+const rest=o=>at('left:20px;bottom:150px;width:145px',`<div style="opacity:${o}">${row('Chrome')+row('Maps')}</div>`)+at('left:168px;bottom:96px;width:135px',`<div style="opacity:${o}">${row('Calendar')+row('Notes')+grp('Media',M)}</div>`);
+const W='border-radius:18px;background:#0c1620b8;';
+const music=(x='')=>`<div style="${W}display:flex;align-items:center;gap:12px;padding:11px 12px;${x}">${ic('Music',42)}<div style="flex:1;font-size:13.5px"><b>Song title</b><div style="opacity:.8">Artist</div></div><span style="font-size:17px;letter-spacing:7px">⏮⏸⏭</span></div>`;
+const wx=(x='')=>`<div style="${W}padding:12px 14px;${x}"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:32px;line-height:1">69°</div><div style="font-size:12px;opacity:.85">Partly cloudy</div></div><span style="font-size:34px">⛅</span></div><div style="display:flex;justify-content:space-between;font-size:12px;margin-top:9px;text-align:center">${[['Wed','73°'],['Thu','66°'],['Fri','61°'],['Sat','64°'],['Sun','70°']].map(d=>`<div>${d[0]}<br><b>${d[1]}</b></div>`).join('')}</div></div>`;
+const N=['A headline from your news feed','Another story, two lines long if it needs them','A third story','Something from a blog you follow','One more to read later'];
+const feed=(k,x='')=>`<div style="${W}padding:10px 14px;${x}"><div style="font-size:12px;opacity:.8;margin-bottom:3px">News feed</div>${N.slice(0,k).map(t=>`<div style="font-size:13.5px;padding:7px 0;border-top:1px solid #ffffff22">${t}</div>`).join('')}</div>`;
+const T=head('Widgets',btn('⋮'));
+const small=t=>`<div style="${W}padding:12px;height:112px">${t}</div>`;
+const mnu=(css,a)=>at(css+';z-index:4;background:#20262e;border-radius:16px;padding:8px 0;width:200px;box-shadow:0 8px 28px #0009',a.map(t=>t=='-'?'<hr style="margin:6px 0">':`<div style="padding:9px 16px;font-size:14.5px;display:flex;justify-content:space-between">${t}</div>`).join(''));
+const hg=at('left:20px;bottom:96px;width:145px',grp('Online',S));
+const behind=clock+home(.6,1)+dim+panel(near,'liquid',head('Online',btn('⋮'))+grid(S,-1,4))+own;
+
+document.head.insertAdjacentHTML('beforeend','<style>main{grid-template-columns:repeat(4,360px)!important}</style>');
+
+const box=(css,h='',on=0)=>at(css+`;border-radius:20px;border:2px ${on?'solid #ffd479':'dashed #ffffffa0'};box-sizing:border-box;${on?'background:#ffd4792e;box-shadow:0 10px 26px #0008;':''}`,h);
+const done=(x='right:16px;top:44px')=>at(x+';background:#ffd479;color:#2a2412;border-radius:18px;padding:7px 18px;font-weight:700;font-size:14px;z-index:5','Done');
+const dk=at('inset:0;background:#0005','');
+const finger=(x,y)=>at(`left:${x-24}px;top:${y-24}px;width:48px;height:48px;border-radius:50%;background:#ffffff66;border:2px solid #fff;z-index:9`,'');
+const one=`<div class=row>${wicon()}<div class=t><b>Widgets</b></div></div>`;
+const ap=(l,t,w=300)=>panel(`left:${l}px;top:${t}px;width:${w}px;height:172px`,'liquid','')+at(`left:${l+12}px;top:${t+4}px;width:132px`,grp('Online',S)+row('Chrome')+row('Maps'))+at(`left:${l+150}px;top:${t+4}px;width:132px`,grp('Media',M)+row('Messages')+row('Notes'));
+const ck=t=>at(`left:26px;top:${t}px`,'<div class=big>9:41</div><div style="font-size:15px">Tuesday, December 22</div>');
+const knob=(x,y)=>at(`left:${x-8}px;top:${y-8}px;width:16px;height:16px;border-radius:50%;background:#ffd479;border:2px solid #2a2412;z-index:4`,'');
+const lines=[1,2,3].map(c=>at(`left:${14+c*80.5}px;top:92px;bottom:20px;border-left:1px solid #ffffff55`,'')).join('')+[...Array(9)].map((_,r)=>at(`left:14px;right:14px;top:${92+r*78}px;border-top:1px solid #ffffff55`,'')).join('');
+const tray=(h,x)=>at(`left:0;right:0;bottom:0;height:${h}px;background:#1b222bf5;border-radius:26px 26px 0 0;padding:14px 18px;box-sizing:border-box;z-index:4`,x);
+const shrunk=(h)=>`<div style="position:absolute;left:52px;top:84px;width:350px;height:750px;transform:scale(.7);transform-origin:0 0;border-radius:36px;overflow:hidden;background:var(--pic);box-shadow:0 0 0 3px #ffffff90,0 12px 34px #0009">${h}</div>`;
+const sl=(n,v)=>`<div style="display:flex;align-items:center;gap:12px;font-size:14px;margin:13px 0"><span style="width:62px">${n}</span><span style="flex:1;height:5px;border-radius:3px;background:linear-gradient(90deg,#ffd479 ${v}%,#ffffff40 ${v}%);position:relative"><i style="position:absolute;left:calc(${v}% - 11px);top:-9px;width:22px;height:22px;border-radius:50%;background:#ffd479"></i></span></div>`;
+const chips=(a,n)=>`<div style="display:flex;gap:8px;margin-top:8px">${a.map((t,k)=>`<span style="flex:1;text-align:center;border-radius:16px;padding:8px 0;font-size:13px;${k==n?'background:#ffd479;color:#2a2412;font-weight:700':'background:#ffffff22'}">${t}</span>`).join('')}</div>`;
+const add=(i,t)=>`<div style="flex:1;text-align:center;font-size:12px"><div style="width:46px;height:46px;border-radius:15px;background:#ffffff26;display:grid;place-items:center;margin:0 auto 5px;font-size:21px">${i}</div>${t}</div>`;
+const shelf=(t,h,n,on)=>at(`left:12px;right:12px;top:${t}px;height:${h}px;border-radius:26px;box-sizing:border-box;border:2px ${on?'solid #ffd479':'dashed #ffffff80'};background:${on?'#ffd47930':'#ffffff12'}`,'')+at(`right:26px;top:${t+10}px;font-size:13px;opacity:.9;${on?'color:#ffd479;font-weight:700':''}`,n);
+page('nue: a simpler Edit layout',[
+phone('1. A grid','Like other Android launchers. Everything snaps to squares: drag to move, pull a dot to resize.',bg,dk+lines+done()+ck(104)+box('left:14px;top:92px;width:242px;height:156px')+at('left:26px;top:338px;width:140px',one)+box('left:14px;top:326px;width:161px;height:78px','',1)+knob(175,365)+knob(94,404)+ap(18,484)+box('left:14px;top:482px;width:322px;height:178px')+finger(130,376)),
+phone('2. Drag and pull','No grid. Drag anything where you like, and it lines up with its neighbours. Pull its bottom edge to make it taller.',bg,dk+done()+ck(72)+box('left:14px;top:64px;width:200px;height:92px')+panel('left:14px;top:330px;width:150px;height:60px','liquid','')+at('left:26px;top:333px;width:130px',one)+box('left:14px;top:330px;width:150px;height:60px','',1)+at('left:14px;top:0;bottom:0;border-left:2px solid #ffd479',' ')+at('left:180px;top:348px;background:#ffd479;color:#2a2412;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700','in line')+ap(14,530)+box('left:14px;top:530px;width:300px;height:172px')+finger(120,372)),
+phone('3. Small screen, fixed controls','The home screen shrinks and changes as you watch. Tap something on it; its sliders stay put under your thumb.',bg,at('inset:0;background:#0b121ad0','')+done()+shrunk(ck(52)+at('left:26px;top:333px;width:130px',one)+ap(14,500)+box('left:14px;top:500px;width:300px;height:172px','',1))+tray(136,`<b style="font-size:15px">Apps</b>${sl('Height',62)}${sl('Side',30)}`)+finger(222,672)),
+phone('4. Three shelves','The new idea: no numbers at all. Drop things on the top, middle or bottom shelf, and nue does the spacing.',bg,dk+done()+shelf(84,150,'Top')+ck(98)+shelf(244,146,'Middle',1)+panel('left:40px;top:290px;width:150px;height:60px','liquid','')+at('left:52px;top:293px;width:130px',one)+shelf(400,216,'Bottom')+ap(22,434)+tray(118,`<div style="display:flex">${add('▦','Widget')}${add('⊞','Group')}${add('A','App')}${add('◐','Look')}</div>`)+finger(150,332)),
+])
+</script>

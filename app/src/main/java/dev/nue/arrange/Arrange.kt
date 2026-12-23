@@ -58,6 +58,7 @@ import dev.nue.glass.drawPanel
 import dev.nue.glass.label
 import dev.nue.glass.panelTint
 import dev.victorialauncher.R
+import dev.victorialauncher.ui.home.HomeLayout
 import dev.victorialauncher.ui.home.NueHome
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -130,13 +131,16 @@ class ArrangeState {
         return origin.y + (boxes.minOf { it.top } + boxes.maxOf { it.bottom }) / 2f
     }
 
-    /** The boxes backgrounds go in: each run of apps together, everything else on its own. */
+    /** The boxes backgrounds go in: each run of apps together, everything else, a group placed apart too, on its own. */
     fun panels(items: List<Pair<HomeSection, String>>, margin: Float): List<Pair<HomeSection, Rect>> {
         val out = mutableListOf<Pair<HomeSection, Rect>>()
         var run: Rect? = null
         fun close() { run?.let { out += HomeSection.APPS to it.inflate(margin * 0.6f) }; run = null }
         items.forEach { (section, key) ->
-            if (section == HomeSection.APPS) {
+            if (key.startsWith(HomeLayout.GROUP_PREFIX)) {
+                close()
+                contents[key]?.let { out += section to it.inflate(margin * 0.6f) }
+            } else if (section == HomeSection.APPS) {
                 val box = cells[key]?.rect ?: return@forEach
                 run = run?.let { Rect(minOf(it.left, box.left), minOf(it.top, box.top), maxOf(it.right, box.right), maxOf(it.bottom, box.bottom)) } ?: box
             } else {

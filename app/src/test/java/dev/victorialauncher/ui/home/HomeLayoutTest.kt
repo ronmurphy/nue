@@ -71,4 +71,14 @@ class HomeLayoutTest {
         assertEquals(listOf("widgets" to 0, "widget:7" to HomeLayout.BOTTOM), pinned)
         assertEquals(listOf("widgets" to 0), HomeLayout.pinBottom(listOf("widgets" to 0), favorites = 0))
     }
+
+    @Test
+    fun aGroupPlacedApartKeepsItsPlaceWhileTheAppsChange() {
+        val layout = HomeLayout.parse("clock\t0\ngroup:g1\t0\nwidgets\t1", 0, true)
+        assertEquals(listOf("g1"), HomeLayout.groupIds(layout))
+        val rows = HomeLayout.interleave(listOf("a", "b"), layout) { token -> token.takeIf { it != "nowplaying" } }
+        assertEquals(listOf("clock", "group:g1", "a", "widgets", "b"), rows)
+        val back = HomeLayout.fromOrder(rows, { row -> row.takeIf { it.length > 1 } }, layout)
+        assertEquals(layout, back)
+    }
 }
