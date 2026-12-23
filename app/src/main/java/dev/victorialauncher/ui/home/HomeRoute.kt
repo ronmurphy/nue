@@ -3,7 +3,6 @@ package dev.victorialauncher.ui.home
 
 import android.app.SearchManager
 import android.content.Intent
-import android.graphics.Rect
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.rememberSplineBasedDecay
@@ -54,7 +53,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.victorialauncher.TypedKey
@@ -114,11 +112,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Immutable
 import android.content.res.Configuration
 import android.net.Uri
+import dev.nue.strip.ClaimEdge
 import dev.victorialauncher.R
 
 /** Width of the invisible strip at each screen edge that opens the app list. */
-/** Android only honors this much gesture exclusion per side, so spend it on the strip. */
-private const val GESTURE_EXCLUSION_CAP_DP = 200
 
 /** How long a launch is given to take us off screen before the overlay closes itself. */
 private const val LAUNCH_CLOSE_TIMEOUT_MS = 2000L
@@ -655,49 +652,10 @@ fun HomeRoute(
         EdgeSide.BOTH -> maxOf(insetLeftDp, insetRightDp)
     }
 
-    LaunchedEffect(settings.edgeSide, settings.edgeZoneWidthDp, insetLeftDp, insetRightDp, view, band) {
-        view.post {
-            val density = view.resources.displayMetrics.density
-            val widthPx = (settings.edgeZoneWidthDp * density).toInt()
-            val insetLeftPx = (insetLeftDp * density).toInt()
-            val insetRightPx = (insetRightDp * density).toInt()
-            val h = view.height
-            val w = view.width
-            if (h > 0 && w > 0) {
-                // Android's back-gesture claims the outer edges, and only honors 200dp of
-                // exclusion per side — so spend it on the scrub band rather than spreading it
-                // uselessly over the whole screen height.
-                val capPx = (GESTURE_EXCLUSION_CAP_DP * density).toInt()
-                val top = band.topPx.toInt().coerceIn(0, h)
-                val bottom = band.bottomPx.toInt().coerceIn(top, h)
-                // The band is usually taller than the cap, and whatever is left over stays
-                // the system's: a touch there waits on the back-gesture detector before it
-                // reaches us, which is the delay at the very edge. Centering what we are
-                // given splits the unprotected remainder between the two ends rather than
-                // leaving all of it below the halfway mark.
-                val height = bottom - top
-                val exTop = if (height > capPx) top + (height - capPx) / 2 else top
-                val exBottom = if (height > capPx) exTop + capPx else bottom
-                // Starting where the strip now starts. Excluding from the very edge while the
-                // strip itself has been held inward is what made the setting do nothing: the
-                // touch area moved, and the system was still being told to keep its back
-                // gesture out of the pixels the setting had just handed back to it.
-                val rects = buildList {
-                    if (settings.edgeSide != EdgeSide.RIGHT) {
-                        add(Rect(insetLeftPx, exTop, insetLeftPx + widthPx, exBottom))
-                    }
-                    if (settings.edgeSide != EdgeSide.LEFT) {
-                        add(Rect(w - widthPx - insetRightPx, exTop, w - insetRightPx, exBottom))
-                    }
-                }
-                ViewCompat.setSystemGestureExclusionRects(view, rects)
-            }
-        }
-    }
-    DisposableEffect(view) {
-        // Settings and the other screens must get the system back-gesture back.
-        onDispose { ViewCompat.setSystemGestureExclusionRects(view, emptyList()) }
-    }
+    ClaimEdge(
+        active = !homeEditMode && !LocalNueHome.current.groupOpen && appListQuery.isEmpty(),
+        settings, insetLeftDp, insetRightDp, band, view,
+    )
 
     // Worked out once, because two things need it: the strip itself, and the home content
     // that has to keep clear of a strip which is always there. A widget runs the full width,
@@ -1374,8 +1332,9 @@ fun HomeRoute(
                 } ?: 0.dp
                 EdgeTouchZone(
                     side = side,
-                    widthDp = settings.edgeZoneWidthDp.dp,
-                    insetDp = insetDp.dp,
+                    widthDp = (settings.edgeZoneWidthDp + if (settings.edgeZoneInsetAuto) insetDp else 0).dp,
+                    insetDp = if (settings.edgeZoneInsetAuto) 0.dp else insetDp.dp,
+                    sharedDp = if (settings.edgeZoneInsetAuto) insetDp.dp else 0.dp,
                     bottomKeepOut = keepOut,
                     letters = listModel.letters,
                     band = band,

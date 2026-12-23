@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.applist
 
+import dev.nue.strip.CLAIM_MARGIN_DP
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -91,6 +92,8 @@ fun EdgeTouchZone(
     releaseToLaunch: Boolean = false,
     /** How much of the very edge is left to the system's own gestures. */
     insetDp: Dp,
+    /** The outermost part, which is the strip's beside the letters and Android's back swipe's elsewhere. */
+    sharedDp: Dp = 0.dp,
     /** How far up from the bottom the strip stops, to leave the corner button its taps. */
     bottomKeepOut: Dp = 0.dp,
     hapticsEnabled: Boolean,
@@ -140,9 +143,16 @@ fun EdgeTouchZone(
                 }
             )
             .onGloballyPositioned { zoneCoordinates[0] = it }
-            .pointerInput(letters, band, hapticsEnabled, fromLeft, bandOnly, followPastEnds, releaseToLaunch) {
+            .pointerInput(letters, band, hapticsEnabled, fromLeft, bandOnly, followPastEnds, releaseToLaunch, sharedDp) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    // Off the letters the outermost part is where a back swipe starts.
+                    val fromGlass = if (fromLeft) down.position.x else size.width - down.position.x
+                    if (fromGlass < sharedDp.toPx()) {
+                        val y = down.position.y + if (bandOnly) band.topPx else 0f
+                        val margin = CLAIM_MARGIN_DP * density
+                        if (y < band.topPx - margin || y > band.bottomPx + margin) return@awaitEachGesture
+                    }
                     down.consume()
                     // Read before onOpen changes it: a tap that opened the list must not
                     // also be read as a tap on an open one.

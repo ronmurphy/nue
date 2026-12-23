@@ -252,8 +252,8 @@
     <string name="settings_swipe_up_search">Swipe up opens the search</string>
     <string name="settings_swipe_up_search_detail">Swiping up opens the app list with the cursor already in the search box</string>
     <string name="app_work_suffix"> (Work)</string>
-    <string name="settings_edge_inset_auto">Make room for the back gesture automatically</string>
-    <string name="settings_edge_inset_auto_detail">Keeps the A-Z strip clear of the edge Android uses for its back swipe. Changes nothing with button navigation</string>
+    <string name="settings_edge_inset_auto">Share the edge with the back gesture automatically</string>
+    <string name="settings_edge_inset_auto_detail">Beside the letters the edge belongs to the A-Z strip. Above and below them, swipe in to go back. Changes nothing with button navigation</string>
     <string name="settings_edge_inset">Leave room for the back gesture</string>
     <string name="settings_mark_work_apps">Mark work apps</string>
     <string name="settings_mark_work_apps_detail">Apps from a work profile say so after their name, so two copies of the same app can be told apart</string>
