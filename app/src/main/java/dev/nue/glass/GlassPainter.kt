@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.glass
 
+import android.annotation.SuppressLint
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -64,6 +65,7 @@ half4 main(float2 p) {
 """
 
 @get:RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@delegate:SuppressLint("NewApi") // Lint does not carry the line above into the lazy block.
 private val liquidShader by lazy { RuntimeShader(LIQUID) }
 
 private val vivid by lazy { ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.35f) }) }
