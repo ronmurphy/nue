@@ -9,6 +9,8 @@ import android.os.SystemClock
 import androidx.compose.runtime.mutableIntStateOf
 import dev.nue.glass.GlassPicture
 import dev.nue.glass.HomeSection
+import dev.nue.slide.SlideState
+import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.NueSettings
 
 /**
@@ -28,6 +30,18 @@ class NueHome {
     var pictureKey: String? = null
     /** Raised when another picture was picked. */
     var pictureTick by mutableIntStateOf(0)
+    /** The apps that are out around the thumb, from a group or the pinned corner. */
+    val slide = SlideState()
+    var choosingPins by mutableStateOf(false)
+    /** Every app there is by its key, with the names given to them, for nue's own parts. */
+    var apps by mutableStateOf<Map<String, AppInfo>>(emptyMap())
+    var names by mutableStateOf<Map<String, String>>(emptyMap())
+    var haptics = true
+    val pinnedApps: List<AppInfo> get() = settings.pins.mapNotNull { apps[it] }
+    val showsPins: Boolean get() = settings.showPins && pinnedApps.isNotEmpty()
+
+    fun nameOf(app: AppInfo): String = names[app.key] ?: app.label
+
     var onSave: (NueSettings) -> Unit = {}
 
     /** Shown at once; a slider only saves where it is let go. */

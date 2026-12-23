@@ -655,6 +655,7 @@ fun HomeRoute(
     ClaimEdge(
         active = !homeEditMode && !LocalNueHome.current.groupOpen && appListQuery.isEmpty(),
         settings, insetLeftDp, insetRightDp, band, view,
+        corner = cornerButtonBounds.takeIf { LocalNueHome.current.showsPins },
     )
 
     // Worked out once, because two things need it: the strip itself, and the home content

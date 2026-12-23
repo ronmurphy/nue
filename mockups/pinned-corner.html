@@ -1,0 +1,21 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const bg='linear-gradient(160deg,#27455c,#101c2b)', W=350,H=750;
+const mini=a=>`<span style="width:40px;height:40px;border-radius:32%;background:#ffffff2b;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.map(x=>ic(x,14)).join('')}</span>`;
+const grp=(n,a)=>`<div class=row>${mini(a)}<div class=t><b>${n}</b></div></div>`;
+const S=['Messages','Discord','Mail','Contacts'],M=['Camera','Gallery','Music','Weather'];
+const clock=at('left:24px;top:52px','<div class=big>9:41</div><div style="font-size:15px">Tuesday, December 22</div>');
+const home=(o,l=1,r=1)=>at(`left:20px;bottom:96px;width:145px`,`<div style="opacity:${o}">${row('Chrome')+row('Maps')}</div><div style="opacity:${l}">${grp('Social',S)}</div>`)+at(`left:168px;bottom:96px;width:135px`,`<div style="opacity:${o}">${row('Calendar')+row('Notes')}</div><div style="opacity:${r}">${grp('Media',M)}</div>`);
+const az=(o=1)=>`<div style="opacity:${o}">${strip(-1,'right',150,17)}</div>`;
+const pin=(on)=>at(`right:18px;bottom:26px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:${on?'#ffd479':'#ffffff30'};color:${on?'#2a2412':'#fff'}`,'★');
+const thumb=(x,y)=>at(`left:${x-29}px;top:${y-29}px;width:58px;height:58px;border-radius:50%;background:#ffd47966;border:2px solid #ffd479`,'');
+const path=d=>`<svg style="position:absolute;inset:0" width=350 height=750><path d="${d}" fill=none stroke="#ffd479" stroke-width=3 stroke-dasharray="3 8" stroke-linecap=round /></svg>`;
+const fan=(cx,cy,r,a0,a1,names,hot)=>names.map((n,i)=>{const a=(a0+(a1-a0)*i/(names.length-1))*Math.PI/180,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a),s=i==hot?62:46;return at(`left:${x-s/2}px;top:${y-s/2}px;${i==hot?'border-radius:32%;box-shadow:0 0 0 4px #ffd479;z-index:2':''}`,ic(n,s))}).join('');
+const tag=(css,t)=>at(css,`<span class="pill on" style="font-size:17px">${t}</span>`);
+const cx=304,cy=696;
+page('nue: pinned apps in the corner, under your right thumb',[
+phone('1. At rest','One ★ button in the bottom right corner, where Victoria\'s single shortcut is now. Left-handed? A setting moves it to the left corner.',bg,clock+home(1)+az()+pin(false)),
+phone('2. Pinned apps: fan (B)','Press ★, slide, let go. Up to six apps, all equally close to a right thumb. The name shows clear of your hand.',bg,clock+home(.18,.18,.18)+pin(true)+fan(cx,cy,172,92,180,['Phone','Messages','Camera','Chrome','Music'],2)+tag('left:96px;top:505px','Camera')+path(`M${cx} ${cy} L${cx-108} ${cy-108}`)+thumb(cx-98,cy-98)),
+phone('3. Groups: fan to the open side','A group fans toward the middle of the screen: left ones to the right, right ones to the left. So either hand works.',bg,clock+home(.18,.18,1)+az(.18)+(()=>{const x=188,y=627;return fan(x,y,128,70,180,M,1)+tag(`left:20px;top:452px`,'Gallery')+path(`M${x} ${y} L${x-32} ${y-82}`)+thumb(x-26,y-62)})()),
+phone('4. Seven or more: column (C)','A fan gets crowded, so nue switches to the sliding column by itself. Names sit to the left, away from a right hand.',bg,clock+home(.18,.18,.18)+pin(true)+['Drive','Files','Gallery','Music','Maps','Camera','Messages','Phone'].map((n,i)=>{const k=Math.exp(-((i-4)**2)/2.2),s=34+k*22;return at(`right:${22+k*62}px;top:${300+i*43-(s-34)/2}px;display:flex;align-items:center;gap:12px;opacity:${.75+k*.25}`,`<span style="font-size:${15+k*8}px;${i==4?'color:#ffd479;font-weight:600':''}">${n}</span>`+ic(n,s))}).join('')+path(`M${cx} ${cy} L${cx+6} 500`)+thumb(cx+8,490)),
+phone('5. Or a row (D)','For anyone who prefers it flat: the row slides out to the left of ★. Four or five apps, with the name above your thumb.',bg,clock+home(.3,.3,.3)+at('left:14px;right:84px;bottom:22px','<div class=card style="background:#33536b;display:flex;justify-content:space-between;padding:9px 12px">'+['Music','Chrome','Camera','Phone'].map((n,i)=>`<span style="${i==2?'border-radius:32%;box-shadow:0 0 0 4px #ffd479':''}">${ic(n,44)}</span>`).join('')+'</div>')+pin(true)+tag('left:140px;bottom:112px','Camera')+path(`M${cx} ${cy} L190 ${cy}`)+thumb(182,cy+8))])
+</script>

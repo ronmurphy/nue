@@ -145,7 +145,7 @@ import dev.victorialauncher.data.HomeAlignment
 import dev.victorialauncher.data.IconSide
 import dev.victorialauncher.data.ShortcutSwipe
 import dev.victorialauncher.ui.common.AppIcon
-import dev.victorialauncher.ui.common.AppShortcutMenu
+import dev.nue.popup.AppPopup
 import dev.victorialauncher.ui.common.swipeForShortcuts
 import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.common.recordTouchPosition
@@ -1735,7 +1735,7 @@ private fun AppRow(
             }
         }
 
-        AppShortcutMenu(app, shortcutMenu, labelSizeSp) { shortcutMenu = false }
+        AppPopup(app, shortcutMenu) { shortcutMenu = false }
 
         DropdownMenu(expanded = menuExpanded, onDismissRequest = onDismissMenu, offset = menuOffset) {
             // Not offered while the favorites keep themselves. Starring an app wrote to a list

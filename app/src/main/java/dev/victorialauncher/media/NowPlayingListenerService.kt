@@ -12,6 +12,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import dev.nue.popup.NoteDetail
 import dev.victorialauncher.widget.ClockWidgetProvider
 
 class NowPlayingListenerService : NotificationListenerService() {
@@ -135,6 +136,7 @@ class NowPlayingListenerService : NotificationListenerService() {
                         autoCancel = sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0,
                         conversation = conversationOf(sbn),
                         postTime = sbn.postTime,
+                        detail = NoteDetail.of(sbn.notification, suggestionsFor(sbn.key)),
                     )
                 }
             }
@@ -145,6 +147,12 @@ class NowPlayingListenerService : NotificationListenerService() {
         // own; a RemoteViews cannot, so the total changing is what has to ask for it.
         if (counts.values.sum() != before) ClockWidgetProvider.renderAll(this)
     }
+
+    /** The answers Android itself would offer under the notification in the shade. */
+    private fun suggestionsFor(key: String): List<String> = runCatching {
+        val ranking = Ranking()
+        if (currentRanking.getRanking(key, ranking)) ranking.smartReplies.map { it.toString() } else emptyList()
+    }.getOrDefault(emptyList())
 
     /** The chat a message belongs to, by the shortcut the app tags it with (Android 10 on). */
     private fun conversationOf(sbn: StatusBarNotification): String? {

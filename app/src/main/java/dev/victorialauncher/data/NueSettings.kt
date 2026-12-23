@@ -7,6 +7,7 @@ import dev.nue.glass.SectionBackground
 import dev.nue.icons.IconColours
 import dev.nue.icons.IconEffects
 import dev.nue.icons.Icons
+import dev.nue.slide.SlideShape
 
 /** How text over the wallpaper is kept readable. The text color setting, unless Auto, still picks the color. */
 enum class LetterStyle {
@@ -47,6 +48,15 @@ data class NueSettings(
     val clockSizePercent: Int = 100,
     /** What is drawn behind each part of the home screen; a part left out has nothing. */
     val backgrounds: Map<HomeSection, SectionBackground> = emptyMap(),
+    /** The pinned apps' button in the bottom corner. Shown once there are any. */
+    val showPins: Boolean = true,
+    val pins: List<String> = emptyList(),
+    val pinsLeft: Boolean = false,
+    val pinShape: SlideShape = SlideShape.AUTO,
+    /** How a pressed group's apps come out to the thumb. */
+    val groupShape: SlideShape = SlideShape.AUTO,
+    /** The apps kept in another app's swipe pop-up, by that app's key. */
+    val tucked: Map<String, List<String>> = emptyMap(),
 ) {
     /** Two columns leave no room to unfold a group in place, so they always use the panel. */
     val opensInPanel: Boolean get() = groupPanel || columns == 2

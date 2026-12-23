@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.popup.Tucked
+import dev.nue.slide.SlideShape
 import dev.nue.clock.ClockStyle
 import dev.nue.setup.AddSetup
 import dev.nue.setup.Added
@@ -70,6 +72,9 @@ data class RippleParams(
  * A direction and not a switch because only one of the two does anything, and which one should
  * be the useful one is a question about the hand holding the phone.
  */
+/** The name the pinned apps are saved under, in the same form as what is tucked in. */
+private const val PINS = "pins"
+
 enum class ShortcutSwipe { OFF, RIGHT, LEFT }
 
 /** Which edge favorites and app rows line up against. */
@@ -284,6 +289,12 @@ class Prefs(private val context: Context) {
         val NUE_CLOCK_EVENTS = booleanPreferencesKey("nue_clock_events")
         val NUE_CLOCK_SIZE = intPreferencesKey("nue_clock_size")
         val NUE_BACKGROUNDS = stringPreferencesKey("nue_backgrounds")
+        val NUE_SHOW_PINS = booleanPreferencesKey("nue_show_pins")
+        val NUE_PINS = stringPreferencesKey("nue_pins")
+        val NUE_PINS_LEFT = booleanPreferencesKey("nue_pins_left")
+        val NUE_PIN_SHAPE = stringPreferencesKey("nue_pin_shape")
+        val NUE_GROUP_SHAPE = stringPreferencesKey("nue_group_shape")
+        val NUE_TUCKED = stringPreferencesKey("nue_tucked")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
@@ -573,6 +584,12 @@ class Prefs(private val context: Context) {
         clockEvents = pref[Keys.NUE_CLOCK_EVENTS] ?: false,
         clockSizePercent = (pref[Keys.NUE_CLOCK_SIZE] ?: 100).coerceIn(70, 150),
         backgrounds = SectionBackground.decode(pref[Keys.NUE_BACKGROUNDS]),
+        showPins = pref[Keys.NUE_SHOW_PINS] ?: true,
+        pins = Tucked.decode(pref[Keys.NUE_PINS])[PINS].orEmpty(),
+        pinsLeft = pref[Keys.NUE_PINS_LEFT] ?: false,
+        pinShape = SlideShape.entries.firstOrNull { it.name == pref[Keys.NUE_PIN_SHAPE] && it != SlideShape.OFF } ?: SlideShape.AUTO,
+        groupShape = SlideShape.entries.firstOrNull { it.name == pref[Keys.NUE_GROUP_SHAPE] } ?: SlideShape.AUTO,
+        tucked = Tucked.decode(pref[Keys.NUE_TUCKED]),
     )
 
     val nue: Flow<NueSettings> = data.map { readNue(it) }.distinctUntilChanged()
@@ -595,6 +612,12 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_CLOCK_EVENTS] = next.clockEvents
             pref[Keys.NUE_CLOCK_SIZE] = next.clockSizePercent
             pref[Keys.NUE_BACKGROUNDS] = SectionBackground.encode(next.backgrounds)
+            pref[Keys.NUE_SHOW_PINS] = next.showPins
+            pref[Keys.NUE_PINS] = Tucked.encode(mapOf(PINS to next.pins))
+            pref[Keys.NUE_PINS_LEFT] = next.pinsLeft
+            pref[Keys.NUE_PIN_SHAPE] = next.pinShape.name
+            pref[Keys.NUE_GROUP_SHAPE] = next.groupShape.name
+            pref[Keys.NUE_TUCKED] = Tucked.encode(next.tucked)
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }
     }

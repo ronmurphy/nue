@@ -30,7 +30,6 @@ import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Wifi
 import dev.victorialauncher.widget.isVictoriaClock
@@ -175,7 +174,13 @@ import dev.victorialauncher.ui.common.NotificationBadge
 import dev.victorialauncher.ui.common.badgeFill
 import dev.victorialauncher.ui.common.notificationBadgeCount
 import dev.victorialauncher.ui.common.swipeForShortcuts
-import dev.victorialauncher.ui.common.AppShortcutMenu
+import dev.nue.popup.AppPopup
+import dev.nue.slide.AppChooser
+import dev.nue.slide.PinnedCorner
+import dev.nue.slide.SlideOverlay
+import dev.nue.slide.SlideShape
+import dev.nue.slide.slideGroup
+import androidx.compose.material.icons.filled.Star
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
 import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.common.EditAppDialog
@@ -1547,6 +1552,8 @@ fun HomeScreen(
                     Text(stringResource(R.string.applist_search), color = contentColor)
                 }
             }
+            // On the side the apps start from, the pinned corner would lie over the last of them.
+            if (nueHome.showsPins && nue.pinsLeft != (alignment == HomeAlignment.RIGHT)) Spacer(Modifier.height(72.dp))
             // Part of the stack, so a full screen can be pushed up clear of the gesture bar.
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -1554,7 +1561,13 @@ fun HomeScreen(
         // A button in the corner nearest the thumb, for the one app reached often enough to
         // deserve a target rather than a gesture. Nothing is drawn without an app chosen for
         // it, and it steps aside in edit mode, where that corner belongs to Done.
-        if ((cornerButtonApp != null || cornerButtonIsSearch || cornerButtonIsAssistant) && !editMode) {
+        if (nueHome.showsPins && !editMode) {
+            DisposableEffect(Unit) { onDispose { onCornerButtonBounds(null) } }
+            PinnedCorner(
+                nueHome, contentColor, onLaunch, onCornerButtonBounds,
+                Modifier.align(if (nue.pinsLeft) Alignment.BottomStart else Alignment.BottomEnd).navigationBarsPadding(),
+            )
+        } else if ((cornerButtonApp != null || cornerButtonIsSearch || cornerButtonIsAssistant) && !editMode) {
             val corner = if (alignment == HomeAlignment.RIGHT) Alignment.BottomStart else Alignment.BottomEnd
             DisposableEffect(Unit) { onDispose { onCornerButtonBounds(null) } }
             Box(
@@ -1608,8 +1621,9 @@ fun HomeScreen(
 
         val openGroup = panelPath.lastOrNull()?.let { foldersById[it] }
         BackHandler(enabled = openGroup != null) { panelPath = panelPath.dropLast(1) }
-        LaunchedEffect(homeIntentTick, editMode) { panelPath = emptyList() }
-        LaunchedEffect(openGroup != null) { nueHome.groupOpen = openGroup != null }
+        LaunchedEffect(homeIntentTick, editMode) { panelPath = emptyList(); nueHome.slide.close() }
+        val slideOpen = nueHome.slide.open
+        LaunchedEffect(openGroup != null || slideOpen) { nueHome.groupOpen = openGroup != null || slideOpen }
         // Kept while it slides away, or it would empty on the way out.
         var shownGroup by remember { mutableStateOf<Folder?>(null) }
         if (openGroup != null && openGroup != shownGroup) shownGroup = openGroup
@@ -1643,6 +1657,12 @@ fun HomeScreen(
             }
         }
 
+        CompositionLocalProvider(LocalIconConfig provides favoriteIconConfig) { SlideOverlay(nueHome) }
+        if (nueHome.choosingPins) AppChooser(stringResource(R.string.nue_pins), nueHome, nue.pins, { pins ->
+            nueHome.change(true) { it.copy(pins = pins, showPins = true) }
+            nueHome.choosingPins = false
+        }) { nueHome.choosingPins = false }
+
         TouchAnchoredMenu(
             expanded = backgroundMenu,
             offset = backgroundMenuOffset,
@@ -1662,6 +1682,11 @@ fun HomeScreen(
                 text = { Text(stringResource(R.string.home_choose_favorites)) },
                 leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                 onClick = { backgroundMenu = false; onManageFavorites() },
+            )
+            if (nue.showPins) DropdownMenuItem(
+                text = { Text(stringResource(R.string.nue_pins_choose)) },
+                leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
+                onClick = { backgroundMenu = false; nueHome.choosingPins = true },
             )
             HorizontalDivider()
             DropdownMenuItem(
@@ -1898,7 +1923,7 @@ private fun FavoriteRow(
             )
         }
 
-        AppShortcutMenu(app, shortcutMenu, labelSizeSp) { shortcutMenu = false }
+        AppPopup(app, shortcutMenu) { shortcutMenu = false }
 
         TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
             DropdownMenuItem(
@@ -2094,6 +2119,11 @@ private fun FolderRow(
     var memberMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val memberTouch = remember { mutableStateOf(Offset.Zero) }
     var memberShortcutFor by remember { mutableStateOf<String?>(null) }
+    val nue = LocalNueHome.current.settings
+    val slide = LocalNueHome.current.slide
+    val openMenu = {
+        onOpenMenu(with(density) { DpOffset(touchPosition.value.x.toDp(), touchPosition.value.y.toDp()) })
+    }
 
     Column {
         Box(Modifier.fillMaxWidth()) {
@@ -2111,17 +2141,15 @@ private fun FolderRow(
                         } else {
                             Modifier
                                 .recordTouchPosition(touchPosition)
+                                .slideGroup(
+                                    slide, notifyMembers, if (expanded) SlideShape.OFF else nue.groupShape, onOpenApp, openMenu,
+                                )
                                 .combinedClickable(
                                     interactionSource = interaction,
                                     indication = null,
                                     onClick = onToggleExpanded,
-                                    onLongClick = {
-                                        onOpenMenu(
-                                            with(density) {
-                                                DpOffset(touchPosition.value.x.toDp(), touchPosition.value.y.toDp())
-                                            }
-                                        )
-                                    },
+                                    // With its apps out, the menu waits for the thumb to be lifted.
+                                    onLongClick = { if (!slide.open) openMenu() },
                                 )
                         }
                     )
@@ -2323,11 +2351,7 @@ private fun FolderRow(
                         }
                     }
 
-                    AppShortcutMenu(
-                        member,
-                        memberShortcutFor == member.key,
-                        labelSizeSp,
-                    ) { memberShortcutFor = null }
+                    AppPopup(member, memberShortcutFor == member.key) { memberShortcutFor = null }
 
                     TouchAnchoredMenu(
                         expanded = memberMenuFor == member.key,

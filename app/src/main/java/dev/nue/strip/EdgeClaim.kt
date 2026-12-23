@@ -28,8 +28,12 @@ const val CLAIM_MARGIN_DP = 12f
  * got the back arrow.
  */
 @Composable
-fun ClaimEdge(active: Boolean, settings: HomeSettings, insetLeftDp: Int, insetRightDp: Int, band: ScrubBand, view: View) {
-    LaunchedEffect(active, settings.edgeSide, settings.edgeZoneWidthDp, settings.edgeZoneInsetAuto, insetLeftDp, insetRightDp, view, band) {
+fun ClaimEdge(
+    active: Boolean, settings: HomeSettings, insetLeftDp: Int, insetRightDp: Int, band: ScrubBand, view: View,
+    /** The pinned apps' button, which is slid from and so near the edge that it would be a back swipe. */
+    corner: androidx.compose.ui.geometry.Rect? = null,
+) {
+    LaunchedEffect(active, corner, settings.edgeSide, settings.edgeZoneWidthDp, settings.edgeZoneInsetAuto, insetLeftDp, insetRightDp, view, band) {
         view.post {
             if (!active || view.height <= 0) {
                 ViewCompat.setSystemGestureExclusionRects(view, emptyList())
@@ -47,6 +51,10 @@ fun ClaimEdge(active: Boolean, settings: HomeSettings, insetLeftDp: Int, insetRi
             ViewCompat.setSystemGestureExclusionRects(view, buildList {
                 if (settings.edgeSide != EdgeSide.RIGHT) add(rect(EdgeSide.LEFT, insetLeftDp))
                 if (settings.edgeSide != EdgeSide.LEFT) add(rect(EdgeSide.RIGHT, insetRightDp))
+                corner?.let {
+                    val left = it.center.x < view.width / 2f
+                    add(Rect(if (left) 0 else it.left.toInt(), it.top.toInt(), if (left) it.right.toInt() else view.width, it.bottom.toInt()))
+                }
             })
         }
     }

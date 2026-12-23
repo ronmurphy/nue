@@ -5,6 +5,7 @@ import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
+import dev.nue.popup.NoteDetail
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -19,6 +20,8 @@ data class NotificationLine(
     val conversation: String? = null,
     /** When it was posted, to put several apps' lines in one order. */
     val postTime: Long = 0L,
+    /** All of it, with its answers and buttons, for the app's swipe pop-up. */
+    val detail: NoteDetail? = null,
 )
 
 /** A conversation's shortcut as the bus keys it, the same for a notification and a pinned chat. */

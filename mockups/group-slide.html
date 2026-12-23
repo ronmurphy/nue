@@ -1,0 +1,20 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const bg='linear-gradient(160deg,#27455c,#101c2b)';
+const grp=(n,a)=>`<div class=row><span style="width:40px;height:40px;border-radius:32%;background:#ffffff2b;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.map(x=>ic(x,14)).join('')}</span><div class=t><b>${n}</b></div></div>`;
+const S=['Messages','Discord','Mail','Contacts'], P=['Camera','Gallery','Music','Weather'];
+const home=o=>at(`left:22px;bottom:40px;width:150px;opacity:${o}`,row('Phone')+row('Chrome')+row('Maps')+grp('Social',S))+at(`left:186px;bottom:40px;width:150px;opacity:${o}`,row('Calendar')+row('Notes')+row('Clock')+grp('Media',P));
+const thumb=(x,y)=>at(`left:${x-29}px;top:${y-29}px;width:58px;height:58px;border-radius:50%;background:#ffd47966;border:2px solid #ffd479`,'');
+const path=(d)=>`<svg style="position:absolute;inset:0" width=350 height=750><path d="${d}" fill=none stroke="#ffd479" stroke-width=3 stroke-dasharray="3 8" stroke-linecap=round /></svg>`;
+const hot='background:#ffffff33;border-radius:18px;margin:0 -8px;padding:0 8px;';
+const clock=at('left:24px;top:52px','<div class=big>9:41</div><div style="font-size:15px">Tuesday, December 22</div>');
+const pos=[[62,498],[126,522],[172,570],[196,632]];
+page('nue: press a group, slide to an app, let go to open it',[
+phone('A. Panel by your thumb','Today\'s bottom panel, opened by pressing. Slide up to a row and let go. Names are easy to read, but the last app is a long reach.',bg,
+ clock+home(.2)+at('left:12px;right:12px;bottom:20px','<div class=card style="background:#33536b;padding-bottom:58px"><small>SOCIAL</small>'+S.map((n,i)=>`<div style="${i==1?hot:''}">${row(n)}</div>`).join('')+'</div>')+path('M60 690 L60 555')+thumb(60,690)),
+phone('B. Fan around your thumb','Apps spread in an arc, all the same short distance away. Fastest once your thumb knows the way. Best up to about six apps.',bg,
+ clock+home(.2)+at('left:22px;bottom:40px;width:150px',grp('Social',S))+pos.map(([x,y],i)=>at(`left:${x-(i==1?33:25)}px;top:${y-(i==1?33:25)}px;${i==1?'border-radius:32%;box-shadow:0 0 0 4px #ffd479;':''}`,ic(S[i],i==1?66:50))).join('')+at('left:166px;top:470px','<span class="pill on" style="font-size:17px">Discord</span>')+path('M45 672 L112 552')+thumb(45,676)),
+phone('C. Slide like the alphabet','Apps stand in a column above the group and bulge toward your thumb, as the letters do. Short moves pick one; works with any number of apps.',bg,
+ clock+home(.2)+at('left:22px;bottom:40px;width:150px',grp('Social',S))+['Files','Drive','Contacts','Mail','Discord','Messages'].map((n,i)=>{const k=Math.exp(-((i-4)**2)/2.2),s=34+k*22;return at(`left:${24+k*62}px;top:${392+i*42-(s-34)/2}px;display:flex;align-items:center;gap:12px;opacity:${.7+k*.3}`,ic(n,s)+`<span style="font-size:${15+k*8}px;${i==4?'color:#ffd479;font-weight:600':''}">${n}</span>`)}).join('')+path('M44 672 L44 588')+thumb(44,578)),
+phone('D. Straight sideways','The group\'s row turns into its apps. Slide sideways along it. Nothing else moves, but only four or five apps fit and your thumb hides them.',bg,
+ clock+home(.35)+at('left:14px;right:14px;bottom:36px','<div class=card style="background:#33536b;display:flex;justify-content:space-between;padding:9px 14px">'+S.map((n,i)=>`<span style="${i==1?'border-radius:32%;box-shadow:0 0 0 4px #ffd479':''}">${ic(n,46)}</span>`).join('')+'</div>')+at('left:76px;bottom:112px','<span class="pill on" style="font-size:17px">Discord</span>')+path('M50 700 L122 700')+thumb(130,712))])
+</script>
