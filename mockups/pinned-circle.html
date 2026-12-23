@@ -1,0 +1,29 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const pic=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='350' height='750'><defs><linearGradient id='s' x2='0' y2='1'><stop stop-color='#3f7fb0'/><stop offset='1' stop-color='#a9cfe0'/></linearGradient></defs><rect width='350' height='750' fill='url(#s)'/><g fill='#e9eef0' stroke='#6d93b0' stroke-width='1.5'><circle cx='90' cy='420' r='95'/><circle cx='200' cy='330' r='110'/><circle cx='300' cy='430' r='90'/><circle cx='170' cy='480' r='110'/></g><path d='M0 590Q90 520 190 580T350 550V750H0Z' fill='#5f9160'/><path d='M0 670Q120 600 230 660T350 640V750H0Z' fill='#e0b45c'/><g fill='#c65f55'><circle cx='250' cy='620' r='16'/><circle cx='290' cy='690' r='20'/><circle cx='150' cy='700' r='14'/></g></svg>`)}") center/cover`, bg='var(--pic)';
+document.documentElement.style.setProperty('--pic',pic);
+document.head.insertAdjacentHTML('beforeend','<style>main{display:grid!important;grid-template-columns:repeat(3,360px)!important;gap:28px!important}</style>');
+const mini=a=>`<span style="width:40px;height:40px;border-radius:32%;background:#ffffff40;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.slice(0,4).map(x=>ic(x,14)).join('')}</span>`;
+const grp=(n,a)=>`<div class=row>${mini(a)}<div class=t><b>${n}</b></div></div>`;
+const S=['Messages','Mail','Phone','Notes','Chrome','Calendar','Camera','Music'],M=['Camera','Gallery','Music','Maps'];
+const P=['Phone','Messages','Camera','Chrome','Music','Maps'];
+const clock=at('left:24px;top:52px','<div class=big>9:41</div><div style="font-size:15px">Tuesday, December 22</div>');
+const home=(o,g=o)=>at('left:20px;bottom:96px;width:145px',`<div style="opacity:${o}">${row('Chrome')+row('Maps')}</div><div style="opacity:${g}">${grp('Online',S)}</div>`)+at('left:168px;bottom:96px;width:135px',`<div style="opacity:${o}">${row('Calendar')+row('Notes')+grp('Media',M)}</div>`);
+const dim=at('inset:0;background:#0006','');
+const GL={liquid:'background:linear-gradient(135deg,#ffffff38,#ffffff14);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);box-shadow:inset 0 0 0 1.5px #ffffff90,inset 0 0 22px #ffffff50,0 6px 24px #0006',aero:'background:linear-gradient(170deg,#ffffff66,#7fb6dc55 45%,#3d7fae66);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffffa0,0 6px 24px #0006',solid:'background:#17364bf2;box-shadow:0 6px 24px #0007'};
+const cx=304,cy=696;
+const disc=(x,y,r,k)=>at(`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;${GL[k]}`,'');
+const panel=(css,k,h)=>at(`${css};border-radius:28px;${GL[k]}`,h);
+const pin=on=>at(`left:${cx-28}px;top:${cy-28}px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:${on?'#ffd479':'#ffffff40'};color:${on?'#2a2412':'#fff'}`,'★');
+const thumb=(x,y)=>at(`left:${x-27}px;top:${y-27}px;width:54px;height:54px;border-radius:50%;background:#ffd47955;border:2px solid #ffd479`,'');
+const fan=(x0,y0,r,a0,a1,names,hot,b=46)=>names.map((n,i)=>{const a=(a0+(a1-a0)*i/(names.length-1))*Math.PI/180,x=x0+r*Math.cos(a),y=y0-r*Math.sin(a),s=i==hot?b+14:b;return at(`left:${x-s/2}px;top:${y-s/2}px;${i==hot?'border-radius:32%;box-shadow:0 0 0 4px #ffd479;z-index:2':''}`,ic(n,s))}).join('');
+const tag=(css,t)=>at(css+';z-index:3',`<span class="pill on" style="font-size:17px">${t}</span>`);
+const grid=(names,hot,cols,cell=68)=>`<div style="display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:8px 0;justify-content:center">${names.map((n,i)=>`<div style="text-align:center;font-size:11px;padding:5px 0;border-radius:16px;${i==hot?'background:#ffd479;color:#2a2412;font-weight:700':''}">${ic(n,42)}<div>${n}</div></div>`).join('')}</div>`;
+page('nue: a themed circle under ★, and a grid for groups',[
+phone('1. Quarter circle, liquid glass','Grows out of ★ when you press it and reaches past the fan. The icons sit on it, so names behind no longer mix in.',bg,clock+home(.6)+dim+disc(cx,cy,222,'liquid')+pin(true)+fan(cx,cy,172,86,180,P,2)+tag('left:80px;top:478px','Camera')),
+phone('2. Same circle, aero glass','Same shape in your section look: none, solid, aero or liquid, with the strength slider you know from Edit layout.',bg,clock+home(.6)+dim+disc(cx,cy,222,'aero')+pin(true)+fan(cx,cy,172,86,180,P,2)+tag('left:80px;top:478px','Camera')),
+phone('3. Two rings, for 7 or more','Up to eleven apps stay in the circle: four close, the rest further out. No jump to a column.',bg,clock+home(.6)+dim+disc(cx,cy,250,'liquid')+pin(true)+fan(cx,cy,112,88,180,P.slice(0,4),-1,42)+fan(cx,cy,205,87,180,['Gallery','Notes','Mail','Calendar','Clock','Files','Weather'],2,42)+tag('left:60px;top:448px','Mail')),
+phone('4. A group as a grid','Press Online: its apps open in a glass panel right above it, all with names. Slide to one and let go, or tap.',bg,clock+home(.6,1)+dim+panel('left:14px;top:352px;width:300px;padding:14px 12px 12px','liquid','<div style="font-weight:700;font-size:16px;padding:0 8px 8px">Online</div>'+grid(S,5,4))+at('left:20px;bottom:96px;width:145px',grp('Online',S))+thumb(125,560)),
+phone('5. ★ as a grid','The same panel from the corner. Good for many pinned apps, but the top row is further from your thumb.',bg,clock+home(.6)+dim+panel('right:16px;bottom:92px;width:250px;padding:14px 10px','liquid',grid(['Phone','Messages','Camera','Chrome','Music','Maps','Gallery','Notes','Mail'],4,3,74))+pin(true)),
+phone('6. A dock that swells','Like the Mac Dock and ObjectDock: a glass shelf, and icons grow as your thumb passes under them.',bg,clock+home(.6)+dim+panel('left:12px;bottom:92px;width:326px;height:62px','liquid','')+at('left:20px;width:310px;bottom:100px;display:flex;align-items:flex-end;justify-content:space-between',P.map((n,i)=>ic(n,[34,40,54,72,54,38][i])).join(''))+tag('left:150px;bottom:182px','Chrome')+pin(true)+thumb(212,650))
+])
+</script>

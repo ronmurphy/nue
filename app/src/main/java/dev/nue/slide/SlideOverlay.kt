@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -89,11 +90,15 @@ fun PinnedCorner(home: NueHome, color: Color, launch: (AppInfo) -> Unit, onBound
     }
     Box(
         // Touched out to the edges of the screen, where a thumb in the corner lands.
-        modifier.semantics { role = Role.Button; contentDescription = label; onClick { begin(); state.stay(); true } }
+        modifier.semantics { role = Role.Button; contentDescription = label; onClick { if (nowApps.isEmpty()) home.choosingPins = true else { begin(); state.stay() }; true } }
             .pointerInput(state) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     down.consume()
+                    if (nowApps.isEmpty()) {
+                        if (waitForUpOrCancellation() != null) home.choosingPins = true
+                        return@awaitEachGesture
+                    }
                     begin()
                     if (!state.open) return@awaitEachGesture
                     HapticUtil.tick(view, state.haptics)

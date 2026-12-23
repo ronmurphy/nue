@@ -2,7 +2,9 @@
 package dev.victorialauncher.data
 
 import dev.nue.popup.Tucked
+import dev.nue.slide.PINS
 import dev.nue.slide.SlideShape
+import dev.nue.slide.readPins
 import dev.nue.clock.ClockStyle
 import dev.nue.setup.AddSetup
 import dev.nue.setup.Added
@@ -73,7 +75,6 @@ data class RippleParams(
  * be the useful one is a question about the hand holding the phone.
  */
 /** The name the pinned apps are saved under, in the same form as what is tucked in. */
-private const val PINS = "pins"
 
 enum class ShortcutSwipe { OFF, RIGHT, LEFT }
 
@@ -585,7 +586,8 @@ class Prefs(private val context: Context) {
         clockSizePercent = (pref[Keys.NUE_CLOCK_SIZE] ?: 100).coerceIn(70, 150),
         backgrounds = SectionBackground.decode(pref[Keys.NUE_BACKGROUNDS]),
         showPins = pref[Keys.NUE_SHOW_PINS] ?: true,
-        pins = Tucked.decode(pref[Keys.NUE_PINS])[PINS].orEmpty(),
+        pins = readPins(pref[Keys.NUE_PINS], pref[Keys.CORNER_BUTTON_KEY]),
+        cornerTaken = pref[Keys.CORNER_BUTTON_KEY] != null,
         pinsLeft = pref[Keys.NUE_PINS_LEFT] ?: false,
         pinShape = SlideShape.entries.firstOrNull { it.name == pref[Keys.NUE_PIN_SHAPE] && it != SlideShape.OFF } ?: SlideShape.AUTO,
         groupShape = SlideShape.entries.firstOrNull { it.name == pref[Keys.NUE_GROUP_SHAPE] } ?: SlideShape.AUTO,

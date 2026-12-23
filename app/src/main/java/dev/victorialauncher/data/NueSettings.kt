@@ -48,9 +48,11 @@ data class NueSettings(
     val clockSizePercent: Int = 100,
     /** What is drawn behind each part of the home screen; a part left out has nothing. */
     val backgrounds: Map<HomeSection, SectionBackground> = emptyMap(),
-    /** The pinned apps' button in the bottom corner. Shown once there are any. */
+    /** The pinned apps' button in the bottom corner. */
     val showPins: Boolean = true,
     val pins: List<String> = emptyList(),
+    /** Whether one app, search or the assistant is set for the corner; only read, never saved from here. */
+    val cornerTaken: Boolean = false,
     val pinsLeft: Boolean = false,
     val pinShape: SlideShape = SlideShape.AUTO,
     /** How a pressed group's apps come out to the thumb. */
