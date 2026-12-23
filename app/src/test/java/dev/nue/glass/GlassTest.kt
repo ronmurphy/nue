@@ -68,4 +68,16 @@ class GlassTest {
         assertEquals(Triple(4f, 0f, 0f), coverScale(100f, 200f, Size(400f, 800f)))
         assertEquals(Triple(8f, 0f, -600f), coverScale(100f, 200f, Size(800f, 400f)))
     }
+
+    @Test
+    fun `the shown part of a wide wallpaper is where Android puts it`() {
+        // Cut to the screen: all of it, whatever the version or direction.
+        assertEquals(0, shownFrom(1220, 1220, 2712, sideways = true, rtl = false))
+        // Before Android 15: the start, or the end where text runs from the right.
+        assertEquals(0, shownFrom(2000, 1220, 2712, sideways = false, rtl = false))
+        assertEquals(780, shownFrom(2000, 1220, 2712, sideways = false, rtl = true))
+        // Android 16 cut 599..3418 by 2400 out of a 3600 picture, of which 1259 on was upright.
+        assertEquals(660, shownFrom(2819, 1080, 2400, sideways = true, rtl = false))
+        assertEquals(2819 - 1080 - 660, shownFrom(2819, 1080, 2400, sideways = true, rtl = true))
+    }
 }

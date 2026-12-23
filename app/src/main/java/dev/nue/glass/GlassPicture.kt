@@ -1,17 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.glass
 
+import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.ParcelFileDescriptor
+import android.util.Size
+import android.view.View
 import android.view.WindowManager
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -19,9 +30,10 @@ import kotlin.math.roundToInt
 /**
  * The wallpaper's picture, for the glass to blur and bend.
  *
- * Android keeps the wallpaper itself from apps, so this is a copy someone picked. It is kept
- * under the number Android gave the wallpaper it was picked for: once that changes the copy
- * shows something that is no longer there, and is not used.
+ * Android shows apps the wallpaper only with "All files access", so this is a copy: made by nue
+ * itself where that was allowed, else of a picture someone picked. It is kept under the number
+ * Android gave the wallpaper it is for: once that changes the copy shows something that is no
+ * longer there, and is not used.
  */
 class GlassPicture(val full: Bitmap, private val density: Float) {
     /** By blur percentage, each made once. Read while drawing, so one arriving is drawn at once. */
@@ -58,6 +70,40 @@ class GlassPicture(val full: Bitmap, private val density: Float) {
         fun isStale(context: Context) = fileNow(context) == null &&
             context.filesDir.list().orEmpty().any { it.startsWith(PREFIX) }
 
+        /** Whether nue may read the wallpaper itself. Someone allows it in Android's settings, or never. */
+        fun canRead() = Environment.isExternalStorageManager()
+
+        private val copying = Mutex()
+
+        /** Copies the wallpaper as it is now. With [again], also when there is a copy for it already. */
+        @SuppressLint("MissingPermission")
+        suspend fun copyWallpaper(context: Context, again: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+            copying.withLock {
+                if (!canRead() || isLive(context)) return@withLock false
+                if (!again && fileNow(context) != null) return@withLock true
+                runCatching {
+                    val manager = WallpaperManager.getInstance(context)
+                    val id = wallpaperId(context)
+                    // No file: the wallpaper the phone came with, which is part of Android.
+                    val bytes = manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)
+                        ?.let { ParcelFileDescriptor.AutoCloseInputStream(it).use { file -> file.readBytes() } }
+                    val whole = if (bytes != null) ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, _, _ ->
+                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    } else manager.drawable?.toBitmap() ?: return@runCatching false
+                    val screen = upright(context)
+                    val size = filling(whole.width, whole.height, screen)
+                    val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                    val left = shownFrom(size.width, screen.width, screen.height, bytes != null && Build.VERSION.SDK_INT >= 35, rtl)
+                    val scaled = Bitmap.createScaledBitmap(whole, size.width, size.height, true)
+                    val picture = Bitmap.createBitmap(scaled, left, (size.height - screen.height) / 2, screen.width, screen.height)
+                    keep(context, picture, id).also {
+                        // Wider than the screen, so which part shows is worked out and not known.
+                        if (it && size.width > screen.width * 1.02f) guess(context, id).createNewFile()
+                    }
+                }.getOrDefault(false)
+            }
+        }
+
         suspend fun load(context: Context, file: File): GlassPicture? = withContext(Dispatchers.IO) {
             BitmapFactory.decodeFile(file.path)?.let { GlassPicture(it, context.resources.displayMetrics.density) }
         }
@@ -68,33 +114,59 @@ class GlassPicture(val full: Bitmap, private val density: Float) {
          */
         suspend fun pick(context: Context, uri: Uri, setWallpaper: Boolean): Boolean = withContext(Dispatchers.IO) {
             runCatching {
-                val screen = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
-                val w = min(screen.width(), screen.height())
-                val h = max(screen.width(), screen.height())
-                val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                    val scale = max(w / info.size.width.toFloat(), h / info.size.height.toFloat())
-                    val sw = max(w, (info.size.width * scale).roundToInt())
-                    val sh = max(h, (info.size.height * scale).roundToInt())
-                    decoder.setTargetSize(sw, sh)
-                    val left = (sw - w) / 2
-                    val top = (sh - h) / 2
-                    decoder.crop = android.graphics.Rect(left, top, left + w, top + h)
-                }
+                val picture = cut(context, ImageDecoder.createSource(context.contentResolver, uri))
                 val id = if (setWallpaper) {
                     WallpaperManager.getInstance(context).setBitmap(picture, null, true, WallpaperManager.FLAG_SYSTEM)
                         .takeIf { it != 0 } ?: return@runCatching false
                 } else {
                     wallpaperId(context)
                 }
-                val kept = file(context, id)
-                val part = File(context.filesDir, "$PREFIX$id.part")
-                part.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-                if (!part.renameTo(kept)) return@runCatching false
-                context.filesDir.listFiles().orEmpty()
-                    .filter { it.name.startsWith(PREFIX) && it != kept }.forEach { it.delete() }
-                true
+                copying.withLock { keep(context, picture, id) }
             }.getOrDefault(false)
+        }
+
+        /** The screen, held upright. */
+        private fun upright(context: Context): Size {
+            val screen = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+            return Size(min(screen.width(), screen.height()), max(screen.width(), screen.height()))
+        }
+
+        /** The size a picture of [width] by [height] has once it fills [screen]. */
+        private fun filling(width: Int, height: Int, screen: Size): Size {
+            val scale = max(screen.width / width.toFloat(), screen.height / height.toFloat())
+            return Size(max(screen.width, (width * scale).roundToInt()), max(screen.height, (height * scale).roundToInt()))
+        }
+
+        private fun cut(context: Context, source: ImageDecoder.Source): Bitmap =
+            ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val screen = upright(context)
+                val size = filling(info.size.width, info.size.height, screen)
+                decoder.setTargetSize(size.width, size.height)
+                val left = (size.width - screen.width) / 2
+                val top = (size.height - screen.height) / 2
+                decoder.crop = Rect(left, top, left + screen.width, top + screen.height)
+            }
+
+        private fun guess(context: Context, id: Int) = File(context.filesDir, "$PREFIX$id.guess")
+
+        /** Whether the copy may not line up with the wallpaper. */
+        fun mayBeOff(context: Context) = guess(context, wallpaperId(context)).exists()
+
+        /** Makes the copy itself the wallpaper, which lines the two up exactly. */
+        suspend fun setCopy(context: Context): Boolean {
+            val file = fileNow(context) ?: return false
+            return pick(context, Uri.fromFile(file), setWallpaper = true)
+        }
+
+        private fun keep(context: Context, picture: Bitmap, id: Int): Boolean {
+            val kept = file(context, id)
+            val part = File(context.filesDir, "$PREFIX$id.part")
+            part.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+            if (!part.renameTo(kept)) return false
+            context.filesDir.listFiles().orEmpty()
+                .filter { it.name.startsWith(PREFIX) && it != kept }.forEach { it.delete() }
+            return true
         }
 
         /** Blurred at a quarter size: nobody can tell once it is blurred, and it takes a moment instead of a second. */
@@ -108,6 +180,19 @@ class GlassPicture(val full: Bitmap, private val density: Float) {
             return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
         }
     }
+}
+
+/**
+ * Where the part of the wallpaper on screen starts, in one [width] wide that fills the screen from
+ * top to bottom. Android shows the start of it and keeps the rest for sliding between pages.
+ *
+ * From Android 15 ([sideways]) the file also holds what shows with the phone on its side, which
+ * reaches out as far again to both sides of the upright part (WallpaperCropper, "BALANCE").
+ */
+internal fun shownFrom(width: Int, screenWidth: Int, screenHeight: Int, sideways: Boolean, rtl: Boolean): Int {
+    val spare = width - screenWidth
+    val start = if (sideways) min((screenHeight - screenWidth) / 2, spare / 2) else 0
+    return if (rtl) spare - start else start
 }
 
 /** Three passes of a box each way, which is a Gaussian to the eye. Opaque pixels only. */

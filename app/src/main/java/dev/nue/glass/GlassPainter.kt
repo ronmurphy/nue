@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.glass
 
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.BlurMaskFilter
@@ -128,8 +129,19 @@ fun DrawScope.drawPanel(
     }
 }
 
+/** How much larger than the screen this phone shows a wallpaper, from its middle. Its maker decides: 1 or 1.1. */
+private val wallpaperZoom: Float by lazy {
+    runCatching {
+        val system = Resources.getSystem()
+        system.getFloat(system.getIdentifier("config_wallpaperMaxScale", "dimen", "android"))
+    }.getOrDefault(1f).takeIf { it in 1f..1.5f } ?: 1f
+}
+
 private fun aligned(bitmap: Bitmap, origin: Offset, screen: Size): BitmapShader {
-    val (scale, x, y) = coverScale(bitmap.width.toFloat(), bitmap.height.toFloat(), screen)
+    val (cover, coverX, coverY) = coverScale(bitmap.width.toFloat(), bitmap.height.toFloat(), screen)
+    val scale = cover * wallpaperZoom
+    val x = screen.width / 2f + (coverX - screen.width / 2f) * wallpaperZoom
+    val y = screen.height / 2f + (coverY - screen.height / 2f) * wallpaperZoom
     return BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) filterMode = BitmapShader.FILTER_MODE_LINEAR
         setLocalMatrix(Matrix().apply { setScale(scale, scale); postTranslate(x - origin.x, y - origin.y) })

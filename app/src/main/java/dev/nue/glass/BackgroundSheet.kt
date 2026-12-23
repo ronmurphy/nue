@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.glass
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -46,6 +49,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -129,6 +133,8 @@ fun KeepGlassPicture(home: NueHome) {
     // The swatches in the sheet show every style, whichever are in use.
     val wanted = if (home.editing != null) blurs + PanelStyle.entries.filter { it.usesPicture }.map { it.blur } else blurs
     LaunchedEffect(wanted.isEmpty(), resumed, home.pictureTick) {
+        // Where nue may read the wallpaper, a new one is followed without anyone picking it.
+        if (wanted.isNotEmpty() && GlassPicture.fileNow(context) == null) GlassPicture.copyWallpaper(context)
         val file = if (wanted.isEmpty()) null else GlassPicture.fileNow(context)
         val key = file?.let { "${it.name}:${it.lastModified()}" }
         if (key != home.pictureKey) {
@@ -139,12 +145,27 @@ fun KeepGlassPicture(home: NueHome) {
     LaunchedEffect(home.picture, wanted) { home.picture?.let { p -> wanted.forEach { p.prepare(it) } } }
 }
 
-/** Asks for the wallpaper's picture, then whether to set it too. Call what it returns to begin. */
+/**
+ * Copies the wallpaper, first asking for the access Android wants for that. Whoever would rather
+ * not give it picks the picture, and says whether to set it too. Call what it returns to begin.
+ */
 @Composable
 fun rememberGlassPicker(onSetting: () -> Unit = {}, onPicked: () -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var chosen by remember { mutableStateOf<Uri?>(null) }
+    var asking by remember { mutableStateOf(false) }
+    var sent by rememberSaveable { mutableStateOf(false) }
+    fun copy() {
+        scope.launch {
+            if (GlassPicture.copyWallpaper(context, again = true)) onPicked()
+            else Toast.makeText(context, R.string.nue_glass_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+    LifecycleResumeEffect(Unit) {
+        if (sent) { sent = false; if (GlassPicture.canRead()) copy() }
+        onPauseOrDispose { }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { chosen = it }
     fun use(uri: Uri, set: Boolean) {
         chosen = null
@@ -154,6 +175,19 @@ fun rememberGlassPicker(onSetting: () -> Unit = {}, onPicked: () -> Unit): () ->
             else Toast.makeText(context, R.string.nue_glass_failed, Toast.LENGTH_LONG).show()
         }
     }
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.nue_glass_access_title)) },
+        text = { Text(stringResource(R.string.nue_glass_access_body)) },
+        confirmButton = {
+            TextButton({ asking = false; sent = openFileAccess(context) }) { Text(stringResource(R.string.nue_glass_access_yes)) }
+        },
+        dismissButton = {
+            TextButton({ asking = false; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                Text(stringResource(R.string.nue_glass_access_no))
+            }
+        },
+    )
     chosen?.let { uri ->
         AlertDialog(
             onDismissRequest = { chosen = null },
@@ -164,10 +198,19 @@ fun rememberGlassPicker(onSetting: () -> Unit = {}, onPicked: () -> Unit): () ->
         )
     }
     return {
-        if (GlassPicture.isLive(context)) Toast.makeText(context, R.string.nue_glass_live, Toast.LENGTH_LONG).show()
-        else picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        when {
+            GlassPicture.isLive(context) -> Toast.makeText(context, R.string.nue_glass_live, Toast.LENGTH_LONG).show()
+            GlassPicture.canRead() -> copy()
+            else -> asking = true
+        }
     }
 }
+
+/** Android's own page for "All files access"; some makers only have the list of every app. */
+private fun openFileAccess(context: Context): Boolean = listOf(
+    Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", context.packageName, null)),
+    Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
+).any { runCatching { context.startActivity(it) }.isSuccess }
 
 /** The row in Settings that gives nue the wallpaper's picture. */
 @Composable
@@ -193,6 +236,8 @@ fun BackgroundSheet(section: HomeSection, home: NueHome, textColor: Color, scree
         home.change(save) { it.copy(backgrounds = it.backgrounds + (section to value)) }
 
     val pick = rememberGlassPicker(onSetting = { EditReturn.mark(section) }) { home.pictureTick++ }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var pickingColor by remember { mutableStateOf(false) }
     Surface(
         modifier.fillMaxWidth().padding(12.dp).pointerInput(Unit) { detectTapGestures { } },
@@ -232,12 +277,21 @@ fun BackgroundSheet(section: HomeSection, home: NueHome, textColor: Color, scree
                     val own = background.color?.takeIf { it != WHITE && it != BLACK }
                     Dot(own?.let { Color(it) } ?: Color.Transparent, own != null, stringResource(R.string.nue_background_color_own), own == null) { pickingColor = true }
                 }
-                if (background.style.usesPicture && home.picture != null) TextButton(pick) { Text(stringResource(R.string.nue_glass_again)) }
-                OutlinedButton(
-                    { home.change(true) { s -> s.copy(backgrounds = HomeSection.entries.associateWith { background }) }; onClose() },
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                ) { Text(stringResource(R.string.nue_background_everywhere)) }
+                if (background.style.usesPicture && home.picture != null) {
+                    TextButton(pick) { Text(stringResource(R.string.nue_glass_again)) }
+                    if (remember(home.picture) { GlassPicture.mayBeOff(context) }) TextButton({
+                        EditReturn.mark(section)
+                        scope.launch {
+                            if (GlassPicture.setCopy(context)) home.pictureTick++
+                            else Toast.makeText(context, R.string.nue_glass_failed, Toast.LENGTH_LONG).show()
+                        }
+                    }) { Text(stringResource(R.string.nue_glass_align)) }
+                }
             }
+            OutlinedButton(
+                { home.change(true) { s -> s.copy(backgrounds = HomeSection.entries.associateWith { background }) }; onClose() },
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+            ) { Text(stringResource(if (background.style == PanelStyle.NONE) R.string.nue_background_nowhere else R.string.nue_background_everywhere)) }
         }
     }
     if (pickingColor) ColorPickerDialog(
