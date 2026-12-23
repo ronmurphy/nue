@@ -41,6 +41,11 @@ private const val STATE_PENDING_ID = "pending_widget_id"
 
 class WidgetPickerActivity : ComponentActivity() {
 
+    companion object {
+        /** Asks for nue's clock to be offered, and in the result says that it was picked. */
+        const val EXTRA_NUE_CLOCK = "nue_clock"
+    }
+
     private lateinit var appWidgetManager: AppWidgetManager
     private lateinit var widgetHost: VictoriaAppWidgetHost
     private var pendingWidgetId: Int = -1
@@ -64,11 +69,15 @@ class WidgetPickerActivity : ComponentActivity() {
         // id, a widget set up in full was added as nothing.
         pendingWidgetId = savedInstanceState?.getInt(STATE_PENDING_ID, -1) ?: -1
 
+        // Only for the home screen: a group has nowhere to put it.
+        val offersClock = intent.getBooleanExtra(EXTRA_NUE_CLOCK, false)
+
         setContent {
             VictoriaTheme {
                 val providers = remember { appWidgetManager.installedProviders }
                 val groups = remember(providers) {
-                    providers.groupBy { it.provider.packageName }
+                    // Victoria's clock widget is replaced by nue's own clock, offered first below.
+                    providers.filter { it.provider.packageName != packageName }.groupBy { it.provider.packageName }
                         .map { (pkg, widgets) ->
                             val appInfo = runCatching { packageManager.getApplicationInfo(pkg, 0) }.getOrNull()
                             AppGroup(
@@ -92,13 +101,25 @@ class WidgetPickerActivity : ComponentActivity() {
                             )
                         }
                     ) { padding ->
-                        if (groups.isEmpty()) {
+                        if (groups.isEmpty() && !offersClock) {
                             Text(
                                 stringResource(R.string.widget_none_found),
                                 modifier = Modifier.padding(padding).padding(20.dp),
                             )
                         } else {
                             LazyColumn(modifier = Modifier.padding(padding)) {
+                                if (offersClock) item {
+                                    ListItem(
+                                        headlineContent = { Text(stringResource(R.string.nue_clock)) },
+                                        supportingContent = { Text(stringResource(R.string.nue_clock_picker_detail)) },
+                                        leadingContent = { DrawableIcon(applicationInfo.loadIcon(packageManager), 40.dp) },
+                                        modifier = Modifier.clickable {
+                                            setResult(RESULT_OK, Intent().putExtra(EXTRA_NUE_CLOCK, true))
+                                            finish()
+                                        },
+                                    )
+                                    HorizontalDivider()
+                                }
                                 groups.forEach { group ->
                                     item {
                                         ListItem(

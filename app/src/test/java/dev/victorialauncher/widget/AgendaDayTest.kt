@@ -65,4 +65,16 @@ class AgendaDayTest {
         val event = localTime("2026-10-07", "23:00", newYork)
         assertEquals(0L, ClockWidgetAgenda.daysAway(event, allDay = false, now = now, local = newYork))
     }
+
+    @Test
+    fun `an all-day event shows from the day before through its last day`() {
+        fun at(day: Int, hour: Int) = java.time.LocalDateTime.of(2026, 12, day, hour, 24).atZone(newYork).toInstant().toEpochMilli()
+        val begin = java.time.LocalDate.of(2026, 12, 24).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        val day = 24 * 3_600_000L
+        fun shown(now: Long) = ClockWidgetAgenda.comingUp(begin, begin + day, true, now, now + day, newYork)
+        assertEquals(false, shown(at(22, 19)))
+        assertEquals(true, shown(at(23, 0)))
+        assertEquals(true, shown(at(24, 23)))
+        assertEquals(false, shown(at(25, 0)))
+    }
 }

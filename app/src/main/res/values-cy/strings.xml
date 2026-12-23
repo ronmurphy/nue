@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Victoria Launcher</string>
-    <string name="accessibility_description">Yn gadael i\'r ystum llithro i lawr agor y cysgod hysbysu. Nid yw Victoria Launcher yn darllen nac yn gweithredu ar gynnwys sgrin.</string>
+    <string name="app_name">nue</string>
+    <string name="accessibility_description">Yn gadael i\'r ystum llithro i lawr agor y cysgod hysbysu. Nid yw nue yn darllen nac yn gweithredu ar gynnwys sgrin.</string>
 
     <!-- Shared actions -->
     <string name="action_back">Yn ôl</string>
@@ -16,7 +16,7 @@
     <string name="action_edit_icon_and_name">Golygu eicon ac enw</string>
     <string name="action_move_to_folder">Symud i ffolder…</string>
     <string name="action_change_icon">Newid eicon…</string>
-    <string name="action_open_settings">Gosodiadau Victoria Launcher</string>
+    <string name="action_open_settings">Gosodiadau nue</string>
     <string name="action_remove_shortcut">Dileu llwybr byr</string>
 
     <!-- Home screen -->
@@ -41,7 +41,7 @@
     <string name="handle_widget_top">Brig y teclyn</string>
     <string name="handle_widget_bottom">Gwaelod y teclyn</string>
     <string name="handle_widget_height">Uchder teclyn</string>
-    <string name="handle_widget_height_auto">Uchder awtomatig (cloc Victoria)</string>
+    <string name="handle_widget_height_auto">Uchder awtomatig (cloc nue)</string>
     <string name="handle_widget_side_padding">Padin ochr teclyn</string>
     <string name="handle_widget_offset_x">Teclyn i\'r chwith / i\'r dde</string>
     <string name="handle_az_range">Amrediad stribedi A-Z</string>
@@ -65,11 +65,11 @@
     <string name="applist_search">Chwilio apiau</string>
 
     <!-- Toasts -->
-    <string name="toast_enable_accessibility_shade">Galluogi Victoria Launcher mewn Gosodiadau → Hygyrchedd i agor hysbysiadau</string>
-    <string name="toast_enable_accessibility_lock">Galluogi Victoria Launcher mewn Gosodiadau → Hygyrchedd i gloi\'r sgrin</string>
+    <string name="toast_enable_accessibility_shade">Galluogi nue mewn Gosodiadau → Hygyrchedd i agor hysbysiadau</string>
+    <string name="toast_enable_accessibility_lock">Galluogi nue mewn Gosodiadau → Hygyrchedd i gloi\'r sgrin</string>
 
     <!-- Settings -->
-    <string name="settings_title">Gosodiadau Victoria</string>
+    <string name="settings_title">Gosodiadau nue</string>
     <string name="settings_section_home">Sgrin gartref</string>
     <string name="settings_section_app_list">Rhestr apiau</string>
     <string name="settings_section_gestures">Ystumiau</string>
@@ -90,7 +90,7 @@
     <string name="settings_section_about">Ynghylch</string>
     <string name="settings_preview_sample">Ap sampl</string>
     <string name="settings_language">Iaith</string>
-    <string name="settings_language_detail">Defnyddio Victoria mewn iaith wahanol i iaith y ffôn. Mae teclynnau\'n ei dilyn hefyd</string>
+    <string name="settings_language_detail">Defnyddio nue mewn iaith wahanol i iaith y ffôn. Mae teclynnau\'n ei dilyn hefyd</string>
     <string name="settings_icon_pack">Pecyn eicon</string>
     <string name="settings_icon_pack_default">Rhagosodedig</string>
     <string name="settings_icons_favorites">Eiconau ar ffefrynnau</string>
@@ -153,7 +153,7 @@
     <string name="settings_ripple_reset">Ailosod crychdonnau i ragosodiadau</string>
     <string name="settings_double_tap_lock">Tapio ddwywaith i gloi\'r sgrin</string>
     <string name="settings_double_tap_lock_detail">Tapiwch y stribed A-Z ddwywaith</string>
-    <string name="settings_lock_needs_accessibility">Angen galluogi Victoria Launcher o dan Hygyrchedd. Os yw\'r switsh hwnnw\'n llwyd, agorwch Wybodaeth ap a chaniatewch osodiadau cyfyngedig o\'r ddewislen ⋮ yn gyntaf.</string>
+    <string name="settings_lock_needs_accessibility">Angen galluogi nue o dan Hygyrchedd. Os yw\'r switsh hwnnw\'n llwyd, agorwch Wybodaeth ap a chaniatewch osodiadau cyfyngedig o\'r ddewislen ⋮ yn gyntaf.</string>
     <string name="settings_az_visibility">Dangos A-Z ar y sgrin gartref</string>
     <string name="settings_az_clear_widgets">Cadw\'r llythrennau yn glir o\'r teclynnau</string>
     <string name="settings_az_clear_widgets_detail">Mae ystod awtomatig y stribed A-Z yn aros rhwng y teclynnau uwchben ac o dan eich ffefrynnau</string>
@@ -184,7 +184,7 @@
     <string name="settings_swipe_up">Llithro i fyny</string>
     <string name="swipe_up_app_list">Agor y rhestr apiau</string>
     <string name="swipe_up_recents">Apiau diweddar</string>
-    <string name="swipe_up_recents_needs_accessibility">Mae angen troi Victoria Launcher ymlaen o dan Hygyrchedd ar gyfer apiau diweddar</string>
+    <string name="swipe_up_recents_needs_accessibility">Mae angen troi nue ymlaen o dan Hygyrchedd ar gyfer apiau diweddar</string>
     <string name="settings_quick_launch_left">Llusgo i\'r chwith ar y gwaelod</string>
     <string name="settings_quick_launch_right">Llusgo i\'r dde ar y gwaelod</string>
     <string name="settings_quick_launch_none">Dim</string>
@@ -200,7 +200,7 @@
     <string name="settings_icon_side">Ochr eicon</string>
     <string name="settings_swipe_down">Llithro i lawr</string>
     <string name="swipe_down_notifications">Agor hysbysiadau</string>
-    <string name="settings_shade_not_ready">Tynnwch i lawr ar y sgrin gartref. Os na fydd unrhyw beth yn digwydd, galluogwch Victoria Launcher o dan Hygyrchedd - ac os yw\'r switsh hwnnw wedi\'i llwydo, caniatewch osodiadau cyfyngedig o Wybodaeth ap yn gyntaf.</string>
+    <string name="settings_shade_not_ready">Tynnwch i lawr ar y sgrin gartref. Os na fydd unrhyw beth yn digwydd, galluogwch nue o dan Hygyrchedd - ac os yw\'r switsh hwnnw wedi\'i llwydo, caniatewch osodiadau cyfyngedig o Wybodaeth ap yn gyntaf.</string>
     <string name="settings_enable">Galluogi</string>
     <string name="settings_app_info">Gwybodaeth ap</string>
     <string name="settings_now_playing_show">Dangos teclyn Yn Chwarae Nawr</string>
@@ -236,7 +236,7 @@
     <string name="settings_text_shadow">Cysgod y tu ôl i\'r testun</string>
     <string name="settings_text_shadow_detail">Yn helpu enwau apiau i sefyll allan dros bapur wal prysur. Wedi\'i gymhwyso y tu ôl i destun ysgafn yn unig, lle mae\'n ychwanegu cyferbyniad yn hytrach na\'i gymylu</string>
     <string name="settings_default_launcher">Lansiwr rhagosodedig</string>
-    <string name="settings_default_launcher_yes">Victoria Launcher</string>
+    <string name="settings_default_launcher_yes">nue</string>
     <string name="settings_default_launcher_no">Heb ei osod - tapiwch i ddewis</string>
     <string name="settings_frequent_excluded">Wedi\'i gadw allan o a ddefnyddir fwyaf</string>
     <string name="settings_frequent_excluded_none">Dim apiau wedi\'u cadw allan</string>
@@ -340,7 +340,7 @@
     <string name="icon_picker_no_matches">Nid oes unrhyw eiconau yn cyfateb i “%1$s”.</string>
 
     <!-- Welcome -->
-    <string name="welcome_title">Croeso i Victoria</string>
+    <string name="welcome_title">Croeso i nue</string>
     <string name="welcome_favorites">Pwyswch y papur wal yn hir i ychwanegu ffefrynnau, teclyn, neu agor y gosodiadau.</string>
     <string name="welcome_widget">Llusgwch i mewn o\'r naill ymyl neu\'r llall i weld eich holl apiau, a llithrwch ar hyd y stribed A-Z i neidio i lythyren.</string>
     <string name="welcome_layout">Mae golygu cynllun yn gadael i chi symud pethau o gwmpas a gosod y bylchau.</string>
@@ -403,10 +403,10 @@
     <string name="widget_clock_alarm_hide">Dim larwm</string>
     <string name="widget_clock_agenda_permission">Caniatáu mynediad i\'ch calendr</string>
     <string name="widget_clock_agenda_empty">Dim byd i ddod</string>
-    <string name="widget_clock_agenda_hint">Mae angen caniatâd i ddarllen eich calendr. Dim byd yn gadael y ffôn: nid oes gan Victoria fynediad i\'r rhwydwaith.</string>
+    <string name="widget_clock_agenda_hint">Mae angen caniatâd i ddarllen eich calendr. Dim byd yn gadael y ffôn: nid oes gan nue fynediad i\'r rhwydwaith.</string>
     <string name="widget_clock_weather_opens">Beth sy\'n agor wrth dapio\'r tywydd</string>
     <string name="widget_clock_weather_waiting">Aros am ap tywydd</string>
-    <string name="widget_clock_weather_hint">Daw\'r tywydd o ap tywydd sydd ganddo eisoes, felly nid oes angen mynediad i\'r rhwydwaith ar Victoria ac nid yw byth yn gofyn ble rydych chi. Yn Breezy Weather, trowch ymlaen Gosodiadau → Widgets &amp; Live Wallpaper → Rhannu data.</string>
+    <string name="widget_clock_weather_hint">Daw\'r tywydd o ap tywydd sydd ganddo eisoes, felly nid oes angen mynediad i\'r rhwydwaith ar nue ac nid yw byth yn gofyn ble rydych chi. Yn Breezy Weather, trowch ymlaen Gosodiadau → Widgets &amp; Live Wallpaper → Rhannu data.</string>
     <string name="widget_clock_notifications_show">Cyfrif hysbysiadau</string>
     <string name="widget_clock_notifications_hide">Dim cyfri</string>
     <string name="widget_clock_notifications_size">Maint y cyfrif</string>
@@ -502,7 +502,7 @@
     <string name="context_rule_allow_bluetooth">Caniatáu mynediad Bluetooth</string>
     <string name="context_rule_any_device">Unrhyw ddyfais</string>
     <string name="context_rule_no_devices">Dim dyfeisiau wedi\'u paru</string>
-    <string name="context_rule_wifi_why">Dim ond os oes ganddynt fynediad at leoliad a bod lleoliad ymlaen y mae Android yn dweud enw rhwydwaith Wi-Fi wrth apiau. Nid yw Victoria yn ei ddefnyddio i ddim arall.</string>
+    <string name="context_rule_wifi_why">Dim ond os oes ganddynt fynediad at leoliad a bod lleoliad ymlaen y mae Android yn dweud enw rhwydwaith Wi-Fi wrth apiau. Nid yw nue yn ei ddefnyddio i ddim arall.</string>
     <string name="context_rule_allow_location">Caniatáu mynediad at leoliad</string>
     <string name="context_rule_wifi_name">Enwau rhwydweithiau, un i bob llinell</string>
     <string name="settings_external_switches">Switshys i apiau eraill</string>
@@ -510,7 +510,7 @@
     <string name="settings_external_switches_key">Allwedd: %1$s</string>
     <string name="settings_external_switches_copy">Copïo\'r allwedd</string>
     <string name="settings_external_switches_new_key">Allwedd newydd</string>
-    <string name="settings_external_switches_how">Yn Tasker, defnyddiwch Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="settings_external_switches_how">Yn Tasker, defnyddiwch Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.nue, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
     <string name="context_rule_switch">Wedi\'i droi ymlaen gan ap arall</string>
     <string name="context_rule_switch_why">Mae ap fel Tasker yn troi hwn ymlaen ac i ffwrdd. Gosodwch ef yn Gosodiadau → Sgrin gartref → Switshys i apiau eraill.</string>
     <string name="context_rule_switch_name">Enw\'r switsh</string>

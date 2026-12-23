@@ -124,6 +124,13 @@ private fun wallpaperShade(light: Boolean): Color {
 fun haloFor(textColor: Color): Color =
     if (textColor.luminance() < 0.5f) Color(0xFFF2F8FF) else Color(0xFF06141F)
 
+/** A second, brighter shade of the wallpaper's color, for what stands beside text of [textColor]. */
+@Composable
+fun wallpaperAccent(textColor: Color): Color {
+    val id = if (textColor.luminance() < 0.5f) android.R.color.system_accent1_500 else android.R.color.system_accent1_200
+    return Color(LocalContext.current.getColor(id))
+}
+
 /** The bar behind the alphabet in [LetterStyle.STRIP], tinted like the text on it. */
 @Composable
 fun stripTint(textColor: Color): Color {

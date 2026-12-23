@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Victoria Launcher</string>
-    <string name="accessibility_description">Permesas al la malsuprenŝova gesto malfermi la sciigan ombron. Victoria Launcher ne legas aŭ agas laŭ la ekrana enhavo.</string>
+    <string name="app_name">nue</string>
+    <string name="accessibility_description">Permesas al la malsuprenŝova gesto malfermi la sciigan ombron. nue ne legas aŭ agas laŭ la ekrana enhavo.</string>
 
     <!-- Shared actions -->
     <string name="action_back">Reen</string>
@@ -16,7 +16,7 @@
     <string name="action_edit_icon_and_name">Redakti ikonon kaj nomon</string>
     <string name="action_move_to_folder">Movi al dosierujo...</string>
     <string name="action_change_icon">Ŝanĝi ikonon...</string>
-    <string name="action_open_settings">Agordoj de Victoria Launcher</string>
+    <string name="action_open_settings">Agordoj de nue</string>
     <string name="action_remove_shortcut">Forigi ŝparvojon</string>
 
     <!-- Home screen -->
@@ -41,7 +41,7 @@
     <string name="handle_widget_top">Supro de fenestraĵo</string>
     <string name="handle_widget_bottom">Subo de fenestraĵo</string>
     <string name="handle_widget_height">Fenestraĵa alto</string>
-    <string name="handle_widget_height_auto">Aŭtomata alto (Victoria horloĝo)</string>
+    <string name="handle_widget_height_auto">Aŭtomata alto (nue horloĝo)</string>
     <string name="handle_widget_side_padding">Flanka marĝeno de fenestraĵo</string>
     <string name="handle_widget_offset_x">Fenestraĵo maldekstre / dekstre</string>
     <string name="handle_az_range">A-Z-stria intervalo</string>
@@ -65,11 +65,11 @@
     <string name="applist_search">Serĉi aplikaĵojn</string>
 
     <!-- Toasts -->
-    <string name="toast_enable_accessibility_shade">Ebligi Victoria Launcher en Agordoj → Alirebleco por malfermi sciigojn</string>
-    <string name="toast_enable_accessibility_lock">Ebligi Victoria Launcher en Agordoj → Alirebleco por ŝlosi la ekranon</string>
+    <string name="toast_enable_accessibility_shade">Ebligi nue en Agordoj → Alirebleco por malfermi sciigojn</string>
+    <string name="toast_enable_accessibility_lock">Ebligi nue en Agordoj → Alirebleco por ŝlosi la ekranon</string>
 
     <!-- Settings -->
-    <string name="settings_title">Agordoj de Victoria</string>
+    <string name="settings_title">Agordoj de nue</string>
     <string name="settings_section_home">Hejma ekrano</string>
     <string name="settings_section_app_list">Listo de aplikaĵoj</string>
     <string name="settings_section_gestures">Gestoj</string>
@@ -90,7 +90,7 @@
     <string name="settings_section_about">Pri</string>
     <string name="settings_preview_sample">Ekzempla aplikaĵo</string>
     <string name="settings_language">Lingvo</string>
-    <string name="settings_language_detail">Uzi Victoria en alia lingvo ol tiu de la telefono. Fenestraĵoj ankaŭ sekvas ĝin</string>
+    <string name="settings_language_detail">Uzi nue en alia lingvo ol tiu de la telefono. Fenestraĵoj ankaŭ sekvas ĝin</string>
     <string name="settings_icon_pack">Ikonpakaĵo</string>
     <string name="settings_icon_pack_default">Defaŭlta</string>
     <string name="settings_icons_favorites">Ikonoj en ŝatatoj</string>
@@ -152,7 +152,7 @@
     <string name="settings_ripple_reset">Restarigi ondeton al defaŭltoj</string>
     <string name="settings_double_tap_lock">Duobla frapeto por ŝlosi ekranon</string>
     <string name="settings_double_tap_lock_detail">Frapeti la A-Z strion dufoje</string>
-    <string name="settings_lock_needs_accessibility">Bezonas ke Victoria Launcher estu ebligita sub Alirebleco. Se tiu ŝaltilo estas griza, unue malfermu Aplikaĵajn informojn kaj permesu limigitajn agordojn el la ⋮ menuo.</string>
+    <string name="settings_lock_needs_accessibility">Bezonas ke nue estu ebligita sub Alirebleco. Se tiu ŝaltilo estas griza, unue malfermu Aplikaĵajn informojn kaj permesu limigitajn agordojn el la ⋮ menuo.</string>
     <string name="settings_az_visibility">Montri A-Z sur la hejma ekrano</string>
     <string name="settings_az_clear_widgets">Teni la literojn for de fenestraĵoj</string>
     <string name="settings_az_clear_widgets_detail">La aŭtomata amplekso de la A-Z-strio restas inter la fenestraĵoj super kaj sub viaj ŝatataj</string>
@@ -183,7 +183,7 @@
     <string name="settings_swipe_up">Ŝovi supren</string>
     <string name="swipe_up_app_list">Malfermi la aplikan liston</string>
     <string name="swipe_up_recents">Lastatempaj aplikaĵoj</string>
-    <string name="swipe_up_recents_needs_accessibility">Lastatempaj aplikaĵoj bezonas Victoria Launcher ŝaltitan sub Alirebleco</string>
+    <string name="swipe_up_recents_needs_accessibility">Lastatempaj aplikaĵoj bezonas nue ŝaltitan sub Alirebleco</string>
     <string name="settings_quick_launch_left">Ŝovi maldekstren sube</string>
     <string name="settings_quick_launch_right">Ŝovi dekstren sube</string>
     <string name="settings_quick_launch_none">Neniu</string>
@@ -199,7 +199,7 @@
     <string name="settings_icon_side">Flanko de ikono</string>
     <string name="settings_swipe_down">Ŝovi suben</string>
     <string name="swipe_down_notifications">Malfermi sciigojn</string>
-    <string name="settings_shade_not_ready">Tiru malsupren sur la hejma ekrano. Se nenio okazas, ebligu Victoria Launcher sub Alirebleco — kaj se tiu ŝaltilo estas griza, unue permesu limigitajn agordojn el Aplikaĵaj informoj.</string>
+    <string name="settings_shade_not_ready">Tiru malsupren sur la hejma ekrano. Se nenio okazas, ebligu nue sub Alirebleco — kaj se tiu ŝaltilo estas griza, unue permesu limigitajn agordojn el Aplikaĵaj informoj.</string>
     <string name="settings_enable">Ebligi</string>
     <string name="settings_app_info">Aplikaĵaj informoj</string>
     <string name="settings_now_playing_show">Montri fenestraĵon \"Nun ludata\"</string>
@@ -235,7 +235,7 @@
     <string name="settings_text_shadow">Ombro malantaŭ teksto</string>
     <string name="settings_text_shadow_detail">Helpas aplikaĵnomojn elstari super okupata ekranfono. Aplikita nur malantaŭ hela teksto, kie ĝi aldonas kontraston anstataŭ malklarigi ĝin</string>
     <string name="settings_default_launcher">Defaŭlta lanĉilo</string>
-    <string name="settings_default_launcher_yes">Victoria Launcher</string>
+    <string name="settings_default_launcher_yes">nue</string>
     <string name="settings_default_launcher_no">Ne agordita — frapeti por elekti</string>
     <string name="settings_frequent_excluded">Ekskluditaj el Plej uzataj</string>
     <string name="settings_frequent_excluded_none">Neniuj aplikaĵoj ekskluditaj</string>
@@ -339,7 +339,7 @@
     <string name="icon_picker_no_matches">Neniuj ikonoj kongruas kun “%1$s”.</string>
 
     <!-- Welcome -->
-    <string name="welcome_title">Bonvenon al Victoria</string>
+    <string name="welcome_title">Bonvenon al nue</string>
     <string name="welcome_favorites">Longe premu la ekranfonon por aldoni ŝatatojn, fenestraĵon, aŭ malfermi agordojn.</string>
     <string name="welcome_widget">Ŝovu enen de iu ajn rando de la ekrano por ĉiuj viaj aplikaĵoj, kaj glitu laŭ la A-Z strio por salti al litero.</string>
     <string name="welcome_layout">Redakti aranĝon permesas al vi movi aferojn kaj agordi la interspacon.</string>
@@ -402,10 +402,10 @@
     <string name="widget_clock_alarm_hide">Neniu vekhorloĝo</string>
     <string name="widget_clock_agenda_permission">Permesi aliron al via kalendaro</string>
     <string name="widget_clock_agenda_empty">Neniu venonta evento</string>
-    <string name="widget_clock_agenda_hint">Legado de via kalendaro postulas permeson. Nenio forlasas la telefonon: Victoria ne havas retaliron.</string>
+    <string name="widget_clock_agenda_hint">Legado de via kalendaro postulas permeson. Nenio forlasas la telefonon: nue ne havas retaliron.</string>
     <string name="widget_clock_weather_opens">Kio malfermiĝas per frapeto sur la vetero</string>
     <string name="widget_clock_weather_waiting">Atendas veter-aplikaĵon</string>
-    <string name="widget_clock_weather_hint">La vetero venas de veter-aplikaĵo, kiu jam havas la informojn; tial Victoria ne bezonas retaliron kaj neniam demandas, kie vi estas. En Breezy Weather, aktivigu Agordoj → Fenestraĵoj kaj Vivaj Fonbildoj → Kundivido de datumoj.</string>
+    <string name="widget_clock_weather_hint">La vetero venas de veter-aplikaĵo, kiu jam havas la informojn; tial nue ne bezonas retaliron kaj neniam demandas, kie vi estas. En Breezy Weather, aktivigu Agordoj → Fenestraĵoj kaj Vivaj Fonbildoj → Kundivido de datumoj.</string>
     <string name="widget_clock_notifications_show">Nombro de sciigoj</string>
     <string name="widget_clock_notifications_hide">Neniu nombro</string>
     <string name="widget_clock_notifications_size">Grandeco de la nombro</string>
@@ -486,7 +486,7 @@
     <string name="context_rule_allow_bluetooth">Permesi Bluetooth-aliron</string>
     <string name="context_rule_any_device">Ajna aparato</string>
     <string name="context_rule_no_devices">Neniuj parigitaj aparatoj</string>
-    <string name="context_rule_wifi_why">Android diras al apoj la nomon de Wi-Fi-reto nur se ili havas lok-aliron kaj loko estas ŝaltita. Victoria uzas ĝin por nenio alia.</string>
+    <string name="context_rule_wifi_why">Android diras al apoj la nomon de Wi-Fi-reto nur se ili havas lok-aliron kaj loko estas ŝaltita. nue uzas ĝin por nenio alia.</string>
     <string name="context_rule_allow_location">Permesi lok-aliron</string>
     <string name="context_rule_wifi_name">Nomoj de retoj, po unu en linio</string>
     <string name="settings_external_switches">Ŝaltiloj por aliaj apoj</string>
@@ -494,7 +494,7 @@
     <string name="settings_external_switches_key">Ŝlosilo: %1$s</string>
     <string name="settings_external_switches_copy">Kopii ŝlosilon</string>
     <string name="settings_external_switches_new_key">Nova ŝlosilo</string>
-    <string name="settings_external_switches_how">En Tasker, uzu Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="settings_external_switches_how">En Tasker, uzu Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.nue, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
     <string name="context_rule_switch">Ŝaltita de alia apo</string>
     <string name="context_rule_switch_why">Apo kiel Tasker ŝaltas kaj malŝaltas ĉi tion. Agordu ĝin en Agordoj → Hejma ekrano → Ŝaltiloj por aliaj apoj.</string>
     <string name="context_rule_switch_name">Nomo de la ŝaltilo</string>

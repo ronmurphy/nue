@@ -22,6 +22,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import dev.nue.clock.ClockStyle
+import dev.nue.setup.AddSetup
+import dev.nue.setup.Installed
 import dev.victorialauncher.service.HapticUtil
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -99,8 +102,8 @@ import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import dev.victorialauncher.ui.settings.ManageFavoritesScreen
 import dev.victorialauncher.ui.settings.SettingsScreen
 import dev.victorialauncher.ui.theme.rememberContentColor
-import dev.victorialauncher.widget.ClockWidgetProvider
 import dev.victorialauncher.widget.WidgetPickerActivity
+import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetSlotActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -417,25 +420,12 @@ fun VictoriaNavHost(
     val scrubBand by app.prefs.scrubBand.collectAsState(initial = null)
     val layoutDefaultsVersion by app.prefs.layoutDefaultsVersion.collectAsState(initial = null)
 
-    // A brand new launcher gets its own clock, so the home screen is not simply empty on first
-    // sight. Only ever on an install that has never been set up — the marker is written once,
-    // before anything the user does — and only while there is no widget at all, so nobody's
-    // arrangement is added to and a widget they removed does not come back.
-    LaunchedEffect(layoutDefaultsVersion, widgetIds) {
-        if (layoutDefaultsVersion != 1 || widgetIds.isNotEmpty()) return@LaunchedEffect
-        val manager = AppWidgetManager.getInstance(context)
-        val id = app.widgetHost.allocateAppWidgetId()
-        val bound = runCatching {
-            manager.bindAppWidgetIdIfAllowed(id, ClockWidgetProvider.componentName(context))
-        }.getOrDefault(false)
-        if (!bound) {
-            // Binding is refused unless this launcher holds the home role, which it may not
-            // yet on the very first run. The id is given back rather than left stranded.
-            runCatching { app.widgetHost.deleteAppWidgetId(id) }
-            return@LaunchedEffect
+    // Victoria's clock widget made way for nue's own clock; one left on the home screen goes.
+    LaunchedEffect(widgetIds) {
+        widgetIds.filter { isVictoriaClock(context, it) }.forEach { id ->
+            app.prefs.removeWidgetId(id)
+            app.widgetHost.deleteAppWidgetId(id)
         }
-        ClockWidgetProvider.render(context, manager, id)
-        app.prefs.addWidgetId(id)
     }
     val welcomeSeen by app.prefs.welcomeSeen.collectAsState(initial = true)
     val hasCustomLayout by app.prefs.hasCustomLayout.collectAsState(initial = true)
@@ -585,6 +575,18 @@ fun VictoriaNavHost(
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 }.getOrNull()
             }
+            // A list to add, or a backup that replaces everything: the file itself says which.
+            val list = text?.let(AddSetup::parse)
+            if (list != null) {
+                val installed = allApps.filter { it.kind == EntryKind.APP && it.userSerial == 0L }
+                    .map { Installed(it.key, it.componentName.packageName, it.label) }
+                val added = app.prefs.addSetup(list, installed)
+                val said = context.getString(R.string.settings_import_added, added.groups, added.apps) +
+                    if (added.missing.isEmpty()) "" else "\n" +
+                        context.getString(R.string.settings_import_missing, added.missing.joinToString(", "))
+                Toast.makeText(context, said, Toast.LENGTH_LONG).show()
+                return@launch
+            }
             val ok = text != null && app.prefs.importJson(text)
             Toast.makeText(
                 context,
@@ -694,6 +696,13 @@ fun VictoriaNavHost(
 
     val widgetPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
+            if (result.data?.getBooleanExtra(WidgetPickerActivity.EXTRA_NUE_CLOCK, false) == true) {
+                scope.launch {
+                    app.prefs.updateNue {
+                        it.copy(showWidgets = true, clock = if (it.clock == ClockStyle.OFF) ClockStyle.LINES else it.clock)
+                    }
+                }
+            }
             val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
             // Appended rather than replacing: picking a widget now adds a page.
             if (id != -1) scope.launch { app.prefs.addWidgetId(id) }
@@ -714,7 +723,11 @@ fun VictoriaNavHost(
 
     val widgetActions = remember {
         WidgetSlotActions(
-            onAddWidget = { widgetPickerLauncher.launch(Intent(context, WidgetPickerActivity::class.java)) },
+            onAddWidget = {
+                widgetPickerLauncher.launch(
+                    Intent(context, WidgetPickerActivity::class.java).putExtra(WidgetPickerActivity.EXTRA_NUE_CLOCK, true),
+                )
+            },
             onRemoveWidget = { id ->
                 scope.launch {
                     // Releasing the host id matters: left allocated, its provider keeps

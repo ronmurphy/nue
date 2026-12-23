@@ -35,6 +35,7 @@ fun OutlinedText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
     outlined: Boolean = LocalTextStyle.current.shadow != null,
+    halo: Color = haloFor(color),
 ) {
     val style = LocalTextStyle.current
     if (!outlined || LocalNueHome.current.settings.letterStyle == LetterStyle.PLAIN) {
@@ -46,7 +47,7 @@ fun OutlinedText(
             text,
             // Drawn twice, read out once.
             Modifier.clearAndSetSemantics {},
-            haloFor(color).copy(alpha = color.alpha),
+            halo.copy(alpha = color.alpha),
             fontSize,
             fontWeight = fontWeight,
             textAlign = textAlign,

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.clock.ClockStyle
+import dev.nue.setup.AddSetup
+import dev.nue.setup.Added
+import dev.nue.setup.Installed
+import dev.nue.setup.Setup
+import dev.nue.setup.adding
 import dev.nue.icons.IconColours
 import dev.nue.icons.IconEffects
 import dev.nue.icons.Icons
@@ -25,6 +31,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.flow.first
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -270,6 +277,11 @@ class Prefs(private val context: Context) {
         val NUE_ICON_COLOURS = stringPreferencesKey("nue_icon_colours")
         val NUE_ICON_EFFECT = stringPreferencesKey("nue_icon_effect")
         val NUE_SHOW_WIDGETS = booleanPreferencesKey("nue_show_widgets")
+        val NUE_CLOCK = stringPreferencesKey("nue_clock")
+        val NUE_CLOCK_DATE = booleanPreferencesKey("nue_clock_date")
+        val NUE_CLOCK_BATTERY = booleanPreferencesKey("nue_clock_battery")
+        val NUE_CLOCK_EVENTS = booleanPreferencesKey("nue_clock_events")
+        val NUE_CLOCK_SIZE = intPreferencesKey("nue_clock_size")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
@@ -356,7 +368,7 @@ class Prefs(private val context: Context) {
         }
         val json = JSONObject()
             .put("format", EXPORT_FORMAT)
-            .put("app", "Victoria Launcher")
+            .put("app", "nue")
             .put("values", values)
             .toString(2)
         return ExportResult(json, omittedPrivateSpace)
@@ -406,6 +418,21 @@ class Prefs(private val context: Context) {
             }
         }
         return true
+    }
+
+    /** Adds [list] to the set-up as it is now, in one write, and says what that came to. */
+    suspend fun addSetup(list: AddSetup, installed: List<Installed>): Added {
+        lateinit var added: Added
+        context.dataStore.edit { pref ->
+            val now = Setup(
+                foldersFromJson(pref[Keys.FOLDERS]), readFavorites(pref), pref[Keys.HIDDEN_APPS].orEmpty(),
+            )
+            added = now.adding(list, installed) { UUID.randomUUID().toString() }
+            pref[Keys.FOLDERS] = foldersToJson(added.setup.folders)
+            pref.writeFavorites(added.setup.favorites)
+            pref[Keys.HIDDEN_APPS] = added.setup.hidden
+        }
+        return added
     }
 
     /** Favorites are stored as one newline-joined string; these are the only two readers. */
@@ -538,6 +565,11 @@ class Prefs(private val context: Context) {
         iconEffect = pref[Keys.NUE_ICON_EFFECT]?.takeIf { IconEffects.isEffect(it) } ?: IconEffects.NONE,
         showWidgets = pref[Keys.NUE_SHOW_WIDGETS] ?: true,
         hiddenWidgets = pref[Keys.NUE_HIDDEN_WIDGETS].orEmpty().mapNotNull { it.toIntOrNull() }.toSet(),
+        clock = ClockStyle.entries.firstOrNull { it.name == pref[Keys.NUE_CLOCK] } ?: ClockStyle.LINES,
+        clockDate = pref[Keys.NUE_CLOCK_DATE] ?: true,
+        clockBattery = pref[Keys.NUE_CLOCK_BATTERY] ?: true,
+        clockEvents = pref[Keys.NUE_CLOCK_EVENTS] ?: false,
+        clockSizePercent = (pref[Keys.NUE_CLOCK_SIZE] ?: 100).coerceIn(70, 150),
     )
 
     val nue: Flow<NueSettings> = data.map { readNue(it) }.distinctUntilChanged()
@@ -554,6 +586,11 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_ICON_COLOURS] = next.iconColours
             pref[Keys.NUE_ICON_EFFECT] = next.iconEffect
             pref[Keys.NUE_SHOW_WIDGETS] = next.showWidgets
+            pref[Keys.NUE_CLOCK] = next.clock.name
+            pref[Keys.NUE_CLOCK_DATE] = next.clockDate
+            pref[Keys.NUE_CLOCK_BATTERY] = next.clockBattery
+            pref[Keys.NUE_CLOCK_EVENTS] = next.clockEvents
+            pref[Keys.NUE_CLOCK_SIZE] = next.clockSizePercent
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }
     }

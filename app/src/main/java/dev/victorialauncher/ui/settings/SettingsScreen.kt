@@ -7,6 +7,7 @@ import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.LayoutSettings
 import dev.nue.fonts.FontPicker
+import dev.nue.clock.ClockSettingsRow
 import dev.nue.icons.IconLooksRow
 import dev.victorialauncher.data.LetterStyle
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
@@ -441,9 +442,10 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_search_bar), "search hide show") {
             SwitchRow(stringResource(R.string.nue_search_bar), nue.searchBar) { on -> onUpdateNue { it.copy(searchBar = on) } }
         },
-        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_widgets), "widgets hide show") {
+        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_widgets), "widgets hide show clock time date battery calendar events large tall lines") {
             Column {
                 SwitchRow(stringResource(R.string.nue_widgets), nue.showWidgets) { on -> onUpdateNue { it.copy(showWidgets = on) } }
+                if (nue.showWidgets) Box(Modifier.padding(start = 24.dp)) { ClockSettingsRow(nue, onUpdateNue) }
                 if (nue.showWidgets) homeWidgets.forEach { (id, name) ->
                     Box(Modifier.padding(start = 24.dp)) {
                         SwitchRow(name, id !in nue.hiddenWidgets) { on ->
@@ -1373,7 +1375,7 @@ fun SettingsScreen(
                             label = stringResource(R.string.settings_crash_copy),
                             detail = stringResource(R.string.settings_crash_detail),
                             onClick = {
-                                clipboard.setPrimaryClip(ClipData.newPlainText("Victoria crash", crash))
+                                clipboard.setPrimaryClip(ClipData.newPlainText("nue crash", crash))
                                 Toast.makeText(context, R.string.settings_crash_copied, Toast.LENGTH_SHORT).show()
                                 CrashLog.clear(context)
                                 crashCleared = true
@@ -1459,7 +1461,7 @@ private fun RowDivider() {
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

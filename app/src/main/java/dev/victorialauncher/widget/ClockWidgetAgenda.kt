@@ -87,9 +87,13 @@ object ClockWidgetAgenda {
         if (!hasCalendarPermission(context)) return emptyList()
         val now = System.currentTimeMillis()
         val until = now + TimeUnit.HOURS.toMillis(lookaheadHours.toLong())
+        // Wider than asked for, as an all-day event is stored in UTC and can be most of a day
+        // out here; [comingUp] then keeps what really falls in the window.
+        val slack = TimeUnit.HOURS.toMillis(14)
+        val zone = ZoneId.systemDefault()
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
-            .appendPath(now.toString())
-            .appendPath(until.toString())
+            .appendPath((now - slack).toString())
+            .appendPath((until + slack).toString())
             .build()
         val projection = arrayOf(
             CalendarContract.Instances.TITLE,
@@ -97,6 +101,7 @@ object ClockWidgetAgenda {
             CalendarContract.Instances.ALL_DAY,
             CalendarContract.Instances.DISPLAY_COLOR,
             CalendarContract.Instances.CALENDAR_ID,
+            CalendarContract.Instances.END,
         )
         return runCatching {
             context.contentResolver.query(
@@ -107,17 +112,20 @@ object ClockWidgetAgenda {
                 arrayOf(CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED.toString()),
                 "${CalendarContract.Instances.BEGIN} ASC",
             )?.use { cursor ->
-                val out = mutableListOf<Entry>()
-                while (cursor.moveToNext() && out.size < limit) {
+                val timed = mutableListOf<Entry>()
+                val allDays = mutableListOf<Entry>()
+                while (cursor.moveToNext()) {
                     if (cursor.getLong(4) in hiddenCalendars) continue
                     val title = cursor.getString(0)?.trim().orEmpty()
                         .ifEmpty { context.getString(R.string.widget_clock_event_untitled) }
                     val begin = cursor.getLong(1)
                     val allDay = cursor.getInt(2) == 1
+                    if (!comingUp(begin, cursor.getLong(5), allDay, now, until, zone)) continue
                     val color = if (cursor.isNull(3)) null else cursor.getInt(3) or 0xFF000000.toInt()
-                    out += Entry(describe(context, title, begin, allDay, relative, now), color)
+                    (if (allDay) allDays else timed) += Entry(describe(context, title, begin, allDay, relative, now), color)
                 }
-                out
+                // Something with a time to be there for comes before what lasts all day.
+                (timed + allDays).take(limit)
             }.orEmpty()
         }.getOrDefault(emptyList())
     }
@@ -228,6 +236,15 @@ object ClockWidgetAgenda {
         Instant.ofEpochMilli(begin)
             .atZone(if (allDay) ZoneOffset.UTC else local)
             .toLocalDate()
+
+    /** Whether an event is on now or starts by [until]; an all-day one goes by its dates. */
+    internal fun comingUp(begin: Long, end: Long, allDay: Boolean, now: Long, until: Long, local: ZoneId): Boolean {
+        if (!allDay) return begin <= until && end > now
+        fun day(at: Long) = Instant.ofEpochMilli(at).atZone(local).toLocalDate()
+        // It ends at the midnight after its last day.
+        val last = eventDate((end - 1).coerceAtLeast(begin), true, local)
+        return eventDate(begin, true, local) <= day(until) && last >= day(now)
+    }
 
     /** Whole dates between today and the event: 0 today, 1 tomorrow, negative for the past. */
     internal fun daysAway(begin: Long, allDay: Boolean, now: Long, local: ZoneId): Long =

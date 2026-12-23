@@ -13,6 +13,8 @@ package dev.victorialauncher.ui.home
 object HomeLayout {
     const val WIDGETS = "widgets"
     const val NOW_PLAYING = "nowplaying"
+    /** nue's own clock. */
+    const val CLOCK = "clock"
     private const val LONE_PREFIX = "widget:"
 
     fun lone(widgetId: Int) = "$LONE_PREFIX$widgetId"
@@ -39,6 +41,10 @@ object HomeLayout {
         val missing = default(widgetPosition, hasWidget).filter { (token, _) -> stored.none { it.first == token } }
         return stored + missing
     }
+
+    /** The clock starts at the very top, until it is dragged somewhere else. */
+    fun withClock(layout: List<Pair<String, Int>>): List<Pair<String, Int>> =
+        if (layout.any { it.first == CLOCK }) layout else listOf(CLOCK to 0) + layout
 
     fun encode(layout: List<Pair<String, Int>>): String =
         layout.joinToString("\n") { (token, pos) -> "$token\t$pos" }

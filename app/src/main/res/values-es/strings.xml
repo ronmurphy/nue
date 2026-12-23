@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Victoria Launcher</string>
-    <string name="accessibility_description">Permite que el gesto de deslizar hacia abajo abra el panel de notificaciones. Victoria Launcher no lee ni actúa sobre el contenido de la pantalla.</string>
+    <string name="app_name">nue</string>
+    <string name="accessibility_description">Permite que el gesto de deslizar hacia abajo abra el panel de notificaciones. nue no lee ni actúa sobre el contenido de la pantalla.</string>
 
     <!-- Shared actions -->
     <string name="action_back">Atrás</string>
@@ -16,7 +16,7 @@
     <string name="action_edit_icon_and_name">Editar icono y nombre</string>
     <string name="action_move_to_folder">Mover a carpeta…</string>
     <string name="action_change_icon">Cambiar icono…</string>
-    <string name="action_open_settings">Ajustes de Victoria Launcher</string>
+    <string name="action_open_settings">Ajustes de nue</string>
     <string name="action_remove_shortcut">Quitar acceso directo</string>
 
     <!-- Home screen -->
@@ -41,7 +41,7 @@
     <string name="handle_widget_top">Margen superior del widget</string>
     <string name="handle_widget_bottom">Margen inferior del widget</string>
     <string name="handle_widget_height">Altura del widget</string>
-    <string name="handle_widget_height_auto">Altura automática (reloj de Victoria)</string>
+    <string name="handle_widget_height_auto">Altura automática (reloj de nue)</string>
     <string name="handle_widget_side_padding">Margen lateral del widget</string>
     <string name="handle_widget_offset_x">Widget izquierda / derecha</string>
     <string name="handle_az_range">Alcance de la barra A-Z</string>
@@ -65,18 +65,18 @@
     <string name="applist_search">Buscar aplicaciones</string>
 
     <!-- Toasts -->
-    <string name="toast_enable_accessibility_shade">Activa Victoria Launcher en Ajustes → Accesibilidad para abrir las notificaciones</string>
-    <string name="toast_enable_accessibility_lock">Activa Victoria Launcher en Ajustes → Accesibilidad para bloquear la pantalla</string>
+    <string name="toast_enable_accessibility_shade">Activa nue en Ajustes → Accesibilidad para abrir las notificaciones</string>
+    <string name="toast_enable_accessibility_lock">Activa nue en Ajustes → Accesibilidad para bloquear la pantalla</string>
 
     <!-- Settings -->
-    <string name="settings_title">Ajustes de Victoria</string>
+    <string name="settings_title">Ajustes de nue</string>
     <string name="settings_section_appearance">Apariencia</string>
     <string name="settings_section_apps">Aplicaciones</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_preview">Vista previa</string>
     <string name="settings_preview_sample">Aplicación de ejemplo</string>
     <string name="settings_language">Idioma</string>
-    <string name="settings_language_detail">Usar Victoria en un idioma distinto al del teléfono. Los widgets también lo siguen</string>
+    <string name="settings_language_detail">Usar nue en un idioma distinto al del teléfono. Los widgets también lo siguen</string>
     <string name="settings_icon_pack">Paquete de iconos</string>
     <string name="settings_icon_pack_default">Predeterminado</string>
     <string name="settings_icon_pack_no_icons">Ninguno</string>
@@ -102,7 +102,7 @@
     <string name="settings_edge_side">Qué borde abre la lista de aplicaciones</string>
     <string name="settings_double_tap_lock">Tocar dos veces para bloquear la pantalla</string>
     <string name="settings_double_tap_lock_detail">Toca dos veces la barra A-Z</string>
-    <string name="settings_lock_needs_accessibility">Requiere activar Victoria Launcher en Accesibilidad. Si ese interruptor está atenuado, abre la información de la aplicación y permite los ajustes restringidos desde el menú ⋮ primero.</string>
+    <string name="settings_lock_needs_accessibility">Requiere activar nue en Accesibilidad. Si ese interruptor está atenuado, abre la información de la aplicación y permite los ajustes restringidos desde el menú ⋮ primero.</string>
     <string name="settings_az_visibility">Mostrar A-Z en la pantalla de inicio</string>
     <string name="settings_az_clear_widgets">Mantener las letras lejos de los widgets</string>
     <string name="settings_az_clear_widgets_detail">El rango automático de la barra A-Z queda entre los widgets encima y debajo de tus favoritos</string>
@@ -115,7 +115,7 @@
     <string name="settings_swipe_up">Deslizar hacia arriba</string>
     <string name="swipe_up_app_list">Abrir la lista de aplicaciones</string>
     <string name="swipe_up_recents">Aplicaciones recientes</string>
-    <string name="swipe_up_recents_needs_accessibility">Las aplicaciones recientes necesitan Victoria Launcher activado en Accesibilidad</string>
+    <string name="swipe_up_recents_needs_accessibility">Las aplicaciones recientes necesitan nue activado en Accesibilidad</string>
     <string name="settings_quick_launch_left">Deslizar a la izquierda en la parte inferior</string>
     <string name="settings_quick_launch_right">Deslizar a la derecha en la parte inferior</string>
     <string name="settings_quick_launch_none">Ninguna</string>
@@ -131,7 +131,7 @@
     <string name="settings_icon_side">Lado del icono</string>
     <string name="settings_swipe_down">Deslizar hacia abajo</string>
     <string name="swipe_down_notifications">Abrir notificaciones</string>
-    <string name="settings_shade_not_ready">Desliza hacia abajo en la pantalla de inicio. Si no ocurre nada, activa Victoria Launcher en Accesibilidad; y si ese interruptor está atenuado, permite primero los ajustes restringidos desde la información de la aplicación.</string>
+    <string name="settings_shade_not_ready">Desliza hacia abajo en la pantalla de inicio. Si no ocurre nada, activa nue en Accesibilidad; y si ese interruptor está atenuado, permite primero los ajustes restringidos desde la información de la aplicación.</string>
     <string name="settings_enable">Activar</string>
     <string name="settings_app_info">Información de la aplicación</string>
     <string name="settings_now_playing_show">Mostrar el widget Reproduciendo ahora</string>
@@ -227,7 +227,7 @@
     <string name="icon_picker_no_matches">Ningún icono coincide con «%1$s».</string>
 
     <!-- Welcome -->
-    <string name="welcome_title">Te damos la bienvenida a Victoria</string>
+    <string name="welcome_title">Te damos la bienvenida a nue</string>
     <string name="welcome_favorites">Mantén pulsado el fondo de pantalla para añadir favoritos, un widget o abrir los ajustes.</string>
     <string name="welcome_widget">Desliza desde cualquiera de los bordes de la pantalla para ver todas tus aplicaciones, y recorre la barra A-Z para saltar a una letra.</string>
     <string name="welcome_layout">Editar diseño te permite mover las cosas de sitio y ajustar el espaciado.</string>
@@ -363,7 +363,7 @@
     <string name="settings_text_shadow">Sombra tras el texto</string>
     <string name="settings_text_shadow_detail">Ayuda a que los nombres destaquen sobre un fondo recargado. Solo se aplica tras texto claro, donde añade contraste en vez de enturbiarlo</string>
     <string name="settings_default_launcher">Aplicación de inicio predeterminada</string>
-    <string name="settings_default_launcher_yes">Victoria Launcher</string>
+    <string name="settings_default_launcher_yes">nue</string>
     <string name="settings_default_launcher_no">Sin definir — toca para elegir</string>
     <string name="settings_frequent_excluded">Excluidas de Más usadas</string>
     <string name="settings_frequent_excluded_none">Ninguna aplicación excluida</string>
@@ -436,10 +436,10 @@
     <string name="widget_clock_alarm_hide">Sin alarma</string>
     <string name="widget_clock_agenda_permission">Permitir el acceso a tu calendario</string>
     <string name="widget_clock_agenda_empty">No hay próximos eventos</string>
-    <string name="widget_clock_agenda_hint">Leer tu calendario requiere permiso. Nada sale del teléfono: Victoria no tiene acceso a la red.</string>
+    <string name="widget_clock_agenda_hint">Leer tu calendario requiere permiso. Nada sale del teléfono: nue no tiene acceso a la red.</string>
     <string name="widget_clock_weather_opens">Qué se abre al tocar el tiempo</string>
     <string name="widget_clock_weather_waiting">Esperando una aplicación del tiempo</string>
-    <string name="widget_clock_weather_hint">El tiempo viene de una aplicación del tiempo que ya lo tiene, así que Victoria no necesita acceso a la red y nunca pregunta dónde estás. En Breezy Weather, activa Configuración → Complementos y fondos de pantalla animados → Compartir datos.</string>
+    <string name="widget_clock_weather_hint">El tiempo viene de una aplicación del tiempo que ya lo tiene, así que nue no necesita acceso a la red y nunca pregunta dónde estás. En Breezy Weather, activa Configuración → Complementos y fondos de pantalla animados → Compartir datos.</string>
     <string name="widget_clock_notifications_show">Número de notificaciones</string>
     <string name="widget_clock_notifications_hide">Sin número</string>
     <string name="widget_clock_notifications_size">Tamaño del número</string>
@@ -486,7 +486,7 @@
     <string name="context_rule_allow_bluetooth">Permitir acceso a Bluetooth</string>
     <string name="context_rule_any_device">Cualquier dispositivo</string>
     <string name="context_rule_no_devices">No hay dispositivos vinculados</string>
-    <string name="context_rule_wifi_why">Android solo da a las aplicaciones el nombre de una red Wi-Fi si tienen acceso a la ubicación y la ubicación está activada. Victoria no lo usa para nada más.</string>
+    <string name="context_rule_wifi_why">Android solo da a las aplicaciones el nombre de una red Wi-Fi si tienen acceso a la ubicación y la ubicación está activada. nue no lo usa para nada más.</string>
     <string name="context_rule_allow_location">Permitir acceso a la ubicación</string>
     <string name="context_rule_wifi_name">Nombres de red, uno por línea</string>
     <string name="settings_external_switches">Interruptores para otras aplicaciones</string>
@@ -494,7 +494,7 @@
     <string name="settings_external_switches_key">Clave: %1$s</string>
     <string name="settings_external_switches_copy">Copiar clave</string>
     <string name="settings_external_switches_new_key">Nueva clave</string>
-    <string name="settings_external_switches_how">En Tasker, usa Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="settings_external_switches_how">En Tasker, usa Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.nue, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
     <string name="context_rule_switch">Activado por otra aplicación</string>
     <string name="context_rule_switch_why">Una aplicación como Tasker lo activa y desactiva. Configúralo en Ajustes → Pantalla de inicio → Interruptores para otras aplicaciones.</string>
     <string name="context_rule_switch_name">Nombre del interruptor</string>

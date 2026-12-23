@@ -10,5 +10,5 @@
     android:initialLayout="@layout/widget_clock"
     android:previewLayout="@layout/widget_clock"
     android:configure="dev.victorialauncher.widget.ClockWidgetConfigActivity"
-    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:widgetFeatures="hide_from_picker|reconfigurable|configuration_optional"
     android:description="@string/widget_clock_description" />

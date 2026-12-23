@@ -12,10 +12,12 @@ nue is built on [Victoria Launcher](https://github.com/adelmonte/victoria-launch
 - One or two columns of apps, resting at the bottom of the screen.
 - Groups (folders) open in a panel at the bottom.
 - A widget spot below the apps as well as the one at the top.
+- Settings › Layout, show and hide › Widgets › Clock: nue's own clock, Lines (time, date, battery, next events) or Tall (large and bold, for easy reading). Drag it anywhere in Edit layout (`dev/nue/clock`).
 - Settings › Layout, show and hide: a switch for each widget, the search bar, names, icons and the A-Z strip.
 - Settings › Appearance › Letter style: four ways to keep the alphabet and names readable on the wallpaper.
 - Settings › Appearance › Icon style: eight redrawn icon looks with 20 color sets and 12 effects, from TabDesk (`dev/nue/icons`).
 - Settings › Appearance › Font: over 1,200 Google Fonts, fetched through Google Play services (`dev/nue/fonts`).
+- Settings › Backup › Import settings also takes a list of groups, favorites and hidden apps, and adds them without changing what is there. The format is in `dev/nue/setup/AddSetup.kt`.
 
 ## Build
 

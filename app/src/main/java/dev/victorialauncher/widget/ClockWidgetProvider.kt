@@ -295,7 +295,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }.getOrNull()
 
-        private fun clockIntent(context: Context): Intent {
+        internal fun clockIntent(context: Context): Intent {
             val showAlarms = Intent(AlarmClock.ACTION_SHOW_ALARMS)
             val handler = runCatching {
                 context.packageManager.resolveActivity(showAlarms, 0)
@@ -315,7 +315,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
          * PendingIntent aimed at nothing fails silently at the tap, which reads as a dead
          * widget rather than as a missing screen.
          */
-        private fun batteryIntent(context: Context): Intent {
+        internal fun batteryIntent(context: Context): Intent {
             val usage = Intent(Intent.ACTION_POWER_USAGE_SUMMARY)
             val resolved = runCatching {
                 context.packageManager.resolveActivity(usage, 0)
@@ -324,7 +324,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
-        private fun calendarIntent() = Intent(Intent.ACTION_VIEW)
+        internal fun calendarIntent() = Intent(Intent.ACTION_VIEW)
             .setData(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

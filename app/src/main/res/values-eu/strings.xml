@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Victoria Launcher</string>
-    <string name="accessibility_description">Beherantz pasatzeko keinuari jakinarazpen-panela irekitzeko aukera ematen dio. Victoria Launcher-ek ez du pantailako edukia irakurtzen, eta ez du haren gainean ekintzarik egiten.</string>
+    <string name="app_name">nue</string>
+    <string name="accessibility_description">Beherantz pasatzeko keinuari jakinarazpen-panela irekitzeko aukera ematen dio. nue-ek ez du pantailako edukia irakurtzen, eta ez du haren gainean ekintzarik egiten.</string>
     <string name="action_back">Atzera</string>
     <string name="action_save">Gorde</string>
     <string name="action_cancel">Utzi</string>
@@ -15,7 +15,7 @@
     <string name="action_edit_icon_and_name">Editatu ikonoa eta izena</string>
     <string name="action_move_to_folder">Eraman karpetara…</string>
     <string name="action_change_icon">Aldatu ikonoa…</string>
-    <string name="action_open_settings">Victoria Launcher-en ezarpenak</string>
+    <string name="action_open_settings">nue-en ezarpenak</string>
     <string name="action_remove_shortcut">Kendu lasterbidea</string>
     <string name="home_drag_handle">Berrordenatu</string>
     <string name="home_no_favorites_title">Oraindik ez dago gogokorik</string>
@@ -36,7 +36,7 @@
     <string name="handle_widget_top">Widgetaren goiko marjina</string>
     <string name="handle_widget_bottom">Widgetaren beheko marjina</string>
     <string name="handle_widget_height">Widgetaren altuera</string>
-    <string name="handle_widget_height_auto">Altuera automatikoa (Victoriaren erlojua)</string>
+    <string name="handle_widget_height_auto">Altuera automatikoa (nueren erlojua)</string>
     <string name="handle_widget_side_padding">Widgetaren alboko marjina</string>
     <string name="handle_widget_offset_x">Widgeta ezkerrera / eskuinera</string>
     <string name="handle_az_range">A-Z barraren tartea</string>
@@ -54,9 +54,9 @@
     <string name="applist_band_top">A-Z barraren goialdea</string>
     <string name="applist_band_bottom">A-Z barraren behealdea</string>
     <string name="applist_search">Bilatu aplikazioak</string>
-    <string name="toast_enable_accessibility_shade">Gaitu Victoria Launcher Ezarpenak → Erabilerraztasuna atalean jakinarazpenak irekitzeko</string>
-    <string name="toast_enable_accessibility_lock">Gaitu Victoria Launcher Ezarpenak → Erabilerraztasuna atalean pantaila blokeatzeko</string>
-    <string name="settings_title">Victoriaren ezarpenak</string>
+    <string name="toast_enable_accessibility_shade">Gaitu nue Ezarpenak → Erabilerraztasuna atalean jakinarazpenak irekitzeko</string>
+    <string name="toast_enable_accessibility_lock">Gaitu nue Ezarpenak → Erabilerraztasuna atalean pantaila blokeatzeko</string>
+    <string name="settings_title">nueren ezarpenak</string>
     <string name="settings_section_home">Hasierako pantaila</string>
     <string name="settings_section_app_list">Aplikazioen zerrenda</string>
     <string name="settings_section_gestures">Keinuak</string>
@@ -77,7 +77,7 @@
     <string name="settings_section_about">Honi buruz</string>
     <string name="settings_preview_sample">Adibideko aplikazioa</string>
     <string name="settings_language">Hizkuntza</string>
-    <string name="settings_language_detail">Erabili Victoria telefonoarena ez den beste hizkuntza batean. Widgetek ere hura jarraitzen dute</string>
+    <string name="settings_language_detail">Erabili nue telefonoarena ez den beste hizkuntza batean. Widgetek ere hura jarraitzen dute</string>
     <string name="settings_icon_pack">Ikono-paketea</string>
     <string name="settings_icon_pack_default">Lehenetsia</string>
     <string name="settings_icons_favorites">Ikonoak gogokoetan</string>
@@ -140,7 +140,7 @@
     <string name="settings_ripple_reset">Berrezarri uhinaren balio lehenetsiak</string>
     <string name="settings_double_tap_lock">Sakatu birritan pantaila blokeatzeko</string>
     <string name="settings_double_tap_lock_detail">Sakatu birritan A-Z barra</string>
-    <string name="settings_lock_needs_accessibility">Victoria Launcher gaituta egon behar du Erabilerraztasuna atalean. Etengailu hori desgaituta badago, ireki Aplikazioari buruzko informazioa eta baimendu ezarpen mugatuak ⋮ menutik lehenik.</string>
+    <string name="settings_lock_needs_accessibility">nue gaituta egon behar du Erabilerraztasuna atalean. Etengailu hori desgaituta badago, ireki Aplikazioari buruzko informazioa eta baimendu ezarpen mugatuak ⋮ menutik lehenik.</string>
     <string name="settings_az_visibility">Erakutsi A-Z hasierako pantailan</string>
     <string name="settings_az_clear_widgets">Mantendu letrak widgetetatik aparte</string>
     <string name="settings_az_clear_widgets_detail">A-Z barraren tarte automatikoa zure gogokoen gaineko eta azpiko widgeten artean geratzen da</string>
@@ -171,7 +171,7 @@
     <string name="settings_swipe_up">Pasatu hatza gora</string>
     <string name="swipe_up_app_list">Ireki aplikazioen zerrenda</string>
     <string name="swipe_up_recents">Azken aplikazioak</string>
-    <string name="swipe_up_recents_needs_accessibility">Azken aplikazioak aukerak Victoria Launcher aktibatuta egotea behar du Erabilerraztasuna atalean</string>
+    <string name="swipe_up_recents_needs_accessibility">Azken aplikazioak aukerak nue aktibatuta egotea behar du Erabilerraztasuna atalean</string>
     <string name="settings_quick_launch_left">Pasatu hatza ezkerrera behealdean</string>
     <string name="settings_quick_launch_right">Pasatu hatza eskuinera behealdean</string>
     <string name="settings_quick_launch_none">Bat ere ez</string>
@@ -187,7 +187,7 @@
     <string name="settings_icon_side">Ikonoaren aldea</string>
     <string name="settings_swipe_down">Pasatu hatza behera</string>
     <string name="swipe_down_notifications">Ireki jakinarazpenak</string>
-    <string name="settings_shade_not_ready">Pasatu hatza behera hasierako pantailan. Ezer gertatzen ez bada, gaitu Victoria Launcher Erabilerraztasuna atalean — eta etengailu hori desgaituta badago, baimendu ezarpen mugatuak Aplikazioari buruzko informazioa ataletik lehenik.</string>
+    <string name="settings_shade_not_ready">Pasatu hatza behera hasierako pantailan. Ezer gertatzen ez bada, gaitu nue Erabilerraztasuna atalean — eta etengailu hori desgaituta badago, baimendu ezarpen mugatuak Aplikazioari buruzko informazioa ataletik lehenik.</string>
     <string name="settings_enable">Gaitu</string>
     <string name="settings_app_info">Aplikazioari buruzko informazioa</string>
     <string name="settings_now_playing_show">Erakutsi Orain erreproduzitzen widgeta</string>
@@ -223,7 +223,7 @@
     <string name="settings_text_shadow">Itzala testuaren atzean</string>
     <string name="settings_text_shadow_detail">Aplikazioen izenak horma-paper nahasi baten gainean nabarmentzen laguntzen du. Testu argiaren atzean soilik aplikatzen da, han kontrastea gehitzen baitu, lohitu beharrean</string>
     <string name="settings_default_launcher">Abiarazle lehenetsia</string>
-    <string name="settings_default_launcher_yes">Victoria Launcher</string>
+    <string name="settings_default_launcher_yes">nue</string>
     <string name="settings_default_launcher_no">Ezarri gabe — sakatu aukeratzeko</string>
     <string name="settings_frequent_excluded">Gehien erabilienetatik kanpo utzitakoak</string>
     <string name="settings_frequent_excluded_none">Ez dago kanpo utzitako aplikaziorik</string>
@@ -311,7 +311,7 @@
     <string name="icon_picker_clear_search">Garbitu bilaketa</string>
     <string name="icon_picker_not_browsable">Pakete honek ez du arakatzeko moduko ikono-zerrendarik eskaintzen.</string>
     <string name="icon_picker_no_matches">Ez dago «%1$s» bilaketarekin bat datorren ikonorik.</string>
-    <string name="welcome_title">Ongi etorri Victoriara</string>
+    <string name="welcome_title">Ongi etorri nuera</string>
     <string name="welcome_favorites">Sakatu eta eutsi horma-papera gogokoak edo widget bat gehitzeko, edo ezarpenak irekitzeko.</string>
     <string name="welcome_widget">Pasatu hatza pantailaren edozein ertzetatik aplikazio guztiak ikusteko, eta irristatu A-Z barran zehar letra batera jauzi egiteko.</string>
     <string name="welcome_layout">Editatu diseinua aukerarekin, elementuak lekuz alda ditzakezu eta tartea doitu.</string>
@@ -372,10 +372,10 @@
     <string name="widget_clock_alarm_hide">Alarmarik ez</string>
     <string name="widget_clock_agenda_permission">Baimendu zure egutegia atzitzea</string>
     <string name="widget_clock_agenda_empty">Ez dago hurrengo gertaerarik</string>
-    <string name="widget_clock_agenda_hint">Zure egutegia irakurtzeko baimena behar da. Ezer ez da telefonotik ateratzen: Victoriak ez du sarerako sarbiderik.</string>
+    <string name="widget_clock_agenda_hint">Zure egutegia irakurtzeko baimena behar da. Ezer ez da telefonotik ateratzen: nuek ez du sarerako sarbiderik.</string>
     <string name="widget_clock_weather_opens">Eguraldia sakatzean zer irekitzen den</string>
     <string name="widget_clock_weather_waiting">Eguraldi-aplikazio baten zain</string>
-    <string name="widget_clock_weather_hint">Eguraldia datu horiek dituen eguraldi-aplikazio batetik dator; beraz, Victoriak ez du sarerako sarbiderik behar, eta ez dizu inoiz galdetzen non zauden. Breezy Weather aplikazioan, aktibatu Settings → Widgets &amp; Live Wallpaper → Data sharing.</string>
+    <string name="widget_clock_weather_hint">Eguraldia datu horiek dituen eguraldi-aplikazio batetik dator; beraz, nuek ez du sarerako sarbiderik behar, eta ez dizu inoiz galdetzen non zauden. Breezy Weather aplikazioan, aktibatu Settings → Widgets &amp; Live Wallpaper → Data sharing.</string>
     <string name="widget_clock_notifications_show">Jakinarazpen kopurua</string>
     <string name="widget_clock_notifications_hide">Kopururik ez</string>
     <string name="widget_clock_notifications_size">Kopuruaren tamaina</string>
@@ -451,7 +451,7 @@
     <string name="context_rule_allow_bluetooth">Baimendu Bluetooth sarbidea</string>
     <string name="context_rule_any_device">Edozein gailu</string>
     <string name="context_rule_no_devices">Ez dago parekatutako gailurik</string>
-    <string name="context_rule_wifi_why">Androidek Wi-Fi sare baten izena aplikazioei jakinarazten die kokapenerako sarbidea dutenean eta kokapena aktibatuta dagoenean soilik. Victoriak ez du beste ezertarako erabiltzen.</string>
+    <string name="context_rule_wifi_why">Androidek Wi-Fi sare baten izena aplikazioei jakinarazten die kokapenerako sarbidea dutenean eta kokapena aktibatuta dagoenean soilik. nuek ez du beste ezertarako erabiltzen.</string>
     <string name="context_rule_allow_location">Baimendu kokapenerako sarbidea</string>
     <string name="context_rule_wifi_name">Sare-izenak, bat lerroko</string>
     <string name="settings_external_switches">Beste aplikazioetarako etengailuak</string>
@@ -459,7 +459,7 @@
     <string name="settings_external_switches_key">Gakoa: %1$s</string>
     <string name="settings_external_switches_copy">Kopiatu gakoa</string>
     <string name="settings_external_switches_new_key">Gako berria</string>
-    <string name="settings_external_switches_how">Tasker-en, erabili Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="settings_external_switches_how">Tasker-en, erabili Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.nue, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
     <string name="context_rule_switch">Beste aplikazio batek aktibatuta</string>
     <string name="context_rule_switch_why">Tasker bezalako aplikazio batek aukera hau aktibatzen eta desaktibatzen du. Konfiguratu Ezarpenak → Hasierako pantaila → Beste aplikazioetarako etengailuak atalean.</string>
     <string name="context_rule_switch_name">Etengailuaren izena</string>

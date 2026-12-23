@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Victoria Launcher</string>
-    <string name="accessibility_description">Gör så att svep-ner-gesten öppnar aviseringsfältet. Victoria Launcher varken läser av eller agerar på skärminnehållet.</string>
+    <string name="app_name">nue</string>
+    <string name="accessibility_description">Gör så att svep-ner-gesten öppnar aviseringsfältet. nue varken läser av eller agerar på skärminnehållet.</string>
 
     <!-- Shared actions -->
     <string name="action_back">Tillbaka</string>
@@ -16,7 +16,7 @@
     <string name="action_edit_icon_and_name">Redigera ikon &amp; namn</string>
     <string name="action_move_to_folder">Flytta till mapp …</string>
     <string name="action_change_icon">Byt ikon …</string>
-    <string name="action_open_settings">Victoria Launcher-inställningar</string>
+    <string name="action_open_settings">nue-inställningar</string>
     <string name="action_remove_shortcut">Ta bort genväg</string>
 
     <!-- Home screen -->
@@ -41,7 +41,7 @@
     <string name="handle_widget_top">Widgetens överkant</string>
     <string name="handle_widget_bottom">Widgetens nederkant</string>
     <string name="handle_widget_height">Widgetens höjd</string>
-    <string name="handle_widget_height_auto">Automatisk höjd (Victoria-klockan)</string>
+    <string name="handle_widget_height_auto">Automatisk höjd (nue-klockan)</string>
     <string name="handle_widget_side_padding">Widgetens sidoutfyllnad</string>
     <string name="handle_widget_offset_x">Widgetens vänster / höger</string>
     <string name="handle_az_range">A-Z-remsans utsträckning</string>
@@ -65,11 +65,11 @@
     <string name="applist_search">Sök efter appar</string>
 
     <!-- Toasts -->
-    <string name="toast_enable_accessibility_shade">Aktivera Victoria Launcher under Inställningar → Tillgänglighet för att öppna aviseringar</string>
-    <string name="toast_enable_accessibility_lock">Aktivera Victoria Launcher under Inställningar → Tillgänglighet för att låsa skärmen</string>
+    <string name="toast_enable_accessibility_shade">Aktivera nue under Inställningar → Tillgänglighet för att öppna aviseringar</string>
+    <string name="toast_enable_accessibility_lock">Aktivera nue under Inställningar → Tillgänglighet för att låsa skärmen</string>
 
     <!-- Settings -->
-    <string name="settings_title">Victoria-inställningar</string>
+    <string name="settings_title">nue-inställningar</string>
     <string name="settings_section_home">Startskärm</string>
     <string name="settings_section_app_list">Applista</string>
     <string name="settings_section_gestures">Gester</string>
@@ -90,7 +90,7 @@
     <string name="settings_section_about">Om</string>
     <string name="settings_preview_sample">Exempelapp</string>
     <string name="settings_language">Språk</string>
-    <string name="settings_language_detail">Använd Victoria på ett annat språk än telefonens. Widgetar följer det också.</string>
+    <string name="settings_language_detail">Använd nue på ett annat språk än telefonens. Widgetar följer det också.</string>
     <string name="settings_icon_pack">Ikonpaket</string>
     <string name="settings_icon_pack_default">Standard</string>
     <string name="settings_icons_favorites">Ikoner för favoriter</string>
@@ -153,7 +153,7 @@
     <string name="settings_ripple_reset">Återställ vågen till standardvärdena</string>
     <string name="settings_double_tap_lock">Dubbeltryck för att låsa skärmen</string>
     <string name="settings_double_tap_lock_detail">Tryck två gånger på A-Z-remsan</string>
-    <string name="settings_lock_needs_accessibility">Victoria Launcher måste vara aktiverad under Tillgänglighet. Om den brytaren är gråmarkerad, öppna Appinfo och tillåt blockerade inställningar från ⋮-menyn först.</string>
+    <string name="settings_lock_needs_accessibility">nue måste vara aktiverad under Tillgänglighet. Om den brytaren är gråmarkerad, öppna Appinfo och tillåt blockerade inställningar från ⋮-menyn först.</string>
     <string name="settings_az_visibility">Visa A-Z på startskärmen</string>
     <string name="settings_az_clear_widgets">Håll bokstäverna borta från widgetar</string>
     <string name="settings_az_clear_widgets_detail">A-Z-remsans automatiska utsträckning håller sig mellan widgetarna ovanför och under dina favoriter</string>
@@ -184,7 +184,7 @@
     <string name="settings_swipe_up">Svep uppåt</string>
     <string name="swipe_up_app_list">Öppna applistan</string>
     <string name="swipe_up_recents">Senaste apparna</string>
-    <string name="swipe_up_recents_needs_accessibility">Senaste apparna kräver att Victoria Launcher är aktiverad under Tillgänglighet</string>
+    <string name="swipe_up_recents_needs_accessibility">Senaste apparna kräver att nue är aktiverad under Tillgänglighet</string>
     <string name="settings_quick_launch_left">Svep åt vänster längst ner</string>
     <string name="settings_quick_launch_right">Svep åt höger längst ner</string>
     <string name="settings_quick_launch_none">Ingen</string>
@@ -200,7 +200,7 @@
     <string name="settings_icon_side">Ikonsida</string>
     <string name="settings_swipe_down">Svep nedåt</string>
     <string name="swipe_down_notifications">Öppna aviseringar</string>
-    <string name="settings_shade_not_ready">Dra nedåt på startskärmen. Om ingenting händer, aktivera Victoria Launcher under Tillgänglighet — och om den brytaren är gråmarkerad, tillåt blockerade inställningar från Appinfo först.</string>
+    <string name="settings_shade_not_ready">Dra nedåt på startskärmen. Om ingenting händer, aktivera nue under Tillgänglighet — och om den brytaren är gråmarkerad, tillåt blockerade inställningar från Appinfo först.</string>
     <string name="settings_enable">Aktivera</string>
     <string name="settings_app_info">Appinfo</string>
     <string name="settings_now_playing_show">Visa Nu spelas-widget</string>
@@ -236,7 +236,7 @@
     <string name="settings_text_shadow">Skugga bakom text</string>
     <string name="settings_text_shadow_detail">Hjälper appnamn att sticka ut mot en livlig bakgrund. Tillämpas endast bakom ljus text, där den ökar kontrasten snarare än att göra texten otydlig</string>
     <string name="settings_default_launcher">Förvald startskärmsapp</string>
-    <string name="settings_default_launcher_yes">Victoria Launcher</string>
+    <string name="settings_default_launcher_yes">nue</string>
     <string name="settings_default_launcher_no">Ej angiven — tryck för att välja</string>
     <string name="settings_frequent_excluded">Exkluderas från Mest använda</string>
     <string name="settings_frequent_excluded_none">Inga appar exkluderade</string>
@@ -340,7 +340,7 @@
     <string name="icon_picker_no_matches">Inga ikoner matchar “%1$s”.</string>
 
     <!-- Welcome -->
-    <string name="welcome_title">Välkommen till Victoria</string>
+    <string name="welcome_title">Välkommen till nue</string>
     <string name="welcome_favorites">Långtryck på bakgrundsbilden för att lägga till favoriter, lägga till en widget eller öppna inställningarna.</string>
     <string name="welcome_widget">Svep in från någon av skärmens kanter för alla dina appar, och dra längs A-Z-remsan för att hoppa till en bokstav.</string>
     <string name="welcome_layout">Redigera layout låter dig flytta runt objekt och ange avståndet mellan dem.</string>
@@ -403,10 +403,10 @@
     <string name="widget_clock_alarm_hide">Inget alarm</string>
     <string name="widget_clock_agenda_permission">Tillåt åtkomst till din kalender</string>
     <string name="widget_clock_agenda_empty">Ingenting på gång</string>
-    <string name="widget_clock_agenda_hint">Läsning av din kalender kräver behörighet. Ingenting lämnar telefonen: Victoria har ingen nätverksåtkomst.</string>
+    <string name="widget_clock_agenda_hint">Läsning av din kalender kräver behörighet. Ingenting lämnar telefonen: nue har ingen nätverksåtkomst.</string>
     <string name="widget_clock_weather_opens">Vad ett tryck på vädret öppnar</string>
     <string name="widget_clock_weather_waiting">Väntar på en väderapp</string>
-    <string name="widget_clock_weather_hint">Vädret kommer från en väderapp som redan har det, så Victoria behöver ingen nätverksåtkomst och frågar aldrig var du är. I Breezy Weather, aktivera Inställningar → Widgetar &amp; levande bakgrund → Datadelning.</string>
+    <string name="widget_clock_weather_hint">Vädret kommer från en väderapp som redan har det, så nue behöver ingen nätverksåtkomst och frågar aldrig var du är. I Breezy Weather, aktivera Inställningar → Widgetar &amp; levande bakgrund → Datadelning.</string>
     <string name="widget_clock_notifications_show">Aviseringsräknare</string>
     <string name="widget_clock_notifications_hide">Ingen räknare</string>
     <string name="widget_clock_notifications_size">Räknarens storlek</string>
@@ -486,7 +486,7 @@
     <string name="context_rule_allow_bluetooth">Tillåt Bluetooth-åtkomst</string>
     <string name="context_rule_any_device">Vilken enhet som helst</string>
     <string name="context_rule_no_devices">Inga parkopplade enheter</string>
-    <string name="context_rule_wifi_why">Android berättar bara ett Wi-Fi-nätverks namn för appar med platsåtkomst och med platstjänster på. Victoria använder det inte till något annat.</string>
+    <string name="context_rule_wifi_why">Android berättar bara ett Wi-Fi-nätverks namn för appar med platsåtkomst och med platstjänster på. nue använder det inte till något annat.</string>
     <string name="context_rule_allow_location">Tillåt platsåtkomst</string>
     <string name="context_rule_wifi_name">Nätverksnamn, ett per rad</string>
     <string name="settings_external_switches">Brytare för andra appar</string>
@@ -494,7 +494,7 @@
     <string name="settings_external_switches_key">Nyckel: %1$s</string>
     <string name="settings_external_switches_copy">Kopiera nyckel</string>
     <string name="settings_external_switches_new_key">Ny nyckel</string>
-    <string name="settings_external_switches_how">I Tasker, använd Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="settings_external_switches_how">I Tasker, använd Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.nue, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
     <string name="context_rule_switch">Påslagen av en annan app</string>
     <string name="context_rule_switch_why">En app som Tasker slår på och av detta. Ställ in under Inställningar → Startskärm → Brytare för andra appar.</string>
     <string name="context_rule_switch_name">Brytarens namn</string>

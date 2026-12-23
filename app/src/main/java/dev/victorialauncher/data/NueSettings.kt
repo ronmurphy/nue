@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.clock.ClockStyle
 import dev.nue.icons.IconColours
 import dev.nue.icons.IconEffects
 import dev.nue.icons.Icons
@@ -35,9 +36,19 @@ data class NueSettings(
     val showWidgets: Boolean = true,
     /** Widgets switched off but kept, with their settings and place. */
     val hiddenWidgets: Set<Int> = emptySet(),
+    /** A new setup gets [ClockStyle.LINES]; off here so nothing flashes up before the settings are read. */
+    val clock: ClockStyle = ClockStyle.OFF,
+    val clockDate: Boolean = true,
+    val clockBattery: Boolean = true,
+    /** Off until asked for: it needs leave to read the calendar. */
+    val clockEvents: Boolean = false,
+    val clockSizePercent: Int = 100,
 ) {
     /** Two columns leave no room to unfold a group in place, so they always use the panel. */
     val opensInPanel: Boolean get() = groupPanel || columns == 2
+
+    /** The clock is one of the widgets, so it goes with them. */
+    val shownClock: ClockStyle get() = if (showWidgets) clock else ClockStyle.OFF
 
     fun shown(widgetIds: List<Int>): List<Int> =
         if (showWidgets) widgetIds.filter { it !in hiddenWidgets } else emptyList()

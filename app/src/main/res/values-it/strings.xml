@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Victoria Launcher</string>
-    <string name="accessibility_description">Consente di aprire il pannello delle notifiche scorrendo verso il basso. Victoria Launcher non legge né interagisce con il contenuto dello schermo.</string>
+    <string name="app_name">nue</string>
+    <string name="accessibility_description">Consente di aprire il pannello delle notifiche scorrendo verso il basso. nue non legge né interagisce con il contenuto dello schermo.</string>
 
     <!-- Shared actions -->
     <string name="action_back">Indietro</string>
@@ -16,7 +16,7 @@
     <string name="action_edit_icon_and_name">Modifica icona e nome</string>
     <string name="action_move_to_folder">Sposta nella cartella…</string>
     <string name="action_change_icon">Cambia icona…</string>
-    <string name="action_open_settings">Impostazioni di Victoria Launcher</string>
+    <string name="action_open_settings">Impostazioni di nue</string>
     <string name="action_remove_shortcut">Rimuovi scorciatoia</string>
 
     <!-- Home screen -->
@@ -41,7 +41,7 @@
     <string name="handle_widget_top">Spazio sopra i widget</string>
     <string name="handle_widget_bottom">Spazio sotto i widget</string>
     <string name="handle_widget_height">Altezza dei widget</string>
-    <string name="handle_widget_height_auto">Altezza automatica (orologio Victoria Launcher)</string>
+    <string name="handle_widget_height_auto">Altezza automatica (orologio nue)</string>
     <string name="handle_widget_side_padding">Margini laterali dei widget</string>
     <string name="handle_widget_offset_x">Spostamento orizzontale</string>
     <string name="handle_az_range">Estensione della barra A-Z</string>
@@ -65,11 +65,11 @@
     <string name="applist_search">Cerca app</string>
 
     <!-- Toasts -->
-    <string name="toast_enable_accessibility_shade">Per aprire le notifiche, attiva Victoria Launcher in Impostazioni → Accessibilità</string>
-    <string name="toast_enable_accessibility_lock">Per bloccare lo schermo, attiva Victoria Launcher in Impostazioni → Accessibilità</string>
+    <string name="toast_enable_accessibility_shade">Per aprire le notifiche, attiva nue in Impostazioni → Accessibilità</string>
+    <string name="toast_enable_accessibility_lock">Per bloccare lo schermo, attiva nue in Impostazioni → Accessibilità</string>
 
     <!-- Settings -->
-    <string name="settings_title">Impostazioni di Victoria Launcher</string>
+    <string name="settings_title">Impostazioni di nue</string>
     <string name="settings_section_home">Schermata Home</string>
     <string name="settings_section_app_list">Elenco delle app</string>
     <string name="settings_section_gestures">Gesti</string>
@@ -90,7 +90,7 @@
     <string name="settings_section_about">Informazioni</string>
     <string name="settings_preview_sample">App di esempio</string>
     <string name="settings_language">Lingua</string>
-    <string name="settings_language_detail">Usa Victoria Launcher in una lingua diversa da quella del telefono. La scelta vale anche per i widget.</string>
+    <string name="settings_language_detail">Usa nue in una lingua diversa da quella del telefono. La scelta vale anche per i widget.</string>
     <string name="settings_icon_pack">Pacchetto di icone</string>
     <string name="settings_icon_pack_default">Predefinito</string>
     <string name="settings_icons_favorites">Icone dei preferiti</string>
@@ -153,7 +153,7 @@
     <string name="settings_ripple_reset">Ripristina i valori predefiniti dell’onda</string>
     <string name="settings_double_tap_lock">Tocca due volte per bloccare lo schermo</string>
     <string name="settings_double_tap_lock_detail">Tocca due volte la barra A-Z.</string>
-    <string name="settings_lock_needs_accessibility">Attiva Victoria Launcher in Accessibilità. Se l’interruttore non è disponibile, apri Informazioni app e scegli \"Consenti impostazioni con limitazioni\" dal menu ⋮.</string>
+    <string name="settings_lock_needs_accessibility">Attiva nue in Accessibilità. Se l’interruttore non è disponibile, apri Informazioni app e scegli \"Consenti impostazioni con limitazioni\" dal menu ⋮.</string>
     <string name="settings_az_visibility">Mostra la barra A-Z nella schermata Home</string>
     <string name="settings_az_clear_widgets">Evita che la barra A-Z si sovrapponga ai widget</string>
     <string name="settings_az_clear_widgets_detail">La barra A-Z si adatta automaticamente allo spazio tra i widget sopra e sotto i preferiti.</string>
@@ -184,7 +184,7 @@
     <string name="settings_swipe_up">Scorri verso l’alto</string>
     <string name="swipe_up_app_list">Apri l’elenco delle app</string>
     <string name="swipe_up_recents">App recenti</string>
-    <string name="swipe_up_recents_needs_accessibility">Per aprire le app recenti, attiva Victoria Launcher in Accessibilità</string>
+    <string name="swipe_up_recents_needs_accessibility">Per aprire le app recenti, attiva nue in Accessibilità</string>
     <string name="settings_quick_launch_left">Scorri a sinistra nella parte inferiore</string>
     <string name="settings_quick_launch_right">Scorri a destra nella parte inferiore</string>
     <string name="settings_quick_launch_none">Nessuna azione</string>
@@ -200,7 +200,7 @@
     <string name="settings_icon_side">Posizione delle icone</string>
     <string name="settings_swipe_down">Scorri verso il basso</string>
     <string name="swipe_down_notifications">Apri le notifiche</string>
-    <string name="settings_shade_not_ready">Scorri verso il basso nella schermata Home. Se non succede nulla, attiva Victoria Launcher in Accessibilità. Se l’interruttore non è disponibile, scegli prima \"Consenti impostazioni con limitazioni\" in Informazioni app.</string>
+    <string name="settings_shade_not_ready">Scorri verso il basso nella schermata Home. Se non succede nulla, attiva nue in Accessibilità. Se l’interruttore non è disponibile, scegli prima \"Consenti impostazioni con limitazioni\" in Informazioni app.</string>
     <string name="settings_enable">Attiva</string>
     <string name="settings_app_info">Informazioni app</string>
     <string name="settings_now_playing_show">Mostra il widget \"In riproduzione\"</string>
@@ -236,7 +236,7 @@
     <string name="settings_text_shadow">Ombra del testo</string>
     <string name="settings_text_shadow_detail">Migliora la leggibilità dei nomi sugli sfondi ricchi di dettagli. L’ombra si applica solo al testo chiaro, dove aumenta il contrasto.</string>
     <string name="settings_default_launcher">App Home predefinita</string>
-    <string name="settings_default_launcher_yes">Victoria Launcher</string>
+    <string name="settings_default_launcher_yes">nue</string>
     <string name="settings_default_launcher_no">Non impostata: tocca per scegliere</string>
     <string name="settings_frequent_excluded">App escluse da \"Più usate\"</string>
     <string name="settings_frequent_excluded_none">Nessuna app esclusa</string>
@@ -258,7 +258,7 @@
     <string name="font_monospace">Monospaziato</string>
     <string name="font_custom">Personalizzato…</string>
     <string name="font_custom_pick">Seleziona un font</string>
-    <string name="font_custom_detail">Victoria Launcher conserva una copia del file .ttf o .otf, così puoi spostare l’originale.</string>
+    <string name="font_custom_detail">nue conserva una copia del file .ttf o .otf, così puoi spostare l’originale.</string>
     <string name="font_custom_failed">Impossibile caricare il font</string>
     <string name="text_color_material">Material</string>
     <string name="text_color_custom">Personalizzato</string>
@@ -340,7 +340,7 @@
     <string name="icon_picker_no_matches">Nessuna icona corrisponde a \"%1$s\".</string>
 
     <!-- Welcome -->
-    <string name="welcome_title">Ti diamo il benvenuto in Victoria Launcher</string>
+    <string name="welcome_title">Ti diamo il benvenuto in nue</string>
     <string name="welcome_favorites">Tieni premuto lo sfondo per aggiungere preferiti o widget oppure per aprire le impostazioni.</string>
     <string name="welcome_widget">Scorri da uno dei bordi laterali verso il centro per vedere tutte le app. Scorri lungo la barra A-Z per passare a una lettera.</string>
     <string name="welcome_layout">Con Modifica layout puoi spostare gli elementi e regolarne la distanza.</string>
@@ -349,7 +349,7 @@
     <!-- Widgets -->
     <string name="widget_add">Aggiungi widget</string>
     <string name="widget_clock_label">Orologio e data</string>
-    <string name="widget_clock_description">Ora e data nello stile di Victoria Launcher</string>
+    <string name="widget_clock_description">Ora e data nello stile di nue</string>
     <string name="widget_clock_time">Ora</string>
     <string name="widget_clock_date">Data</string>
     <string name="widget_clock_hour">Formato ora</string>
@@ -403,10 +403,10 @@
     <string name="widget_clock_alarm_hide">Nascondi sveglia</string>
     <string name="widget_clock_agenda_permission">Consenti l’accesso al calendario</string>
     <string name="widget_clock_agenda_empty">Nessun evento in programma</string>
-    <string name="widget_clock_agenda_hint">Per leggere il calendario serve la tua autorizzazione. I dati non lasciano il telefono: Victoria Launcher non accede alla rete.</string>
+    <string name="widget_clock_agenda_hint">Per leggere il calendario serve la tua autorizzazione. I dati non lasciano il telefono: nue non accede alla rete.</string>
     <string name="widget_clock_weather_opens">App da aprire toccando il meteo</string>
     <string name="widget_clock_weather_waiting">In attesa di dati da un’app meteo</string>
-    <string name="widget_clock_weather_hint">Victoria Launcher riceve i dati da un’app meteo, senza accedere alla rete né chiederti la posizione. In Breezy Weather, attiva l’invio dei dati in Impostazioni → Moduli esterni → Condivisione dati.</string>
+    <string name="widget_clock_weather_hint">nue riceve i dati da un’app meteo, senza accedere alla rete né chiederti la posizione. In Breezy Weather, attiva l’invio dei dati in Impostazioni → Moduli esterni → Condivisione dati.</string>
     <string name="widget_clock_notifications_show">Mostra il numero di notifiche</string>
     <string name="widget_clock_notifications_hide">Nascondi il conteggio</string>
     <string name="widget_clock_notifications_size">Dimensione del contatore</string>
@@ -486,7 +486,7 @@
     <string name="context_rule_allow_bluetooth">Consenti accesso Bluetooth</string>
     <string name="context_rule_any_device">Qualsiasi dispositivo</string>
     <string name="context_rule_no_devices">Nessun dispositivo associato</string>
-    <string name="context_rule_wifi_why">Android comunica il nome di una rete Wi-Fi solo alle app con accesso alla posizione, e con la posizione attiva. Victoria non lo usa per nient\'altro.</string>
+    <string name="context_rule_wifi_why">Android comunica il nome di una rete Wi-Fi solo alle app con accesso alla posizione, e con la posizione attiva. nue non lo usa per nient\'altro.</string>
     <string name="context_rule_allow_location">Consenti accesso alla posizione</string>
     <string name="context_rule_wifi_name">Nomi delle reti, uno per riga</string>
     <string name="settings_external_switches">Interruttori per altre app</string>
@@ -494,7 +494,7 @@
     <string name="settings_external_switches_key">Chiave: %1$s</string>
     <string name="settings_external_switches_copy">Copia chiave</string>
     <string name="settings_external_switches_new_key">Nuova chiave</string>
-    <string name="settings_external_switches_how">In Tasker, usa Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="settings_external_switches_how">In Tasker, usa Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.nue, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
     <string name="context_rule_switch">Attivato da un\'altra app</string>
     <string name="context_rule_switch_why">Un\'app come Tasker lo attiva e disattiva. Configuralo in Impostazioni → Schermata Home → Interruttori per altre app.</string>
     <string name="context_rule_switch_name">Nome dell\'interruttore</string>
