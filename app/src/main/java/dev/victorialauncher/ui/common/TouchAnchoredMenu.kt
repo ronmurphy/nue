@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.common
 
+import dev.nue.arrange.Unshadowed
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.offset
@@ -29,6 +30,7 @@ fun TouchAnchoredMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(modifier = Modifier.offset(x = offset.x, y = offset.y).size(0.dp)) {
-        DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest, content = content)
+        // The home screen's names have a shadow, which on a menu only blurs them.
+        Unshadowed { DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest, content = content) }
     }
 }

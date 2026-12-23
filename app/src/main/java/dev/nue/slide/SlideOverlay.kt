@@ -145,7 +145,7 @@ fun SlideOverlay(home: NueHome, contentColor: Color) {
     state.haptics = home.haptics
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).onGloballyPositioned { state.area = it.boundsInWindow() })
     val plan = state.plan
-    val dim by animateFloatAsState(if (plan != null) 0.62f else 0f, tween(140), label = "dim")
+    val dim by animateFloatAsState(if (plan != null || home.panelPath.isNotEmpty()) 0.62f else 0f, tween(140), label = "dim")
     Box(
         Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }
             .graphicsLayer { alpha = 1f }
@@ -212,7 +212,7 @@ fun SlideOverlay(home: NueHome, contentColor: Color) {
             val base = when {
                 column -> min(36f, stepDp - 6f).coerceAtLeast(16f)
                 dock -> dockSize / density.density
-                grid -> min(46f, with(density) { plan.rowStep.toDp().value } - 30f).coerceAtLeast(18f)
+                grid -> min(GRID_ICON.toFloat(), with(density) { plan.rowStep.toDp().value } - 30f).coerceAtLeast(18f)
                 plan.inner > 0 -> 42f
                 else -> 46f
             }
@@ -320,7 +320,7 @@ private const val ROUND = 9999
 
 /** Lets the home screen fade behind apps that are out on something it can be seen through. */
 fun Modifier.fadesBehind(home: NueHome): Modifier = composed {
-    val shown by animateFloatAsState(if (home.slide.open && !home.slideHides) 0.2f else 1f, tween(140), label = "behind")
+    val shown by animateFloatAsState(if ((home.slide.open || home.panelPath.isNotEmpty()) && !home.slideHides) 0.2f else 1f, tween(140), label = "behind")
     graphicsLayer { alpha = shown }
 }
 

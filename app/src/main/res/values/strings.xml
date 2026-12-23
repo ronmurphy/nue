@@ -4,8 +4,10 @@
     <string name="nue_columns">Columns of apps</string>
     <string name="nue_low">Keep apps low</string>
     <string name="nue_low_detail">Apps rest at the bottom of the screen, within reach of your thumb</string>
-    <string name="nue_panel">Open groups at the bottom</string>
-    <string name="nue_panel_detail">Off unfolds a group where it is. With two columns, groups always open at the bottom</string>
+    <string name="nue_panel">Open groups in a panel</string>
+    <string name="nue_group_menu">Change this group</string>
+    <string name="nue_group_empty">Empty. Tap ⋮ to choose apps</string>
+    <string name="nue_panel_detail">Off unfolds a group where it is. With two columns, groups always open in a panel</string>
     <string name="nue_search_bar">Search bar on the home screen</string>
     <string name="nue_icon_style">Icon style</string>
     <string name="nue_icon_style_detail">Redraws every app\'s icon in one look. Icons you picked yourself are kept</string>

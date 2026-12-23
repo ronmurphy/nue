@@ -125,4 +125,24 @@ class SlideLayoutTest {
         assertEquals(2, plan.pick(corner + way * 0.4f, 1f))
         assertEquals(2, plan.pick(corner + way * 1.8f, 1f))
     }
+
+    @Test
+    fun `an open group is where a press on it shows its apps`() {
+        for (n in 1..24) for (at in listOf(corner, Offset(60f, 700f), Offset(300f, 120f))) {
+            val held = planSlide(SlideShape.GRID, n, at, screen, 1f)
+            val columns = gridColumns(n, screen.width, 1f)
+            val rows = (n + columns - 1) / columns
+            assertEquals("$n", held.panel!!.width, gridWidth(columns, screen.width, 1f), 0.01f)
+            val open = gridSpot(at, held.panel!!.width, rows * CELL_HEIGHT + GRID_TITLE + GRID_PAD, screen, 1f)
+            assertEquals("$n", held.panel!!.left, open.x, 0.01f)
+            assertEquals("$n", held.panel!!.top, open.y, 0.01f)
+        }
+    }
+
+    @Test
+    fun `a group too large for the screen starts at its edge`() {
+        val at = gridSpot(corner, 900f, 2000f, screen, 1f)
+        assertTrue(at.x >= screen.left && at.x < 30f)
+        assertTrue(at.y >= screen.top && at.y < screen.top + 30f)
+    }
 }

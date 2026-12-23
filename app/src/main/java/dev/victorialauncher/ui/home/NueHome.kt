@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import android.os.SystemClock
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.mutableIntStateOf
 import dev.nue.glass.GlassPicture
 import dev.nue.glass.HomeSection
@@ -23,6 +24,18 @@ class NueHome {
     var settings by mutableStateOf(NueSettings())
     /** While a group's panel is up, so the A-Z edge does not take its taps. */
     var groupOpen by mutableStateOf(false)
+    /** The groups open in the panel, outermost first; the last is the one shown. */
+    var panelPath by mutableStateOf(listOf<String>())
+        internal set
+    /** Where the thumb was when the panel was opened, in the window. */
+    var panelAnchor by mutableStateOf(Offset.Zero)
+        private set
+    /** Whether it comes out of the thumb, or takes the place of a grid already there. */
+    var panelGrows = true
+        private set
+
+    fun openPanel(id: String, at: Offset, grows: Boolean) { panelAnchor = at; panelGrows = grows; panelPath = listOf(id) }
+
     /** The section whose background is being changed. */
     var editing by mutableStateOf(EditReturn.pending)
     /** The copy of the wallpaper glass is made of, and the file it came from. */

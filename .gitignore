@@ -21,5 +21,6 @@ keystore.properties
 .DS_Store
 Thumbs.db
 
-# Personal Claude Code settings
+# Personal Claude Code settings and notes
 .claude/settings.local.json
+/CLAUDE.md

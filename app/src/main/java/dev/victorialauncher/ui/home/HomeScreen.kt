@@ -127,6 +127,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.runtime.DisposableEffect
@@ -180,6 +181,10 @@ import dev.nue.slide.PinnedCorner
 import dev.nue.slide.SlideOverlay
 import dev.nue.slide.SlideShape
 import dev.nue.slide.fadesBehind
+import dev.nue.slide.CELL_HEIGHT
+import dev.nue.slide.GRID_ICON
+import dev.nue.slide.GroupPanel
+import dev.nue.slide.LocalStacked
 import dev.nue.slide.slideGroup
 import androidx.compose.material.icons.filled.Star
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
@@ -786,8 +791,6 @@ fun HomeScreen(
         if (abs(desiredDp - centeredFavTopDp) > 1) centeredFavTopDp = desiredDp
     }
 
-    // The groups open in the panel, outermost first; the last is the one shown.
-    var panelPath by remember { mutableStateOf(listOf<String>()) }
 
     /** One app or group, in the list, in a cell of the grid, or in [panelParent]'s open panel. */
     @Composable
@@ -800,32 +803,31 @@ fun HomeScreen(
             fun FolderTree(folder: Folder, depth: Int, parent: Folder?, path: Set<String>) {
                 val subs = folder.subfolderIds.filter { it !in path }.mapNotNull { foldersById[it] }
                 FolderRow(
-                compactTapArea = compactTapArea,
+                compactTapArea = compactTapArea && panelParent == null,
                 shortcutSwipe = shortcutSwipe,
                 folder = folder,
                 members = folder.apps.mapNotNull { appsByKey[it] },
-                expanded = folder.id in expandedFolders,
+                expanded = panelParent == null && folder.id in expandedFolders,
                 editMode = editMode,
                 dragHandle = if (depth == 0) dragHandle else null,
-                iconSizeDp = iconSizeDp,
-                labelSizeSp = labelSizeSp,
+                iconSizeDp = if (panelParent != null) GRID_ICON else iconSizeDp,
+                labelSizeSp = if (panelParent != null) GRID_LABEL_SP else labelSizeSp,
                 sidePaddingDp = if (panelParent != null) pad else pad + depth * 24,
                 itemSpacingDp = itemSpacingDp,
                 controlsInset = folderControlsInset,
                 contentColor = color,
-                showLabels = showFavoriteLabels,
+                showLabels = showFavoriteLabels || panelParent != null,
                 singleLine = pad == 8 && gridColumns == 2,
-                alignment = alignment,
+                alignment = if (panelParent != null) HomeAlignment.CENTER else alignment,
                 iconSide = iconSide,
                 menuExpanded = folderMenuFor == folder.id,
                 menuOffset = menuOffset,
                 touchPosition = touchPosition,
                 displayName = { displayName(it) },
-                onToggleExpanded = {
-                    if (nue.opensInPanel) {
-                        panelPath = if (panelParent != null) panelPath + folder.id else listOf(folder.id)
-                        return@FolderRow
-                    }
+                onStay = { at -> nueHome.openPanel(folder.id, at, grows = false) },
+                onToggleExpanded = { at ->
+                    if (panelParent != null) { nueHome.panelPath += folder.id; return@FolderRow }
+                    if (nue.opensInPanel) { nueHome.openPanel(folder.id, at, grows = true); return@FolderRow }
                     expandedFolders = if (folder.id in expandedFolders) {
                         expandedFolders - folder.id
                     } else {
@@ -891,25 +893,25 @@ fun HomeScreen(
         }
 
         is HomeItem.Favorite -> FavoriteRow(
-            compactTapArea = compactTapArea,
+            compactTapArea = compactTapArea && panelParent == null,
             shortcutSwipe = shortcutSwipe,
             app = item.app,
             label = displayName(item.app),
             editMode = editMode,
             dragHandle = dragHandle,
-            iconSizeDp = iconSizeDp,
-            labelSizeSp = labelSizeSp,
+            iconSizeDp = if (panelParent != null) GRID_ICON else iconSizeDp,
+            labelSizeSp = if (panelParent != null) GRID_LABEL_SP else labelSizeSp,
             sidePaddingDp = pad,
             contentColor = color,
-            showLabels = showFavoriteLabels,
-                singleLine = pad == 8 && gridColumns == 2,
-            alignment = alignment,
+            showLabels = showFavoriteLabels || panelParent != null,
+            singleLine = pad == 8 && gridColumns == 2,
+            alignment = if (panelParent != null) HomeAlignment.CENTER else alignment,
             iconSide = iconSide,
             menuExpanded = menuForKey == item.app.key,
             menuOffset = menuOffset,
             touchPosition = touchPosition,
             onLaunch = {
-                if (panelParent != null) { panelPath = emptyList(); onOpenFolderApp(item.app) } else onLaunch(item.app)
+                if (panelParent != null) { nueHome.panelPath = emptyList(); onOpenFolderApp(item.app) } else onLaunch(item.app)
             },
             onOpenMenu = { offset -> menuOffset = offset; menuForKey = item.app.key },
             onDismissMenu = { menuForKey = null },
@@ -1621,45 +1623,43 @@ fun HomeScreen(
             ) }
         }
 
-        val openGroup = panelPath.lastOrNull()?.let { foldersById[it] }
-        BackHandler(enabled = openGroup != null) { panelPath = panelPath.dropLast(1) }
-        LaunchedEffect(homeIntentTick, editMode) { panelPath = emptyList(); nueHome.slide.close() }
+        val openGroup = nueHome.panelPath.lastOrNull()?.let { foldersById[it] }
+        LaunchedEffect(homeIntentTick, editMode) { nueHome.panelPath = emptyList(); nueHome.slide.close() }
+        // A group deleted while it was open.
+        LaunchedEffect(nueHome.panelPath, openGroup == null) {
+            if (openGroup == null && nueHome.panelPath.isNotEmpty()) nueHome.panelPath = nueHome.panelPath.dropLast(1)
+        }
         val slideOpen = nueHome.slide.open
         LaunchedEffect(openGroup != null || slideOpen) { nueHome.groupOpen = openGroup != null || slideOpen }
-        // Kept while it slides away, or it would empty on the way out.
-        var shownGroup by remember { mutableStateOf<Folder?>(null) }
-        if (openGroup != null && openGroup != shownGroup) shownGroup = openGroup
-        AnimatedVisibility(visible = openGroup != null, enter = fadeIn(), exit = fadeOut()) {
-            Box(
-                Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
-                    .pointerInput(Unit) { detectTapGestures { panelPath = emptyList() } },
-            )
-        }
-        AnimatedVisibility(
-            visible = openGroup != null,
-            enter = slideInVertically { it } + fadeIn(),
-            exit = slideOutVertically { it } + fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter),
-        ) {
-            shownGroup?.let { group ->
-                CompositionLocalProvider(LocalIconConfig provides favoriteIconConfig) {
-                    GroupPanel(
-                        group = group,
-                        maxHeight = with(density) { (viewportHeight * 0.7f).toDp() },
-                        onManage = { panelPath = emptyList(); onManageFolder(group) },
-                        widgetActions = widgetActions,
-                        columns = nue.columns,
-                        entries = group.apps.mapNotNull { token ->
-                            folderIdFromToken(token)?.let { id -> foldersById[id]?.let { HomeItem.FolderItem(it) } }
-                                ?: appsByKey[token]?.let { HomeItem.Favorite(it) }
-                        },
-                        keyOf = { measureKey(it) },
-                    ) { entry, color -> EntryContent(entry, null, 8, color, panelParent = group) }
+
+        CompositionLocalProvider(LocalIconConfig provides favoriteIconConfig) {
+            SlideOverlay(nueHome, contentColor)
+            if (openGroup != null) {
+                val nested = nueHome.panelPath.size > 1
+                val entries = openGroup.apps.mapNotNull { token ->
+                    folderIdFromToken(token)?.let { id -> foldersById[id]?.let { HomeItem.FolderItem(it) } }
+                        ?: appsByKey[token]?.let { HomeItem.Favorite(it) }
                 }
+                GroupPanel(
+                    openGroup.name, entries.size, nueHome, contentColor,
+                    menu = { dismiss ->
+                        FolderMenuItems(
+                            openGroup, widgetActions, dismiss,
+                            onManage = { dismiss(); nueHome.panelPath = emptyList(); onManageFolder(openGroup) },
+                            onEdit = { dismiss(); folderRenameFor = openGroup },
+                            onEditLayout = { dismiss(); onEditModeChange(true) },
+                            onDelete = { dismiss(); onDeleteFolder(openGroup) },
+                            onRemoveFromHome = onRemoveFolderFromHome?.takeIf { !nested }?.let { remove -> { dismiss(); remove(openGroup) } },
+                            onShowOnlyWhen = onShowOnlyWhen?.takeIf { !nested }?.let { show -> { dismiss(); show(FavoriteEntry.FolderRef(openGroup)) } },
+                            onMoveToFolder = onMoveFolder?.let { move -> { move(openGroup) } },
+                            onMoveToHome = onMoveFolderToHome?.takeIf { nested }?.let { move -> { move(openGroup) } },
+                        )
+                    },
+                    top = if (openGroup.widgets.isEmpty() && !openGroup.nowPlaying) null else { color -> GroupTop(openGroup, widgetActions, color) },
+                    empty = stringResource(R.string.nue_group_empty),
+                ) { i, color -> key(measureKey(entries[i])) { EntryContent(entries[i], null, 0, color, panelParent = openGroup) } }
             }
         }
-
-        CompositionLocalProvider(LocalIconConfig provides favoriteIconConfig) { SlideOverlay(nueHome, contentColor) }
         if (nueHome.choosingPins) AppChooser(stringResource(R.string.nue_pins), nueHome, nue.pins, { pins ->
             nueHome.change(true) { it.copy(pins = pins, showPins = true) }
             nueHome.choosingPins = false
@@ -1699,6 +1699,7 @@ fun HomeScreen(
         }
     }
 
+    Unshadowed {
     folderRenameFor?.let { folder ->
         FolderEditDialog(
             currentName = folder.name,
@@ -1731,78 +1732,29 @@ fun HomeScreen(
         )
     }
     }
+    }
 }
 
 /** The least space kept above the apps when they rest at the bottom of a full screen. */
 private const val NUE_MIN_GAP_DP = 8
 
-/** An open group, at the bottom of the screen wherever the group itself sits. */
+/** How large an app's name is under its icon in an open group. */
+private const val GRID_LABEL_SP = 11
+
+/** What is over the apps of an open group. */
 @Composable
-private fun GroupPanel(
-    group: Folder,
-    maxHeight: Dp,
-    onManage: () -> Unit,
-    widgetActions: WidgetSlotActions,
-    columns: Int,
-    entries: List<HomeItem>,
-    keyOf: (HomeItem) -> String,
-    cell: @Composable (HomeItem, Color) -> Unit,
-) {
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier
-            .navigationBarsPadding()
-            .padding(12.dp)
-            .widthIn(max = MAX_CONTENT_WIDTH)
-            .fillMaxWidth()
-            .heightIn(max = maxHeight)
-            // A tap between two apps is not a tap outside the panel.
-            .pointerInput(Unit) { detectTapGestures { } },
-    ) {
-        val color = MaterialTheme.colorScheme.onSurface
-        CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(shadow = null)) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        group.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = color,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    )
-                    TextButton(onClick = onManage) { Text(stringResource(R.string.home_folder_choose_apps)) }
-                }
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    group.widgets.forEach { widget ->
-                        key(widget.id) { FolderWidgetBlock(group.id, widget, widgetActions, Modifier) }
-                    }
-                    if (group.nowPlaying) {
-                        val context = LocalContext.current
-                        NowPlayingWidget(
-                            contentColor = color,
-                            alignment = HomeAlignment.LEFT,
-                            showPlaceholder = true,
-                            modifier = Modifier.fillMaxWidth().padding(8.dp).clickable { openNowPlayingApp(context) },
-                        )
-                    }
-                    entries.chunked(columns).forEach { row ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            row.forEach { entry -> key(keyOf(entry)) { Box(Modifier.weight(1f)) { cell(entry, color) } } }
-                            if (row.size < columns) Spacer(Modifier.weight(1f))
-                        }
-                    }
-                    if (entries.isEmpty()) {
-                        Text(
-                            stringResource(R.string.home_folder_empty),
-                            color = color.copy(alpha = 0.6f),
-                            modifier = Modifier.padding(8.dp),
-                        )
-                    }
-                }
-            }
-        }
+private fun GroupTop(group: Folder, widgetActions: WidgetSlotActions, color: Color) {
+    group.widgets.forEach { widget ->
+        key(widget.id) { FolderWidgetBlock(group.id, widget, widgetActions, Modifier) }
+    }
+    if (group.nowPlaying) {
+        val context = LocalContext.current
+        NowPlayingWidget(
+            contentColor = color,
+            alignment = HomeAlignment.LEFT,
+            showPlaceholder = true,
+            modifier = Modifier.fillMaxWidth().padding(8.dp).clickable { openNowPlayingApp(context) },
+        )
     }
 }
 
@@ -1883,11 +1835,11 @@ private fun FavoriteRow(
                             )
                     }
                 )
-                .padding(start = 8.dp, end = handleReserve(dragHandle, sidePaddingDp), top = 4.dp, bottom = 4.dp),
+                .then(if (LocalStacked.current) STACKED_CELL else Modifier.padding(start = 8.dp, end = handleReserve(dragHandle, sidePaddingDp), top = 4.dp, bottom = 4.dp)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = alignment.arrangement(),
         ) {
-            val preview = notificationPreview(app)
+            val preview = if (LocalStacked.current) emptyList() else notificationPreview(app)
             AlignedIconLabel(
                 alignment = alignment,
                 // Names off still leaves room for what a notification says, when it says
@@ -1907,7 +1859,7 @@ private fun FavoriteRow(
                         color = if (app.disabled || app.unavailable) contentColor.copy(alpha = 0.5f) else contentColor,
                         fontSize = labelSizeSp.sp,
                         textAlign = alignment.textAlign(),
-                        maxLines = if (singleLine) 2 else Int.MAX_VALUE,
+                        maxLines = if (LocalStacked.current) 1 else if (singleLine) 2 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                     )
                     NotificationLines(preview, alignment, contentColor, interactive = !editMode, onFallback = onLaunch)
@@ -2058,6 +2010,84 @@ private fun FolderWidgetBlock(
     }
 }
 
+/** What can be done with a group, from a long press on it or from ⋮ in it. */
+@Composable
+private fun FolderMenuItems(
+    folder: Folder,
+    widgetActions: WidgetSlotActions,
+    onDismiss: () -> Unit,
+    onManage: () -> Unit,
+    onEdit: () -> Unit,
+    onEditLayout: () -> Unit,
+    onDelete: () -> Unit,
+    onRemoveFromHome: (() -> Unit)?,
+    onShowOnlyWhen: (() -> Unit)?,
+    onMoveToFolder: (() -> Unit)?,
+    onMoveToHome: (() -> Unit)?,
+) {
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.home_folder_choose_apps)) },
+        leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
+        onClick = onManage,
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.widget_add)) },
+        leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
+        onClick = { onDismiss(); widgetActions.onAddWidgetToFolder(folder.id) },
+    )
+    DropdownMenuItem(
+        text = {
+            Text(stringResource(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing))
+        },
+        leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
+        onClick = { onDismiss(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying) },
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+        leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+        onClick = onEdit,
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.action_edit_layout)) },
+        leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+        onClick = onEditLayout,
+    )
+    onMoveToFolder?.let { move ->
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.home_folder_move_to_folder)) },
+            leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+            onClick = { onDismiss(); move() },
+        )
+    }
+    onMoveToHome?.let { move ->
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.home_folder_move_to_home)) },
+            leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null) },
+            onClick = { onDismiss(); move() },
+        )
+    }
+    onShowOnlyWhen?.let { show ->
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.action_show_only_when)) },
+            leadingIcon = { Icon(Icons.Filled.Wifi, contentDescription = null) },
+            onClick = show,
+        )
+    }
+    HorizontalDivider()
+    onRemoveFromHome?.let { remove ->
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.folder_remove_from_home)) },
+            leadingIcon = { Icon(Icons.Filled.StarBorder, contentDescription = null) },
+            onClick = remove,
+        )
+    }
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.home_folder_delete)) },
+        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+        onClick = onDelete,
+    )
+}
+
 /** A folder row, which expands in place to show its apps. */
 @Composable
 private fun FolderRow(
@@ -2084,7 +2114,10 @@ private fun FolderRow(
     menuOffset: DpOffset,
     touchPosition: MutableState<Offset>,
     displayName: (AppInfo) -> String,
-    onToggleExpanded: () -> Unit,
+    /** With where it was tapped, in the window. */
+    onToggleExpanded: (Offset) -> Unit,
+    /** Let go of without sliding, its apps are to stay. */
+    onStay: (Offset) -> Unit,
     onOpenMenu: (DpOffset) -> Unit,
     onDismissMenu: () -> Unit,
     onManage: () -> Unit,
@@ -2127,6 +2160,17 @@ private fun FolderRow(
         onOpenMenu(with(density) { DpOffset(touchPosition.value.x.toDp(), touchPosition.value.y.toDp()) })
     }
 
+    val stacked = LocalStacked.current
+    val place = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val toggle = {
+        place[0]?.takeIf { it.isAttached }?.let { row ->
+            // Opened by a screen reader, the last touch was somewhere else.
+            val at = touchPosition.value.takeIf { it.x in 0f..row.size.width.toFloat() && it.y in 0f..row.size.height.toFloat() }
+            onToggleExpanded(row.localToWindow(at ?: Offset(row.size.width / 2f, row.size.height / 2f)))
+        }
+        Unit
+    }
+
     Column {
         Box(Modifier.fillMaxWidth()) {
             Row(
@@ -2142,24 +2186,25 @@ private fun FolderRow(
                             Modifier
                         } else {
                             Modifier
+                                .onGloballyPositioned { place[0] = it }
                                 .recordTouchPosition(touchPosition)
                                 .slideGroup(
-                                    slide, notifyMembers, if (expanded) SlideShape.OFF else nue.groupShape, folder.name, onOpenApp, openMenu,
+                                    slide, notifyMembers, if (expanded || stacked) SlideShape.OFF else nue.groupShape, folder.name, onOpenApp, openMenu, onStay,
                                 )
                                 .combinedClickable(
                                     interactionSource = interaction,
                                     indication = null,
-                                    onClick = onToggleExpanded,
+                                    onClick = toggle,
                                     // With its apps out, the menu waits for the thumb to be lifted.
                                     onLongClick = { if (!slide.open) openMenu() },
                                 )
                         }
                     )
-                    .padding(start = 8.dp, end = handleReserve(dragHandle, sidePaddingDp), top = 4.dp, bottom = 4.dp),
+                    .then(if (LocalStacked.current) STACKED_CELL else Modifier.padding(start = 8.dp, end = handleReserve(dragHandle, sidePaddingDp), top = 4.dp, bottom = 4.dp)),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = alignment.arrangement(),
             ) {
-                val folderPreview = if (expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
+                val folderPreview = if (stacked || expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
                 AlignedIconLabel(
                     alignment = alignment,
                     showLabel = showLabels || folderPreview.isNotEmpty(),
@@ -2179,12 +2224,12 @@ private fun FolderRow(
                             color = contentColor,
                             fontSize = labelSizeSp.sp,
                             textAlign = alignment.textAlign(),
-                            maxLines = if (singleLine) 2 else Int.MAX_VALUE,
+                            maxLines = if (LocalStacked.current) 1 else if (singleLine) 2 else Int.MAX_VALUE,
                             overflow = TextOverflow.Ellipsis,
                         )
                         NotificationLines(
                             folderPreview, alignment, contentColor,
-                            interactive = !editMode, onFallback = onToggleExpanded,
+                            interactive = !editMode, onFallback = toggle,
                         )
                     }
                 }
@@ -2200,66 +2245,8 @@ private fun FolderRow(
             }
 
             TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.home_folder_choose_apps)) },
-                    leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
-                    onClick = onManage,
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_add)) },
-                    leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
-                    onClick = { onDismissMenu(); widgetActions.onAddWidgetToFolder(folder.id) },
-                )
-                DropdownMenuItem(
-                    text = {
-                        Text(stringResource(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing))
-                    },
-                    leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-                    onClick = { onDismissMenu(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying) },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-                    onClick = onEdit,
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_edit_layout)) },
-                    leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                    onClick = onEditLayout,
-                )
-                onMoveToFolder?.let { move ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.home_folder_move_to_folder)) },
-                        leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                        onClick = { onDismissMenu(); move() },
-                    )
-                }
-                onMoveToHome?.let { move ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.home_folder_move_to_home)) },
-                        leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null) },
-                        onClick = { onDismissMenu(); move() },
-                    )
-                }
-                onShowOnlyWhen?.let { show ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_show_only_when)) },
-                        leadingIcon = { Icon(Icons.Filled.Wifi, contentDescription = null) },
-                        onClick = show,
-                    )
-                }
-                HorizontalDivider()
-                onRemoveFromHome?.let { remove ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.folder_remove_from_home)) },
-                        leadingIcon = { Icon(Icons.Filled.StarBorder, contentDescription = null) },
-                        onClick = remove,
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.home_folder_delete)) },
-                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                    onClick = onDelete,
+                FolderMenuItems(
+                    folder, widgetActions, onDismissMenu, onManage, onEdit, onEditLayout, onDelete, onRemoveFromHome, onShowOnlyWhen, onMoveToFolder, onMoveToHome,
                 )
             }
         }
@@ -2624,6 +2611,9 @@ private fun HomeAlignment.wideScreenAlignment(): Alignment = when (this) {
     HomeAlignment.RIGHT -> Alignment.TopEnd
 }
 
+/** A cell of an open group, its icon and name just where a press on the group shows them. */
+private val STACKED_CELL = Modifier.heightIn(min = CELL_HEIGHT.dp).padding(start = 2.dp, end = 2.dp, top = 9.dp)
+
 /** The grab handle that reorders a row in edit mode. */
 @Composable
 private fun DragHandle(contentColor: Color, modifier: Modifier = Modifier) {
@@ -2656,6 +2646,13 @@ private fun RowScope.AlignedIconLabel(
     label: @Composable RowScope.(Modifier) -> Unit,
 ) {
     val showIcons = LocalIconConfig.current.showIcons
+    if (LocalStacked.current) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            icon()
+            if (showLabel) this@AlignedIconLabel.label(Modifier.padding(top = 3.dp))
+        }
+        return
+    }
     // No icon drawn means no gap to leave for one.
     val gap = if (showIcons) gapDp.dp else 0.dp
     val centered = alignment == HomeAlignment.CENTER

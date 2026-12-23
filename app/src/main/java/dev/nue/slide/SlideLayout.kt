@@ -130,7 +130,7 @@ fun planSlide(
             val centers = List(count) { Offset(middle - half + it * dockStep, y) }
             SlidePlan(shape, anchor, centers, toRight, up, dockStep, shelf(centers, area, dp))
         }
-        SlideShape.GRID -> grid(count, anchor, area, dp, toRight, up, sy)
+        SlideShape.GRID -> grid(count, anchor, area, dp, toRight, up)
         else -> fan(count, anchor, area, dp, named, corner, toRight, up, across)
     }
 }
@@ -140,24 +140,48 @@ private fun shelf(centers: List<Offset>, area: Rect, dp: Float) = Rect(
     min(area.right, centers.maxOf { it.x } + SHELF_HALF * dp), centers.first().y + SHELF_HALF * dp,
 )
 
-private fun grid(count: Int, anchor: Offset, area: Rect, dp: Float, toRight: Boolean, up: Boolean, sy: Float): SlidePlan {
-    val wide = area.width - 2 * (MARGIN + GRID_PAD) * dp
-    val tall = area.height - (2 * MARGIN + GRID_PAD + GRID_TITLE) * dp
-    var columns = when {
-        count <= 4 -> max(count, 1)
+private fun gridRoom(across: Float, dp: Float) = across - 2 * (MARGIN + GRID_PAD) * dp
+
+private fun mostColumns(across: Float, dp: Float) = max((gridRoom(across, dp) / (CELL_WIDTH * 0.8f * dp)).toInt(), 1)
+
+/** How many apps go side by side in a grid of [count] on a screen [across] pixels wide. */
+fun gridColumns(count: Int, across: Float, dp: Float): Int = min(
+    when {
+        // One alone would leave no room for the group's name.
+        count <= 4 -> max(count, 2)
         count <= 6 || count == 9 -> 3
         else -> 4
-    }
-    val most = max((wide / (CELL_WIDTH * 0.8f * dp)).toInt(), 1)
+    },
+    mostColumns(across, dp),
+)
+
+fun gridWidth(columns: Int, across: Float, dp: Float): Float =
+    columns * min(CELL_WIDTH * dp, gridRoom(across, dp) / columns) + 2 * GRID_PAD * dp
+
+/** Where a panel of this size goes for a thumb at [anchor]: above it or below, where there is more room. */
+fun gridSpot(anchor: Offset, width: Float, height: Float, area: Rect, dp: Float): Offset {
+    val up = anchor.y - area.top >= area.bottom - anchor.y
+    val margin = MARGIN * dp
+    val top = if (up) anchor.y - GRID_CLEAR * dp - height else anchor.y + GRID_CLEAR * dp
+    // Too large for the screen, it starts at its edge.
+    return Offset(
+        (anchor.x - width / 2f).coerceIn(area.left + margin, max(area.right - margin - width, area.left + margin)),
+        top.coerceIn(area.top + margin, max(area.bottom - margin - height, area.top + margin)),
+    )
+}
+
+private fun grid(count: Int, anchor: Offset, area: Rect, dp: Float, toRight: Boolean, up: Boolean): SlidePlan {
+    val wide = gridRoom(area.width, dp)
+    val tall = area.height - (2 * MARGIN + GRID_PAD + GRID_TITLE) * dp
+    var columns = gridColumns(count, area.width, dp)
+    val most = mostColumns(area.width, dp)
     fun rows() = (count + columns - 1) / columns
     while (columns < most && rows() * CELL_HEIGHT * dp > tall) columns++
-    columns = min(columns, most)
     val cell = min(CELL_WIDTH * dp, wide / columns)
     val high = min(CELL_HEIGHT * dp, tall / rows())
-    val width = columns * cell + 2 * GRID_PAD * dp
+    val width = gridWidth(columns, area.width, dp)
     val height = rows() * high + (GRID_TITLE + GRID_PAD) * dp
-    val left = (anchor.x - width / 2f).coerceIn(area.left + MARGIN * dp, area.right - MARGIN * dp - width)
-    val top = (anchor.y + sy * GRID_CLEAR * dp - if (up) height else 0f).coerceIn(area.top + MARGIN * dp, area.bottom - MARGIN * dp - height)
+    val (left, top) = gridSpot(anchor, width, height, area, dp)
     val centers = List(count) {
         Offset(left + GRID_PAD * dp + (it % columns + 0.5f) * cell, top + GRID_TITLE * dp + (it / columns + 0.5f) * high)
     }
