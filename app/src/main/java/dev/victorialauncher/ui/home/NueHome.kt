@@ -32,6 +32,8 @@ class NueHome {
     var pictureTick by mutableIntStateOf(0)
     /** The apps that are out around the thumb, from a group or the pinned corner. */
     val slide = SlideState()
+    /** The look of what they lie on is being changed. */
+    var choosingLook by mutableStateOf(false)
     var choosingPins by mutableStateOf(false)
     /** Every app there is by its key, with the names given to them, for nue's own parts. */
     var apps by mutableStateOf<Map<String, AppInfo>>(emptyMap())
@@ -40,6 +42,9 @@ class NueHome {
     val pinnedApps: List<AppInfo> get() = settings.pins.mapNotNull { apps[it] }
     /** With nothing pinned the button is still there, to choose some, unless something else has the corner. */
     val showsPins: Boolean get() = settings.showPins && (pinnedApps.isNotEmpty() || !settings.cornerTaken)
+
+    /** Whether what the apps lie on hides the home screen: glass is made of the wallpaper alone. */
+    val slideHides: Boolean get() = settings.slidePanel.style.usesPicture && picture != null
 
     fun nameOf(app: AppInfo): String = names[app.key] ?: app.label
 

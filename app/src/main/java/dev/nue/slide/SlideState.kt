@@ -35,6 +35,12 @@ class SlideState {
     /** Whether these are the pinned apps, whose button stays lit. */
     var fromCorner by mutableStateOf(false)
         private set
+    /** What the apps belong to, over a grid of them. */
+    var title by mutableStateOf("")
+        private set
+    /** Where the thumb is, for the dock to swell under. */
+    var finger by mutableStateOf(Offset.Zero)
+        private set
     /** The part of the window apps may be put in, kept up to date by the overlay. */
     var area = Rect.Zero
     var dp = 1f
@@ -43,18 +49,22 @@ class SlideState {
 
     val open: Boolean get() = plan != null
 
-    fun begin(apps: List<AppInfo>, shape: SlideShape, anchor: Offset, fromCorner: Boolean, launch: (AppInfo) -> Unit) {
+    fun begin(apps: List<AppInfo>, shape: SlideShape, anchor: Offset, fromCorner: Boolean, title: String, launch: (AppInfo) -> Unit) {
         if (apps.isEmpty() || area.isEmpty) return
         this.apps = apps
         this.fromCorner = fromCorner
         this.launch = launch
         hot = -1
         stays = false
-        plan = planSlide(shape, apps.size, anchor, area, dp)
+        this.title = title
+        finger = anchor
+        val wanted = if (shape == SlideShape.AUTO && !fromCorner) SlideShape.GRID else shape
+        plan = planSlide(wanted, apps.size, anchor, area, dp, corner = fromCorner)
     }
 
     fun move(finger: Offset, view: View) {
         val next = plan?.pick(finger, dp) ?: return
+        this.finger = finger
         if (next == hot) return
         hot = next
         if (next >= 0) HapticUtil.tick(view, haptics)
@@ -64,7 +74,7 @@ class SlideState {
         val now = plan ?: return
         hot = -1
         stays = true
-        plan = planSlide(now.shape, apps.size, now.anchor, area, dp, named = true)
+        plan = planSlide(now.shape, apps.size, now.anchor, area, dp, named = true, corner = fromCorner)
     }
 
     fun close() { plan = null; hot = -1; stays = false }
@@ -83,13 +93,14 @@ private const val PRESS_MS = 180L
 
 /**
  * Press, slide to an app, let go. Watches the touch before the row's own tap and long press do, and
- * takes it from them only once the thumb has set off. Let go without that, the tap is still a tap,
- * and [onHeld] is called where a long press would have been.
+ * takes it from them only once the thumb has set off. Let go without that, a grid stays to be
+ * tapped, for the others the tap is still a tap, and [onHeld] is called where a long press would have been.
  */
 fun Modifier.slideGroup(
-    state: SlideState, apps: List<AppInfo>, shape: SlideShape, launch: (AppInfo) -> Unit, onHeld: () -> Unit,
+    state: SlideState, apps: List<AppInfo>, shape: SlideShape, title: String, launch: (AppInfo) -> Unit, onHeld: () -> Unit,
 ): Modifier = if (shape == SlideShape.OFF || apps.isEmpty()) this else composed {
     val view = LocalView.current
+    val nowTitle by rememberUpdatedState(title)
     val nowApps by rememberUpdatedState(apps)
     val nowLaunch by rememberUpdatedState(launch)
     val nowHeld by rememberUpdatedState(onHeld)
@@ -107,7 +118,7 @@ fun Modifier.slideGroup(
             }
             if (left != null) return@awaitEachGesture
             val anchor = window(down.position) ?: return@awaitEachGesture
-            state.begin(nowApps, shape, anchor, fromCorner = false, nowLaunch)
+            state.begin(nowApps, shape, anchor, fromCorner = false, nowTitle, nowLaunch)
             if (!state.open) return@awaitEachGesture
             HapticUtil.tick(view, state.haptics)
             var moved = false
@@ -122,9 +133,11 @@ fun Modifier.slideGroup(
                     }
                     if (!change.pressed) {
                         done = true
-                        if (moved) state.release() else {
-                            state.close()
-                            if (change.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis) nowHeld()
+                        val held = change.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis
+                        when {
+                            moved -> state.release()
+                            !held && state.plan?.shape == SlideShape.GRID -> { change.consume(); state.stay() }
+                            else -> { state.close(); if (held) nowHeld() }
                         }
                     }
                 }

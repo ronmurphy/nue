@@ -37,7 +37,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -62,6 +64,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.nue.arrange.Unshadowed
+import dev.nue.arrange.wholeScreen
+import dev.nue.glass.PanelStyle
+import dev.nue.glass.drawPanel
+import dev.nue.glass.panelTint
+import dev.nue.glass.textOn
 import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.service.HapticUtil
@@ -69,6 +76,7 @@ import dev.victorialauncher.ui.common.AppIcon
 import dev.victorialauncher.ui.home.NueHome
 import dev.victorialauncher.ui.theme.OutlinedText
 import kotlin.math.exp
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -86,7 +94,7 @@ fun PinnedCorner(home: NueHome, color: Color, launch: (AppInfo) -> Unit, onBound
     val label = stringResource(R.string.nue_pins)
     fun begin() {
         val at = place[0]?.takeIf { it.isAttached } ?: return
-        state.begin(nowApps, shape, at.boundsInWindow().center, fromCorner = true, nowLaunch)
+        state.begin(nowApps, shape, at.boundsInWindow().center, fromCorner = true, label, nowLaunch)
     }
     Box(
         // Touched out to the edges of the screen, where a thumb in the corner lands.
@@ -129,7 +137,7 @@ fun PinnedCorner(home: NueHome, color: Color, launch: (AppInfo) -> Unit, onBound
 
 /** The apps while they are out, over the dimmed home screen. Always there, so it knows the screen's size. */
 @Composable
-fun SlideOverlay(home: NueHome) {
+fun SlideOverlay(home: NueHome, contentColor: Color) {
     val state = home.slide
     val density = LocalDensity.current
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -149,6 +157,44 @@ fun SlideOverlay(home: NueHome) {
         val out = remember(plan) { Animatable(0f) }
         LaunchedEffect(plan) { out.animateTo(1f, tween(150)) }
         val scheme = MaterialTheme.colorScheme
+        val look = home.settings.slidePanel
+        // Glass shows the wallpaper as it is, so what can be read on that can be read here too.
+        // Anything else lies over the darkened home screen.
+        val ground = if (home.slideHides) contentColor else Color.White
+        val ink = if (plan.panel == null || look.style == PanelStyle.NONE) Color.White else textOn(look, ground)
+        val dock = plan.shape == SlideShape.DOCK
+        val grid = plan.shape == SlideShape.GRID
+        val dockSize = with(density) { min(46.dp.toPx(), plan.step - 8.dp.toPx()) }
+        val rise by animateFloatAsState(if (dock && state.hot >= 0) 1f else 0f, tween(110), label = "rise")
+        val swells = if (dock) plan.swell(state.finger.x, rise, dockSize, state.area.left + 16 * density.density, state.area.right - 16 * density.density) else emptyList()
+        plan.panel?.let { rest ->
+            val tint = panelTint(look.color, ground)
+            val screen = wholeScreen()
+            val shown = if (plan.round) look.copy(cornersDp = ROUND) else look
+            Box(Modifier.fillMaxSize().drawBehind {
+                val whole = if (!dock) rest else {
+                    val past = 9.dp.toPx() + dockSize / 2f
+                    Rect(min(rest.left, swells.first().x - past * swells.first().scale), rest.top, max(rest.right, swells.last().x + past * swells.last().scale), rest.bottom)
+                }
+                // Out of the thumb, redrawn at each size: scaled, the glass would slip from the wallpaper.
+                fun grown(at: Float, from: Float) = from + (at - from) * out.value
+                val box = Rect(
+                    grown(whole.left, plan.anchor.x), grown(whole.top, plan.anchor.y), grown(whole.right, plan.anchor.x), grown(whole.bottom, plan.anchor.y),
+                ).translate(-origin)
+                drawPanel(shown, box, tint, home.picture, origin, screen)
+            })
+            if (grid) {
+                // The name over the grid is the app's while the thumb covers its own.
+                val hot = state.apps.getOrNull(state.hot)
+                At(Offset(rest.center.x, rest.top + with(density) { (GRID_TITLE / 2f + 4f).dp.toPx() }) - origin, { alpha = out.value }) {
+                    OutlinedText(
+                        hot?.let { home.nameOf(it) } ?: state.title, ink, 17.sp,
+                        Modifier.widthIn(max = with(density) { rest.width.toDp() } - 96.dp),
+                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
         if (state.fromCorner) At(plan.anchor - origin) {
             Box(Modifier.size(56.dp).background(scheme.primary, CircleShape), Alignment.Center) {
                 Icon(Icons.Filled.Star, null, Modifier.size(28.dp), tint = scheme.onPrimary)
@@ -162,14 +208,35 @@ fun SlideOverlay(home: NueHome) {
             // In a column the ones next to the thumb swell too, as the alphabet does.
             val near = if (state.hot < 0) 0f else if (column) exp(-((i - state.hot) * (i - state.hot)) / 1.6f) else if (hot) 1f else 0f
             val swell by animateFloatAsState(near, tween(90), label = "swell")
-            val base = if (column) min(36f, stepDp - 6f).coerceAtLeast(16f) else 46f
-            val largest = if (column) 54f else 62f
+            val swollen = swells.getOrNull(i)
+            val base = when {
+                column -> min(36f, stepDp - 6f).coerceAtLeast(16f)
+                dock -> dockSize / density.density
+                grid -> min(46f, with(density) { plan.rowStep.toDp().value } - 30f).coerceAtLeast(18f)
+                plan.inner > 0 -> 42f
+                else -> 46f
+            }
+            val largest = when {
+                column -> 54f
+                dock -> base * (1f + DOCK_SWELL)
+                grid -> base * 1.12f
+                plan.inner > 0 -> 56f
+                else -> 62f
+            }
+            val lift = if (grid) with(density) { 9.dp.toPx() } else 0f
+            if (grid && hot) At(center - origin) {
+                Box(
+                    Modifier.size((stepDp - 4f).dp, with(density) { plan.rowStep.toDp() } - 2.dp)
+                        .background(scheme.primary, RoundedCornerShape(16.dp)),
+                )
+            }
             val name = home.nameOf(app)
             val aside = if (column) with(density) { 58.dp.toPx() } * (if (plan.toRight) 1f else -1f) else 0f
             At(plan.anchor - origin, {
-                val whole = (center - plan.anchor) * out.value
+                val whole = (Offset(swollen?.x ?: center.x, center.y - lift) - plan.anchor) * out.value
                 translationX = whole.x + aside * swell
-                translationY = whole.y
+                // On a shelf they grow upwards.
+                translationY = whole.y - (swollen?.let { dockSize * (it.scale - 1f) / 2f } ?: 0f)
                 alpha = out.value
             }) {
                 Box(
@@ -180,9 +247,9 @@ fun SlideOverlay(home: NueHome) {
                     ),
                     Alignment.Center,
                 ) {
-                    Box(Modifier.graphicsLayer { val s = (base + (largest - base) * swell) / largest; scaleX = s; scaleY = s }, Alignment.Center) {
+                    Box(Modifier.graphicsLayer { val s = base * (swollen?.scale ?: (1f + (largest / base - 1f) * swell)) / largest; scaleX = s; scaleY = s }, Alignment.Center) {
                         AppIcon(app, largest.toInt())
-                        if (hot && !column) Box(Modifier.size((largest + 10).dp).border(3.dp, scheme.primary, RoundedCornerShape(38)))
+                        if (hot && !column && !dock && !grid) Box(Modifier.size((largest + 10).dp).border(3.dp, scheme.primary, RoundedCornerShape(38)))
                     }
                 }
             }
@@ -201,18 +268,22 @@ fun SlideOverlay(home: NueHome) {
                         fontWeight = if (hot) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-            } else if (state.stays) {
-                At(center - origin + Offset(0f, with(density) { 32.dp.toPx() })) {
-                    OutlinedText(
-                        name, Color.White, 11.sp, Modifier.widthIn(max = 60.dp),
+            } else if (grid || state.stays) {
+                val under = if (grid) base / 2f + 2f else if (dock) base / 2f + 16f else base / 2f + 9f
+                val most = if (grid || dock) stepDp - 4f else 60f
+                if (most >= 38f) At(center - origin + Offset(0f, with(density) { under.dp.toPx() }), { alpha = out.value }) {
+                    if (grid && hot) Unshadowed {
+                        Text(name, Modifier.widthIn(max = most.dp), scheme.onPrimary, 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    } else OutlinedText(
+                        name, if (dock) Color.White else ink, 11.sp, Modifier.widthIn(max = most.dp),
                         textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
         }
         // The name clear of the hand, above the app the thumb is on.
-        if (!column) state.apps.getOrNull(state.hot)?.let { app ->
-            val center = plan.centers[state.hot]
+        if (!column && !grid) state.apps.getOrNull(state.hot)?.let { app ->
+            val center = swells.getOrNull(state.hot)?.let { Offset(it.x, plan.centers[state.hot].y - dockSize * (it.scale - 1f)) } ?: plan.centers[state.hot]
             val way = (center - plan.anchor).let { it / it.getDistance() }.takeIf { plan.shape == SlideShape.FAN } ?: Offset(0f, -1f)
             At(center - origin, outward = way) {
                 Unshadowed { Text(
@@ -224,20 +295,33 @@ fun SlideOverlay(home: NueHome) {
         if (state.stays && state.fromCorner) {
             val away = with(density) { 58.dp.toPx() }
             val left = if (plan.toRight) 1f else -1f
+            // On the circle or the grid; beside the others, over the darkened screen.
+            val pen = if (plan.round || grid) ink else Color.White
             val at = when (plan.shape) {
                 SlideShape.COLUMN -> Offset(left * away, 0f)
                 SlideShape.ROW -> Offset(0f, -away)
+                SlideShape.DOCK -> Offset(left * away, 0f)
+                SlideShape.GRID -> plan.panel!!.let { Offset(it.right, it.top) + Offset(-26f, 24f) * density.density - plan.anchor }
                 else -> Offset(left * away, -away) * 0.72f
             }
             At(plan.anchor - origin + at) {
                 Box(
-                    Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f))
+                    Modifier.size(40.dp).clip(CircleShape).background(pen.copy(alpha = 0.2f))
                         .clickable(role = Role.Button) { state.close(); home.choosingPins = true },
                     Alignment.Center,
-                ) { Icon(Icons.Filled.Edit, stringResource(R.string.nue_pins_choose), Modifier.size(18.dp), tint = Color.White) }
+                ) { Icon(Icons.Filled.Edit, stringResource(R.string.nue_pins_choose), Modifier.size(18.dp), tint = pen) }
             }
         }
     }
+}
+
+/** Rounder than anything is large. */
+private const val ROUND = 9999
+
+/** Lets the home screen fade behind apps that are out on something it can be seen through. */
+fun Modifier.fadesBehind(home: NueHome): Modifier = composed {
+    val shown by animateFloatAsState(if (home.slide.open && !home.slideHides) 0.2f else 1f, tween(140), label = "behind")
+    graphicsLayer { alpha = shown }
 }
 
 /** Puts [content]'s middle at [center], or just past an app there going [outward], no further than the edges of the screen. */

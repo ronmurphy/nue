@@ -11,6 +11,7 @@ import dev.nue.clock.ClockSettingsRow
 import dev.nue.glass.GlassPictureRow
 import dev.nue.slide.GroupSlideSettings
 import dev.nue.slide.PinnedSettings
+import dev.nue.slide.SlideLookSettings
 import dev.nue.icons.IconLooksRow
 import dev.victorialauncher.data.LetterStyle
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
@@ -442,11 +443,14 @@ fun SettingsScreen(
                 checked = nue.groupPanel, onCheckedChange = { on -> onUpdateNue { it.copy(groupPanel = on) } },
             )
         },
-        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_pins), "pinned apps corner button star fan column row left right hand thumb") {
+        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_pins), "pinned apps corner button star fan grid dock column row left right hand thumb") {
             PinnedSettings(nue, onUpdateNue)
         },
-        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_slide_shape_groups), "folder group slide press fan column row") {
+        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_slide_shape_groups), "folder group slide press fan grid dock column row") {
             GroupSlideSettings(nue, onUpdateNue)
+        },
+        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_slide_look), "circle grid dock panel background glass aero liquid solid pinned group") {
+            SlideLookSettings()
         },
         SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_search_bar), "search hide show") {
             SwitchRow(stringResource(R.string.nue_search_bar), nue.searchBar) { on -> onUpdateNue { it.copy(searchBar = on) } }

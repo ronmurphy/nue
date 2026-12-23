@@ -96,7 +96,7 @@ val HomeSection.label: Int
     }
 
 @get:StringRes
-private val PanelStyle.label: Int
+val PanelStyle.label: Int
     get() = when (this) {
         PanelStyle.NONE -> R.string.nue_background_none
         PanelStyle.SOLID -> R.string.nue_background_solid
@@ -129,9 +129,9 @@ fun KeepGlassPicture(home: NueHome) {
     val context = LocalContext.current
     var resumed by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { resumed++; onPauseOrDispose { } }
-    val blurs = home.settings.backgrounds.values.filter { it.style.usesPicture }.map { it.blur }.toSet()
+    val blurs = (home.settings.backgrounds.values + home.settings.slidePanel).filter { it.style.usesPicture }.map { it.blur }.toSet()
     // The swatches in the sheet show every style, whichever are in use.
-    val wanted = if (home.editing != null) blurs + PanelStyle.entries.filter { it.usesPicture }.map { it.blur } else blurs
+    val wanted = if (home.editing != null || home.choosingLook) blurs + PanelStyle.entries.filter { it.usesPicture }.map { it.blur } else blurs
     LaunchedEffect(wanted.isEmpty(), resumed, home.pictureTick) {
         // Where nue may read the wallpaper, a new one is followed without anyone picking it.
         if (wanted.isNotEmpty() && GlassPicture.fileNow(context) == null) GlassPicture.copyWallpaper(context)
@@ -230,12 +230,23 @@ fun GlassPictureRow() {
 /** Everything about one section's background, over the home screen it is changing. */
 @Composable
 fun BackgroundSheet(section: HomeSection, home: NueHome, textColor: Color, screen: Size, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val background = home.settings.backgrounds[section] ?: SectionBackground()
-    val name = stringResource(section.label)
-    fun set(value: SectionBackground, save: Boolean = true) =
-        home.change(save) { it.copy(backgrounds = it.backgrounds + (section to value)) }
+    BackgroundSheet(
+        stringResource(section.label), home.settings.backgrounds[section] ?: SectionBackground(), home, textColor, screen,
+        { value, save -> home.change(save) { it.copy(backgrounds = it.backgrounds + (section to value)) } },
+        onSetting = { EditReturn.mark(section) }, onClose, modifier,
+        everywhere = { value -> home.change(true) { s -> s.copy(backgrounds = HomeSection.entries.associateWith { value }) }; onClose() },
+    )
+}
 
-    val pick = rememberGlassPicker(onSetting = { EditReturn.mark(section) }) { home.pictureTick++ }
+/** The same for any [background]: [onSet] is given each change, and whether to save it yet. */
+@Composable
+fun BackgroundSheet(
+    name: String, background: SectionBackground, home: NueHome, textColor: Color, screen: Size,
+    onSet: (SectionBackground, Boolean) -> Unit, onSetting: () -> Unit, onClose: () -> Unit,
+    modifier: Modifier = Modifier, everywhere: ((SectionBackground) -> Unit)? = null,
+) {
+    fun set(value: SectionBackground, save: Boolean = true) = onSet(value, save)
+    val pick = rememberGlassPicker(onSetting = onSetting) { home.pictureTick++ }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pickingColor by remember { mutableStateOf(false) }
@@ -280,7 +291,7 @@ fun BackgroundSheet(section: HomeSection, home: NueHome, textColor: Color, scree
                 if (background.style.usesPicture && home.picture != null) {
                     TextButton(pick) { Text(stringResource(R.string.nue_glass_again)) }
                     if (remember(home.picture) { GlassPicture.mayBeOff(context) }) TextButton({
-                        EditReturn.mark(section)
+                        onSetting()
                         scope.launch {
                             if (GlassPicture.setCopy(context)) home.pictureTick++
                             else Toast.makeText(context, R.string.nue_glass_failed, Toast.LENGTH_LONG).show()
@@ -288,8 +299,8 @@ fun BackgroundSheet(section: HomeSection, home: NueHome, textColor: Color, scree
                     }) { Text(stringResource(R.string.nue_glass_align)) }
                 }
             }
-            OutlinedButton(
-                { home.change(true) { s -> s.copy(backgrounds = HomeSection.entries.associateWith { background }) }; onClose() },
+            if (everywhere != null) OutlinedButton(
+                { everywhere(background) },
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
             ) { Text(stringResource(if (background.style == PanelStyle.NONE) R.string.nue_background_nowhere else R.string.nue_background_everywhere)) }
         }

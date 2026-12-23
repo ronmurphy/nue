@@ -798,7 +798,7 @@ fun VictoriaNavHost(
 
     val nueHome = remember { NueHome() }
     LaunchedEffect(nue) { nueHome.settings = nue }
-    nueHome.onSave = { shown -> scope.launch { app.prefs.updateNue { it.copy(backgrounds = shown.backgrounds, pins = shown.pins, tucked = shown.tucked) } } }
+    nueHome.onSave = { shown -> scope.launch { app.prefs.updateNue { it.copy(backgrounds = shown.backgrounds, pins = shown.pins, slideLook = shown.slideLook, tucked = shown.tucked) } } }
     KeepGlassPicture(nueHome)
     LaunchedEffect(appsByKey, nameOverrides, hapticsEnabled) {
         nueHome.apps = appsByKey; nueHome.names = nameOverrides; nueHome.haptics = hapticsEnabled

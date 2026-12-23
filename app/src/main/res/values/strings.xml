@@ -45,9 +45,13 @@
     <string name="nue_pins_right">Right</string>
     <string name="nue_slide_shape_pins">How pinned apps come out</string>
     <string name="nue_slide_shape_groups">Press a group and slide</string>
-    <string name="nue_slide_detail">Press, slide to an app and let go to open it. Automatic is a fan for up to six apps and a column for more. A fan or row that doesn\'t fit becomes a column</string>
+    <string name="nue_slide_detail">Press, slide to an app and let go to open it. Automatic is a fan for pinned apps and a grid for groups. What doesn\'t fit becomes a grid or a column</string>
     <string name="nue_slide_auto">Automatic</string>
     <string name="nue_slide_fan">Fan</string>
+    <string name="nue_slide_grid">Grid</string>
+    <string name="nue_slide_dock">Dock</string>
+    <string name="nue_slide_look_name">pinned apps and groups</string>
+    <string name="nue_slide_look">Behind pinned apps and groups</string>
     <string name="nue_slide_column">Column</string>
     <string name="nue_slide_row">Row</string>
     <string name="nue_slide_off">Off</string>

@@ -37,22 +37,28 @@ data class SectionBackground(
 
         fun encode(all: Map<HomeSection, SectionBackground>): String =
             all.filterValues { it.style != PanelStyle.NONE }.entries.sortedBy { it.key }.joinToString(";") { (section, b) ->
-                listOf(section.name, b.style.name, b.opacity, b.blur, b.cornersDp, b.color ?: AUTO).joinToString(":")
+                "${section.name}:${encodeOne(b)}"
             }
+
+        fun encodeOne(b: SectionBackground): String =
+            listOf(b.style.name, b.opacity, b.blur, b.cornersDp, b.color ?: AUTO).joinToString(":")
 
         /** Anything unreadable is left out, so one bad entry does not cost the others. */
         fun decode(text: String?): Map<HomeSection, SectionBackground> = text.orEmpty().split(';').mapNotNull { entry ->
-            val parts = entry.split(':')
-            if (parts.size != 6) return@mapNotNull null
-            val section = HomeSection.entries.firstOrNull { it.name == parts[0] } ?: return@mapNotNull null
-            val style = PanelStyle.entries.firstOrNull { it.name == parts[1] } ?: return@mapNotNull null
-            section to SectionBackground(
-                style,
-                parts[2].toIntOrNull()?.coerceIn(0, 100) ?: return@mapNotNull null,
-                parts[3].toIntOrNull()?.coerceIn(0, 100) ?: return@mapNotNull null,
-                parts[4].toIntOrNull()?.coerceIn(0, MAX_CORNERS) ?: return@mapNotNull null,
-                if (parts[5] == AUTO) null else parts[5].toIntOrNull() ?: return@mapNotNull null,
-            )
+            val section = HomeSection.entries.firstOrNull { it.name == entry.substringBefore(':') } ?: return@mapNotNull null
+            decodeOne(entry.substringAfter(':', ""))?.let { section to it }
         }.toMap()
+
+        fun decodeOne(text: String?): SectionBackground? {
+            val parts = text.orEmpty().split(':')
+            if (parts.size != 5) return null
+            return SectionBackground(
+                PanelStyle.entries.firstOrNull { it.name == parts[0] } ?: return null,
+                parts[1].toIntOrNull()?.coerceIn(0, 100) ?: return null,
+                parts[2].toIntOrNull()?.coerceIn(0, 100) ?: return null,
+                parts[3].toIntOrNull()?.coerceIn(0, MAX_CORNERS) ?: return null,
+                if (parts[4] == AUTO) null else parts[4].toIntOrNull() ?: return null,
+            )
+        }
     }
 }

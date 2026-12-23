@@ -80,4 +80,12 @@ class GlassTest {
         assertEquals(660, shownFrom(2819, 1080, 2400, sideways = true, rtl = false))
         assertEquals(2819 - 1080 - 660, shownFrom(2819, 1080, 2400, sideways = true, rtl = true))
     }
+
+    @Test fun `one look alone is kept too, none included`() {
+        for (one in listOf(SectionBackground(), SectionBackground(PanelStyle.AERO, 40, 30, 12, 0xFF112233.toInt()))) {
+            assertEquals(one, SectionBackground.decodeOne(SectionBackground.encodeOne(one)))
+        }
+        assertEquals(null, SectionBackground.decodeOne(null))
+        assertEquals(null, SectionBackground.decodeOne("FROST:1:1:1:auto"))
+    }
 }

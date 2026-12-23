@@ -3,6 +3,7 @@ package dev.victorialauncher.data
 
 import dev.nue.clock.ClockStyle
 import dev.nue.glass.HomeSection
+import dev.nue.glass.PanelStyle
 import dev.nue.glass.SectionBackground
 import dev.nue.icons.IconColours
 import dev.nue.icons.IconEffects
@@ -57,9 +58,14 @@ data class NueSettings(
     val pinShape: SlideShape = SlideShape.AUTO,
     /** How a pressed group's apps come out to the thumb. */
     val groupShape: SlideShape = SlideShape.AUTO,
+    /** What those apps lie on; null until chosen, to go with the apps on the home screen. */
+    val slideLook: SectionBackground? = null,
     /** The apps kept in another app's swipe pop-up, by that app's key. */
     val tucked: Map<String, List<String>> = emptyMap(),
 ) {
+    val slidePanel: SectionBackground
+        get() = slideLook ?: backgrounds[HomeSection.APPS]?.takeIf { it.style != PanelStyle.NONE } ?: SectionBackground(PanelStyle.LIQUID)
+
     /** Two columns leave no room to unfold a group in place, so they always use the panel. */
     val opensInPanel: Boolean get() = groupPanel || columns == 2
 

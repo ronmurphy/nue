@@ -2,12 +2,17 @@
 package dev.nue.slide
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,9 +20,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.nue.arrange.wholeScreen
+import dev.nue.glass.BackgroundSheet
+import dev.nue.glass.label
+import dev.nue.popup.WholeScreenDialog
 import dev.victorialauncher.R
 import dev.victorialauncher.data.NueSettings
 import dev.victorialauncher.ui.home.LocalNueHome
@@ -30,6 +41,8 @@ private val SlideShape.label: Int
     get() = when (this) {
         SlideShape.AUTO -> R.string.nue_slide_auto
         SlideShape.FAN -> R.string.nue_slide_fan
+        SlideShape.GRID -> R.string.nue_slide_grid
+        SlideShape.DOCK -> R.string.nue_slide_dock
         SlideShape.COLUMN -> R.string.nue_slide_column
         SlideShape.ROW -> R.string.nue_slide_row
         SlideShape.OFF -> R.string.nue_slide_off
@@ -68,6 +81,25 @@ fun PinnedSettings(nue: NueSettings, onUpdate: ((NueSettings) -> NueSettings) ->
         ) { shape -> onUpdate { it.copy(pinShape = shape) } }
     }
     if (choosing) AppChooser(title, home, nue.pins, { pins -> onUpdate { it.copy(pins = pins) }; choosing = false }) { choosing = false }
+}
+
+/** What the pinned apps and the groups' apps lie on while they are out. */
+@Composable
+fun SlideLookSettings() {
+    val home = LocalNueHome.current
+    val name = stringResource(R.string.nue_slide_look)
+    SettingsLinkRow(name, stringResource(home.settings.slidePanel.style.label)) { home.choosingLook = true }
+    if (!home.choosingLook) return
+    val close = { home.choosingLook = false }
+    val textColor = MaterialTheme.colorScheme.onSurface
+    WholeScreenDialog(close, dim = 0.5f) {
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { close() } }.navigationBarsPadding(), Alignment.BottomCenter) {
+            BackgroundSheet(
+                stringResource(R.string.nue_slide_look_name), home.settings.slidePanel, home, textColor, wholeScreen(),
+                { value, save -> home.change(save) { it.copy(slideLook = value) } }, onSetting = {}, close, Modifier.widthIn(max = 520.dp),
+            )
+        }
+    }
 }
 
 /** How a pressed group's apps come out. */

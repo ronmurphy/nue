@@ -179,6 +179,7 @@ import dev.nue.slide.AppChooser
 import dev.nue.slide.PinnedCorner
 import dev.nue.slide.SlideOverlay
 import dev.nue.slide.SlideShape
+import dev.nue.slide.fadesBehind
 import dev.nue.slide.slideGroup
 import androidx.compose.material.icons.filled.Star
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
@@ -1090,6 +1091,7 @@ fun HomeScreen(
                 .onSizeChanged { contentHeight = it.height }
                 .onGloballyPositioned { arrangeState.origin = it.positionInWindow() }
                 .onPlaced { arrangeState.column = it }
+                .fadesBehind(nueHome)
                 .drawPanels(arrangeState, displayItems.map { it.section to measureKey(it) }, nueHome, contentColor, editMode)
                 .then(
                     if (!editMode || !favoritesReorderable) Modifier else Modifier.arrange(
@@ -1657,7 +1659,7 @@ fun HomeScreen(
             }
         }
 
-        CompositionLocalProvider(LocalIconConfig provides favoriteIconConfig) { SlideOverlay(nueHome) }
+        CompositionLocalProvider(LocalIconConfig provides favoriteIconConfig) { SlideOverlay(nueHome, contentColor) }
         if (nueHome.choosingPins) AppChooser(stringResource(R.string.nue_pins), nueHome, nue.pins, { pins ->
             nueHome.change(true) { it.copy(pins = pins, showPins = true) }
             nueHome.choosingPins = false
@@ -2142,7 +2144,7 @@ private fun FolderRow(
                             Modifier
                                 .recordTouchPosition(touchPosition)
                                 .slideGroup(
-                                    slide, notifyMembers, if (expanded) SlideShape.OFF else nue.groupShape, onOpenApp, openMenu,
+                                    slide, notifyMembers, if (expanded) SlideShape.OFF else nue.groupShape, folder.name, onOpenApp, openMenu,
                                 )
                                 .combinedClickable(
                                     interactionSource = interaction,
