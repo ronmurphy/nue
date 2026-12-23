@@ -428,12 +428,6 @@ fun SettingsScreen(
                 listOf(1, 2).forEach { n -> FilledChip("$n", nue.columns == n) { onUpdateNue { it.copy(columns = n) } } }
             }
         },
-        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_low), "bottom thumb reach") {
-            SwitchRowWithDetail(
-                label = stringResource(R.string.nue_low), detail = stringResource(R.string.nue_low_detail),
-                checked = nue.lowFavorites, onCheckedChange = { on -> onUpdateNue { it.copy(lowFavorites = on) } },
-            )
-        },
         SettingsEntry(
             SettingsSection.LAYOUT, stringResource(R.string.nue_panel), "folder group bottom panel",
             visible = nue.columns == 1,

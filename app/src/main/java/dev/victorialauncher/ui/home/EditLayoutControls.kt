@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -21,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -46,11 +44,7 @@ import androidx.compose.ui.unit.sp
 import dev.victorialauncher.R
 
 /** Every value in edit mode moves a dp at a time; holding is what covers distance. */
-const val PADDING_STEP_DP = 1
 const val HEIGHT_STEP_DP = 1
-
-/** Widest a padding can be pushed; roughly a phone screen. */
-private val PADDING_RANGE = 0..400
 
 /** How long a press waits before it starts repeating, then how fast it repeats. */
 private const val REPEAT_DELAY_MS = 450L
@@ -160,30 +154,6 @@ fun StepperRow(
     }
 }
 
-/** An on/off choice beside the steppers, on the same surface and for the same reason. */
-@Composable
-fun CheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    val surface = MaterialTheme.colorScheme.surface
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = STEPPER_ROW_INSET)
-            .background(surface.copy(alpha = 0.92f), RoundedCornerShape(8.dp))
-            .clickable { onCheckedChange(!checked) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            label,
-            style = LocalTextStyle.current.copy(shadow = null),
-            color = onSurface,
-            fontSize = 11.sp,
-            modifier = Modifier.weight(1f).padding(start = 12.dp),
-        )
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
 /**
  * A stepper button that repeats while held, taking bigger strides the longer it is down.
  *
@@ -274,35 +244,4 @@ private fun ValueEntryDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
-}
-
-/**
- * The gap above or below a home block. Out of edit mode it is only that gap; in edit mode the
- * gap doubles as the control that sets it, so the stepper sits exactly where its effect shows.
- */
-@Composable
-fun PaddingHandle(
-    editMode: Boolean,
-    @StringRes label: Int,
-    value: Int,
-    onChange: (Int) -> Unit,
-    contentColor: Color,
-) {
-    if (!editMode) {
-        Spacer(Modifier.height(value.dp))
-        return
-    }
-    Box(
-        modifier = Modifier.fillMaxWidth().height(maxOf(value, 40).dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        StepperRow(
-            label = stringResource(label),
-            value = value,
-            range = PADDING_RANGE,
-            step = PADDING_STEP_DP,
-            onChange = onChange,
-            contentColor = contentColor,
-        )
-    }
 }

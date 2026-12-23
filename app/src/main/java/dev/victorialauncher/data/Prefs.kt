@@ -300,6 +300,7 @@ class Prefs(private val context: Context) {
         val NUE_GROUP_SHAPE = stringPreferencesKey("nue_group_shape")
         val NUE_SLIDE_LOOK = stringPreferencesKey("nue_slide_look")
         val NUE_TUCKED = stringPreferencesKey("nue_tucked")
+        val NUE_LIFTS = stringPreferencesKey("nue_lifts")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
@@ -597,6 +598,7 @@ class Prefs(private val context: Context) {
         groupShape = SlideShape.entries.firstOrNull { it.name == pref[Keys.NUE_GROUP_SHAPE] } ?: SlideShape.AUTO,
         slideLook = SectionBackground.decodeOne(pref[Keys.NUE_SLIDE_LOOK]),
         tucked = Tucked.decode(pref[Keys.NUE_TUCKED]),
+        lifts = dev.nue.arrange.Shelves.decode(pref[Keys.NUE_LIFTS]),
     )
 
     val nue: Flow<NueSettings> = data.map { readNue(it) }.distinctUntilChanged()
@@ -626,6 +628,7 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_GROUP_SHAPE] = next.groupShape.name
             next.slideLook?.let { pref[Keys.NUE_SLIDE_LOOK] = SectionBackground.encodeOne(it) }
             pref[Keys.NUE_TUCKED] = Tucked.encode(next.tucked)
+            pref[Keys.NUE_LIFTS] = dev.nue.arrange.Shelves.encode(next.lifts)
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }
     }

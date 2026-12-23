@@ -801,7 +801,7 @@ fun VictoriaNavHost(
 
     val nueHome = remember { NueHome() }
     LaunchedEffect(nue) { nueHome.settings = nue }
-    nueHome.onSave = { shown -> scope.launch { app.prefs.updateNue { it.copy(backgrounds = shown.backgrounds, pins = shown.pins, slideLook = shown.slideLook, tucked = shown.tucked) } } }
+    nueHome.onSave = { shown -> scope.launch { app.prefs.updateNue { it.copy(backgrounds = shown.backgrounds, pins = shown.pins, slideLook = shown.slideLook, tucked = shown.tucked, lifts = shown.lifts) } } }
     nueHome.onNewGroup = { name ->
         scope.launch {
             val group = Folder(id = System.currentTimeMillis().toString(36), name = name, apps = emptyList())

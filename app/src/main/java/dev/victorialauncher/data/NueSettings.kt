@@ -26,7 +26,7 @@ enum class LetterStyle {
 data class NueSettings(
     /** Favorites side by side (2) or one under another (1). */
     val columns: Int = 2,
-    /** Apps rest at the bottom of the screen, by the thumb, whatever is above them. */
+    /** Apps rest at the bottom of the screen, until Edit layout is used and [dev.nue.arrange.Shelves] says. */
     val lowFavorites: Boolean = true,
     /** A group opens in a panel at the bottom instead of unfolding where it is. */
     val groupPanel: Boolean = true,
@@ -62,6 +62,8 @@ data class NueSettings(
     val slideLook: SectionBackground? = null,
     /** The apps kept in another app's swipe pop-up, by that app's key. */
     val tucked: Map<String, List<String>> = emptyMap(),
+    /** How far up its shelf something was moved, in dp. */
+    val lifts: Map<String, Int> = emptyMap(),
 ) {
     val slidePanel: SectionBackground
         get() = slideLook ?: backgrounds[HomeSection.APPS]?.takeIf { it.style != PanelStyle.NONE } ?: SectionBackground(PanelStyle.LIQUID)

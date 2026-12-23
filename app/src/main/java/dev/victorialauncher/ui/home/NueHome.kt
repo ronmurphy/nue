@@ -36,6 +36,8 @@ class NueHome {
 
     fun openPanel(id: String, at: Offset, grows: Boolean) { panelAnchor = at; panelGrows = grows; panelPath = listOf(id) }
 
+    /** What the sliders in Edit layout are for, one unit of [dev.nue.arrange.Shelves]; null shows the shelves. */
+    var tuning by mutableStateOf<String?>(null)
     /** The section whose background is being changed. */
     var editing by mutableStateOf(EditReturn.pending)
     /** The copy of the wallpaper glass is made of, and the file it came from. */

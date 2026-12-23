@@ -880,9 +880,6 @@ fun HomeRoute(
                         // favorites' own bounds are below.
                         if (!appListVisible && !homeEditMode) widgetBlocks = blocks
                     },
-                    onCommitPadding = { slot: PaddingSlot, value: Int ->
-                        scope.launch { app.prefs.setHomePadding(slot, value) }
-                    },
                     onFavoritesBoundsChanged = { top, bottom ->
                         // Measured in window space, so a home screen still travelling under the
                         // open overlay would drag the alphabet along with it. Whatever the band
