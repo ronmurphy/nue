@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -117,6 +118,7 @@ fun StepperRow(
     ) {
         Text(
             label,
+            style = LocalTextStyle.current.copy(shadow = null),
             color = onSurface,
             fontSize = 11.sp,
             modifier = Modifier.weight(1f).padding(start = 12.dp),
@@ -129,6 +131,7 @@ fun StepperRow(
         ) { multiplier -> nudge(-step * multiplier) }
         Text(
             "${value}dp",
+            style = LocalTextStyle.current.copy(shadow = null),
             color = onSurface,
             fontSize = 12.sp,
             modifier = Modifier
@@ -145,13 +148,15 @@ fun StepperRow(
     }
 
     if (typing) {
-        ValueEntryDialog(
-            label = label,
-            value = value,
-            range = range,
-            onConfirm = { onChange(it); typing = false },
-            onDismiss = { typing = false },
-        )
+        dev.nue.arrange.Unshadowed {
+            ValueEntryDialog(
+                label = label,
+                value = value,
+                range = range,
+                onConfirm = { onChange(it); typing = false },
+                onDismiss = { typing = false },
+            )
+        }
     }
 }
 
@@ -170,6 +175,7 @@ fun CheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit
     ) {
         Text(
             label,
+            style = LocalTextStyle.current.copy(shadow = null),
             color = onSurface,
             fontSize = 11.sp,
             modifier = Modifier.weight(1f).padding(start = 12.dp),

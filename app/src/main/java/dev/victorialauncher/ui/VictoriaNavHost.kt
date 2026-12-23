@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import dev.nue.clock.ClockStyle
+import dev.nue.glass.KeepGlassPicture
 import dev.nue.setup.AddSetup
 import dev.nue.setup.Installed
 import dev.victorialauncher.service.HapticUtil
@@ -797,6 +798,8 @@ fun VictoriaNavHost(
 
     val nueHome = remember { NueHome() }
     LaunchedEffect(nue) { nueHome.settings = nue }
+    nueHome.onSave = { shown -> scope.launch { app.prefs.updateNue { it.copy(backgrounds = shown.backgrounds) } } }
+    KeepGlassPicture(nueHome)
 
     CompositionLocalProvider(LocalNueHome provides nueHome) {
     NavHost(navController = navController, startDestination = "home") {

@@ -34,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -84,6 +86,10 @@ fun NueClock(
     onEditLayout: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    /** In Edit layout a touch moves the clock instead of opening things. */
+    arranging: Boolean = false,
+    /** Told where the writing is, which is narrower than the row. */
+    onPlaced: (LayoutCoordinates) -> Unit = {},
 ) {
     if (nue.clock == ClockStyle.OFF) return
     val context = LocalContext.current
@@ -104,7 +110,7 @@ fun NueClock(
     val touch = remember { mutableStateOf(Offset.Zero) }
     var menuAt by remember { mutableStateOf<DpOffset?>(null) }
     val density = LocalDensity.current
-    fun Modifier.opens(intent: () -> Intent) = combinedClickable(
+    fun Modifier.opens(intent: () -> Intent) = if (arranging) this else combinedClickable(
         onLongClick = { menuAt = with(density) { DpOffset(touch.value.x.toDp(), touch.value.y.toDp()) } },
         onClick = { runCatching { context.startActivity(intent()) } },
     )
@@ -146,15 +152,20 @@ fun NueClock(
         if (!tall) events.forEach { Line(it, small, weight, ClockWidgetProvider::calendarIntent) }
     }
 
-    Box(modifier.fillMaxWidth().recordTouchPosition(touch).padding(horizontal = sidePaddingDp.dp, vertical = 12.dp)) {
+    val corner = when (alignment) {
+        HomeAlignment.LEFT -> Alignment.TopStart
+        HomeAlignment.CENTER -> Alignment.TopCenter
+        HomeAlignment.RIGHT -> Alignment.TopEnd
+    }
+    Box(modifier.fillMaxWidth().recordTouchPosition(touch).padding(horizontal = sidePaddingDp.dp, vertical = 12.dp), corner) {
         when (nue.clock) {
             ClockStyle.LINES -> Column(
-                Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), across,
+                Modifier.onGloballyPositioned(onPlaced), Arrangement.spacedBy(4.dp), across,
             ) {
-                BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.TopStart) {
+                BoxWithConstraints {
                     // Five characters, the colon a narrow one.
                     val size = min((76 * scale).dp, maxWidth / (TWO_DIGITS * 2.2f))
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = across) {
+                    Column(horizontalAlignment = across) {
                         Digits(
                             ClockText.time(now.time, is24), size, FontWeight.Light, contentColor,
                             spokenTime.opens { ClockWidgetProvider.clockIntent(context) },
@@ -164,12 +175,11 @@ fun NueClock(
                 Details(tall = false)
             }
 
-            ClockStyle.TALL -> Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), across) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
+            ClockStyle.TALL -> Column(Modifier.onGloballyPositioned(onPlaced), Arrangement.spacedBy(6.dp), across) {
+                BoxWithConstraints {
                     val size = min((136 * scale).dp, maxWidth / TWO_DIGITS)
                     // The details go under the digits when large text leaves them no room beside.
                     FlowRow(
-                        Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(18.dp, across),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {

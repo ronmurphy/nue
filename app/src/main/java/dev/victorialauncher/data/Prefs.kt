@@ -7,6 +7,7 @@ import dev.nue.setup.Added
 import dev.nue.setup.Installed
 import dev.nue.setup.Setup
 import dev.nue.setup.adding
+import dev.nue.glass.SectionBackground
 import dev.nue.icons.IconColours
 import dev.nue.icons.IconEffects
 import dev.nue.icons.Icons
@@ -282,6 +283,7 @@ class Prefs(private val context: Context) {
         val NUE_CLOCK_BATTERY = booleanPreferencesKey("nue_clock_battery")
         val NUE_CLOCK_EVENTS = booleanPreferencesKey("nue_clock_events")
         val NUE_CLOCK_SIZE = intPreferencesKey("nue_clock_size")
+        val NUE_BACKGROUNDS = stringPreferencesKey("nue_backgrounds")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
@@ -570,6 +572,7 @@ class Prefs(private val context: Context) {
         clockBattery = pref[Keys.NUE_CLOCK_BATTERY] ?: true,
         clockEvents = pref[Keys.NUE_CLOCK_EVENTS] ?: false,
         clockSizePercent = (pref[Keys.NUE_CLOCK_SIZE] ?: 100).coerceIn(70, 150),
+        backgrounds = SectionBackground.decode(pref[Keys.NUE_BACKGROUNDS]),
     )
 
     val nue: Flow<NueSettings> = data.map { readNue(it) }.distinctUntilChanged()
@@ -591,6 +594,7 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_CLOCK_BATTERY] = next.clockBattery
             pref[Keys.NUE_CLOCK_EVENTS] = next.clockEvents
             pref[Keys.NUE_CLOCK_SIZE] = next.clockSizePercent
+            pref[Keys.NUE_BACKGROUNDS] = SectionBackground.encode(next.backgrounds)
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }
     }

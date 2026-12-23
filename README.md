@@ -13,6 +13,8 @@ nue is built on [Victoria Launcher](https://github.com/adelmonte/victoria-launch
 - Groups (folders) open in a panel at the bottom.
 - A widget spot below the apps as well as the one at the top.
 - Settings › Layout, show and hide › Widgets › Clock: nue's own clock, Lines (time, date, battery, next events) or Tall (large and bold, for easy reading). Drag it anywhere in Edit layout (`dev/nue/clock`).
+- Edit layout works on the home screen as it is, in both columns: drag an app or the clock from anywhere on it (`dev/nue/arrange`).
+- Edit layout › Background: Solid, Soft, Aero or Liquid behind the clock, widgets, Now playing or the apps, with opacity, blur, corners and color. Android doesn't show apps the wallpaper, so for the glass you pick its picture once (`dev/nue/glass`).
 - Settings › Layout, show and hide: a switch for each widget, the search bar, names, icons and the A-Z strip.
 - Settings › Appearance › Letter style: four ways to keep the alphabet and names readable on the wallpaper.
 - Settings › Appearance › Icon style: eight redrawn icon looks with 20 color sets and 12 effects, from TabDesk (`dev/nue/icons`).

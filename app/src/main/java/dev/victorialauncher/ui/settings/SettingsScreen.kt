@@ -8,6 +8,7 @@ import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.LayoutSettings
 import dev.nue.fonts.FontPicker
 import dev.nue.clock.ClockSettingsRow
+import dev.nue.glass.GlassPictureRow
 import dev.nue.icons.IconLooksRow
 import dev.victorialauncher.data.LetterStyle
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
@@ -453,6 +454,15 @@ fun SettingsScreen(
                         }
                     }
                 }
+            }
+        },
+        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_backgrounds), "background glass aero liquid blur opacity tint panel wallpaper picture") {
+            Column {
+                Text(
+                    stringResource(R.string.nue_backgrounds_detail), style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                GlassPictureRow()
             }
         },
         // ---- Appearance ----
@@ -2429,3 +2439,7 @@ internal fun FilledChip(
         )
     }
 }
+
+/** [BackupRow]'s look for rows kept in files of their own. */
+@Composable
+internal fun SettingsLinkRow(label: String, detail: String, onClick: () -> Unit) = BackupRow(label = label, detail = detail, onClick = onClick)

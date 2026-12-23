@@ -2,6 +2,8 @@
 package dev.victorialauncher.data
 
 import dev.nue.clock.ClockStyle
+import dev.nue.glass.HomeSection
+import dev.nue.glass.SectionBackground
 import dev.nue.icons.IconColours
 import dev.nue.icons.IconEffects
 import dev.nue.icons.Icons
@@ -43,6 +45,8 @@ data class NueSettings(
     /** Off until asked for: it needs leave to read the calendar. */
     val clockEvents: Boolean = false,
     val clockSizePercent: Int = 100,
+    /** What is drawn behind each part of the home screen; a part left out has nothing. */
+    val backgrounds: Map<HomeSection, SectionBackground> = emptyMap(),
 ) {
     /** Two columns leave no room to unfold a group in place, so they always use the panel. */
     val opensInPanel: Boolean get() = groupPanel || columns == 2

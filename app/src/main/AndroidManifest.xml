@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only when someone asks for the picture they gave nue's glass to be the wallpaper too. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Tapping the clock widget opens the alarm app. Some OEM clocks gate their own
          SHOW_ALARMS activity behind this, and it is granted at install with no prompt. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />

@@ -6,6 +6,21 @@ import android.content.IntentFilter
 import android.content.Intent
 import android.content.Context
 import android.content.BroadcastReceiver
+import androidx.compose.ui.layout.onPlaced
+import dev.nue.arrange.ArrangeState
+import dev.nue.arrange.SectionButton
+import dev.nue.arrange.Unshadowed
+import dev.nue.arrange.arrange
+import dev.nue.arrange.cell
+import dev.nue.arrange.dragTarget
+import dev.nue.arrange.drawPanels
+import dev.nue.arrange.lifted
+import dev.nue.arrange.sectionTextStyle
+import dev.nue.arrange.tile
+import dev.nue.arrange.wholeScreen
+import dev.nue.glass.BackgroundSheet
+import dev.nue.glass.HomeSection
+import dev.nue.glass.textOn
 import dev.victorialauncher.ui.common.topBarInsets
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -215,6 +230,15 @@ sealed interface FavoriteEntry {
     }
 }
 
+/** Which background a row stands on. */
+private val HomeItem.section: HomeSection
+    get() = when (this) {
+        HomeItem.Clock -> HomeSection.CLOCK
+        HomeItem.Widget, is HomeItem.LoneWidget -> HomeSection.WIDGETS
+        HomeItem.NowPlaying -> HomeSection.NOW_PLAYING
+        is HomeItem.Favorite, is HomeItem.FolderItem -> HomeSection.APPS
+    }
+
 private fun buildHomeItems(
     favorites: List<FavoriteEntry>,
     layout: List<Pair<String, Int>>,
@@ -371,7 +395,8 @@ fun HomeScreen(
     onCornerButtonBounds: (Rect?) -> Unit = {},
 ) {
     val nueHome = LocalNueHome.current
-    val nue = nueHome.settings    // Appended at the point of showing rather than stored in the label, so a rename still
+    val nue = nueHome.settings
+    // Appended at the point of showing rather than stored in the label, so a rename still
     // wins and turning this off needs no re-reading of every app.
     val workSuffix = stringResource(R.string.app_work_suffix)
     fun displayName(app: AppInfo): String {
@@ -411,10 +436,17 @@ fun HomeScreen(
     var centeredFavTopDp by remember { mutableIntStateOf(0) }
     var rootY by remember { mutableFloatStateOf(0f) }
 
-    // One column while arranging: a row is dragged past one neighbor at a time.
-    val gridColumns = if (editMode) 1 else nue.columns
+    val gridColumns = nue.columns
     // Resting the apps low is a gap worked out from the screen, in place of the stored one.
-    val restLow = nue.lowFavorites && !editMode
+    val restLow = nue.lowFavorites
+    val arrangeState = remember { ArrangeState() }
+    LaunchedEffect(editMode) { if (!editMode) { nueHome.editing = null; EditReturn.mark(null) } }
+
+    // Edit layout dims the wallpaper, so what has no background of its own is white over it.
+    fun colorIn(section: HomeSection): Color {
+        val background = nue.backgrounds[section]
+        return if (editMode && background == null) Color.White else textOn(background, contentColor)
+    }
     var lowFavTopDp by remember { mutableIntStateOf(0) }
 
     fun padOf(slot: PaddingSlot): Int = when {
@@ -457,8 +489,6 @@ fun HomeScreen(
     // Reordering runs against a local copy and is committed once on release; going through
     // storage on every swap would lag behind the finger.
     var dragOrder by remember { mutableStateOf<List<HomeItem>?>(null) }
-    var draggingIndex by remember { mutableStateOf<Int?>(null) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
     // A drag only ever ends through its own release, and a gesture can be taken away before
     // that — when the row holding it is disposed, nothing is told, and the moved order, the
     // held row and its offset are all left behind. None of it belongs to edit mode, so it
@@ -468,8 +498,7 @@ fun HomeScreen(
     LaunchedEffect(editMode) {
         if (!editMode) {
             dragOrder = null
-            draggingIndex = null
-            dragOffset = 0f
+            arrangeState.held = null
         }
     }
     // Plain maps, deliberately. Every row writes its size and position here on every layout
@@ -529,29 +558,16 @@ fun HomeScreen(
             onReorderHome(tokensOf(order), HomeLayout.encode(newLayout), widgetPos)
         }
         dragOrder = null
-        draggingIndex = null
-        dragOffset = 0f
     }
 
-    /** Swap with the neighbor once the held row has traveled past its midpoint. */
-    fun onDragBy(amount: Float) {
+    /** What is held has been carried to [to]; the rest make room for it there. */
+    fun onHeldMoved(key: String, to: Rect) {
         val order = dragOrder ?: return
-        val from = draggingIndex ?: return
-        dragOffset += amount
-
-        val below = order.getOrNull(from + 1)?.let { itemHeights[measureKey(it)] }
-        if (below != null && from + 1 <= order.lastIndex && dragOffset > below / 2f) {
-            dragOrder = order.toMutableList().apply { add(from + 1, removeAt(from)) }
-            draggingIndex = from + 1
-            dragOffset -= below
-            return
-        }
-        val above = order.getOrNull(from - 1)?.let { itemHeights[measureKey(it)] }
-        if (above != null && from - 1 >= 0 && dragOffset < -above / 2f) {
-            dragOrder = order.toMutableList().apply { add(from - 1, removeAt(from)) }
-            draggingIndex = from - 1
-            dragOffset += above
-        }
+        val from = order.indexOfFirst { measureKey(it) == key }
+        val target = dragTarget(order.map { arrangeState.cells[measureKey(it)] }, from, to) ?: return
+        dragOrder = order.toMutableList().apply { add(target, removeAt(from)) }
+        HapticUtil.tick(view, hapticsEnabled)
+        arrangeState.settle(scope)
     }
 
     // Both maps are keyed by position in the list, so an entry for a position that no longer
@@ -561,6 +577,7 @@ fun HomeScreen(
         val present = displayItems.map { measureKey(it) }.toSet()
         itemHeights.keys.retainAll { it in present }
         itemTops.keys.retainAll { it in present }
+        arrangeState.keep(present)
     }
 
     // Measured span of the favorites, handed up so the A-Z strip can match it.
@@ -911,7 +928,7 @@ fun HomeScreen(
     // be put behind all of them at once instead of at every call that draws a name.
     CompositionLocalProvider(
         LocalTextStyle provides LocalTextStyle.current.copy(
-            shadow = launcherTextShadow(textShadow, contentColor, textShadowStrength),
+            shadow = launcherTextShadow(textShadow, if (editMode) Color.White else contentColor, textShadowStrength),
         ),
     ) {
     Box(
@@ -1065,7 +1082,19 @@ fun HomeScreen(
                             .offset { IntOffset(0, offsetY.value.roundToInt()) }
                     }
                 )
-                .onSizeChanged { contentHeight = it.height },
+                .onSizeChanged { contentHeight = it.height }
+                .onGloballyPositioned { arrangeState.origin = it.positionInWindow() }
+                .onPlaced { arrangeState.column = it }
+                .drawPanels(arrangeState, displayItems.map { it.section to measureKey(it) }, nueHome, contentColor, editMode)
+                .then(
+                    if (!editMode || !favoritesReorderable) Modifier else Modifier.arrange(
+                        arrangeState, holdFirst = editScrollState.maxValue > 0,
+                        onHeld = { dragOrder = currentItems.value; HapticUtil.tick(view, hapticsEnabled) },
+                        onMoved = ::onHeldMoved,
+                        onDropped = { commitDragOrder() },
+                        onCancelled = { dragOrder = null },
+                    )
+                ),
         ) {
             if (editMode) {
                 Row(
@@ -1100,7 +1129,7 @@ fun HomeScreen(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.handle_az_range))
+                        Unshadowed { Text(stringResource(R.string.handle_az_range)) }
                     }
                     Spacer(Modifier.weight(1f))
                     TextButton(
@@ -1112,7 +1141,7 @@ fun HomeScreen(
                     ) {
                         Icon(Icons.Filled.Done, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.action_done))
+                        Unshadowed { Text(stringResource(R.string.action_done)) }
                     }
                 }
                 // Up here only while there are no favorites to put it beside; otherwise it sits
@@ -1206,55 +1235,16 @@ fun HomeScreen(
                 // No handle on a computed list: its order is the count of openings, and a row
                 // dragged somewhere would be back where it was the next time anything launched.
                 val itemKey = measureKey(item)
-                val dragHandle = if (editMode && favoritesReorderable) {
-                    // Keyed by which row this is, never by where it sits. Now that the rows
-                    // are identified, a row that moves takes its node with it — so a key of
-                    // the position restarts this the moment the held row swaps with its
-                    // neighbor, which tears down the gesture half way through: the order is
-                    // left shown but never committed, and the row keeps the offset it had
-                    // when the finger was taken away from it.
-                    Modifier.pointerInput(itemKey) {
-                        try {
-                        detectDragGestures(
-                            onDragStart = {
-                                // Where this row is now, rather than where it was when the
-                                // handle was built, for the same reason.
-                                val items = currentItems.value
-                                val at = items.indexOfFirst { measureKey(it) == itemKey }
-                                if (at >= 0) {
-                                    // The handle is small and the row does not move until the
-                                    // finger does, so a tick is the only confirmation that the
-                                    // grab took.
-                                    HapticUtil.tick(view, hapticsEnabled)
-                                    dragOrder = items
-                                    draggingIndex = at
-                                    dragOffset = 0f
-                                }
-                            },
-                            onDragEnd = { commitDragOrder() },
-                            onDragCancel = { commitDragOrder() },
-                        ) { change, amount ->
-                            change.consume()
-                            onDragBy(amount.y)
-                        }
-                        } finally {
-                            // detectDragGestures never returns, so this runs only when the
-                            // gesture is taken away — and when that happens it says nothing:
-                            // unlike its long-press sibling it does not catch cancellation,
-                            // so neither end callback fires. Left alone, the held row's order
-                            // and offset outlive the drag that set them. Put back to what was
-                            // saved rather than kept, since nobody let go of it there.
-                            val held = draggingIndex?.let { dragOrder?.getOrNull(it) }
-                            if (held != null && measureKey(held) == itemKey) {
-                                dragOrder = null
-                                draggingIndex = null
-                                dragOffset = 0f
-                            }
-                        }
-                    }
+                // Apps and the clock are dragged from anywhere on them. A widget keeps a handle,
+                // since the widget itself may want the touch.
+                val dragHandle = if (editMode && favoritesReorderable && item.layoutToken != null && item != HomeItem.Clock) {
+                    Modifier.onGloballyPositioned { arrangeState.handle(itemKey, it) }
                 } else {
                     null
                 }
+                val section = item.section
+                val sectionColor = colorIn(section)
+                val pairKeys = if (gridColumns == 2 && item.layoutToken == null) listOfNotNull(itemKey, partner?.let { measureKey(it) }) else null
 
                 // Spacing handles live outside the draggable wrapper: inside it they would
                 // travel with a dragged row and skew the height the swap threshold uses.
@@ -1270,7 +1260,7 @@ fun HomeScreen(
                     }
                 } else if (index == firstRowIndex) {
                     // Not adjustable while it is worked out from the screen.
-                    if (!(editMode && nue.lowFavorites)) PaddingHandle(
+                    if (editMode && restLow) Spacer(Modifier.height(padOf(PaddingSlot.FAVORITES_TOP).dp)) else PaddingHandle(
                         editMode = editMode,
                         label = R.string.handle_favorites_top,
                         value = padOf(PaddingSlot.FAVORITES_TOP),
@@ -1286,9 +1276,29 @@ fun HomeScreen(
                             onChange = onSetSidePadding,
                             contentColor = contentColor,
                         )
+                        // Above the apps too, so nothing stands between them and where they rest.
+                        if (restLow) {
+                            Spacer(Modifier.height(6.dp))
+                            StepperRow(
+                                label = stringResource(R.string.handle_favorites_bottom),
+                                value = padOf(PaddingSlot.FAVORITES_BOTTOM),
+                                range = 0..400,
+                                step = PADDING_STEP_DP,
+                                onChange = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
+                                contentColor = contentColor,
+                            )
+                        }
                     }
                 }
+                if (editMode && (index == firstRowIndex || (item.layoutToken != null && (item != HomeItem.Widget || hasWidget)))) {
+                    SectionButton(
+                        section, nueHome.editing == section,
+                        hint = if (!favoritesReorderable || index != firstRowIndex) null
+                        else if (editScrollState.maxValue > 0) R.string.nue_arrange_hint_hold else R.string.nue_arrange_hint,
+                    ) { nueHome.editing = if (nueHome.editing == section) null else section }
+                }
 
+                CompositionLocalProvider(LocalTextStyle provides sectionTextStyle(nue.backgrounds[section])) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1309,15 +1319,14 @@ fun HomeScreen(
                             // reads them until edit layout closes, and that moves the rows anyway.
                             if (!editMode) refreshFavBounds()
                         }
-                        .zIndex(if (draggingIndex == index) 1f else 0f)
-                        .graphicsLayer {
-                            if (draggingIndex == index) {
-                                translationY = dragOffset
-                                scaleX = 1.03f
-                                scaleY = 1.03f
-                                alpha = 0.9f
+                        .then(
+                            if (pairKeys == null) {
+                                Modifier.cell(arrangeState, itemKey, wide = true, sideInset = if (item.layoutToken == null) (sidePaddingDp - 8).coerceAtLeast(0).dp else 0.dp)
+                                    .lifted(arrangeState, itemKey)
+                            } else {
+                                Modifier.zIndex(if (arrangeState.held in pairKeys) 1f else 0f)
                             }
-                        }
+                        )
                 ) {
                     when (item) {
                         HomeItem.Widget -> Box {
@@ -1336,7 +1345,8 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .offset(x = widgetOffsetXDp.dp)
                                     .fillMaxWidth()
-                                    .padding(horizontal = widgetSidePaddingDp.dp),
+                                    .padding(horizontal = widgetSidePaddingDp.dp)
+                                    .onGloballyPositioned { if (hasWidget) arrangeState.content(itemKey, it) else arrangeState.noContent(itemKey) },
                                 // Only out of a slot that would still have one left.
                                 onPlaceAlone = if (slotIds.size > 1) ({ id -> onSetWidgetLone(id, true) }) else null,
                                 reorderable = true,
@@ -1347,8 +1357,8 @@ fun HomeScreen(
                                 DragHandle(
                                     contentColor = contentColor,
                                     modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(end = EDIT_CONTROL_END_INSET)
+                                        .align(if (hasWidget) Alignment.TopEnd else Alignment.CenterEnd)
+                                        .padding(end = EDIT_CONTROL_END_INSET + if (hasWidget) 0.dp else 20.dp)
                                         .then(dragHandle),
                                 )
                             }
@@ -1359,7 +1369,7 @@ fun HomeScreen(
                                 editMode = editMode,
                                 showPlaceholder = editMode,
                                 heightDp = nowPlayingHeightDp,
-                                contentColor = contentColor,
+                                contentColor = sectionColor,
                                 alignment = alignment,
                                 iconSide = iconSide,
                                 sidePaddingDp = sidePaddingDp,
@@ -1380,19 +1390,12 @@ fun HomeScreen(
 
                         HomeItem.Clock -> Box {
                             NueClock(
-                                nue, contentColor, alignment, sidePaddingDp,
+                                nue, sectionColor, alignment, sidePaddingDp,
                                 onEditLayout = { onEditModeChange(true) },
                                 onOpenSettings = onOpenSettings,
+                                arranging = editMode,
+                                onPlaced = { arrangeState.content(itemKey, it) },
                             )
-                            if (dragHandle != null) {
-                                DragHandle(
-                                    contentColor = contentColor,
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(end = EDIT_CONTROL_END_INSET)
-                                        .then(dragHandle),
-                                )
-                            }
                         }
 
                         is HomeItem.LoneWidget -> Box {
@@ -1407,7 +1410,8 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .offset(x = (loneWidgetSides[item.id]?.second ?: widgetOffsetXDp).dp)
                                     .fillMaxWidth()
-                                    .padding(horizontal = (loneWidgetSides[item.id]?.first ?: widgetSidePaddingDp).dp),
+                                    .padding(horizontal = (loneWidgetSides[item.id]?.first ?: widgetSidePaddingDp).dp)
+                                    .onGloballyPositioned { arrangeState.content(itemKey, it) },
                                 onPlaceWithOthers = { id -> onSetWidgetLone(id, false) },
                             )
                             if (dragHandle != null) {
@@ -1426,15 +1430,25 @@ fun HomeScreen(
                                 Modifier.fillMaxWidth().padding(horizontal = (sidePaddingDp - 8).coerceAtLeast(0).dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(Modifier.weight(1f)) { EntryContent(item, null, 8, contentColor) }
-                                Box(Modifier.weight(1f)) {
-                                    if (partner != null) key(measureKey(partner)) { EntryContent(partner, null, 8, contentColor) }
+                                listOf(item, partner).forEach { entry ->
+                                    if (entry == null) Spacer(Modifier.weight(1f)) else key(measureKey(entry)) {
+                                        val entryKey = measureKey(entry)
+                                        Box(
+                                            Modifier.weight(1f)
+                                                .cell(arrangeState, entryKey, wide = false)
+                                                .lifted(arrangeState, entryKey)
+                                                .then(if (editMode) Modifier.tile(arrangeState.held == entryKey) else Modifier),
+                                        ) { EntryContent(entry, null, 8, sectionColor) }
+                                    }
                                 }
                             }
                         } else {
-                            EntryContent(item, dragHandle, sidePaddingDp, contentColor)
+                            Box(if (editMode) Modifier.tile(arrangeState.held == itemKey, (sidePaddingDp - 8).coerceAtLeast(0).dp) else Modifier) {
+                                EntryContent(item, null, sidePaddingDp, sectionColor)
+                            }
                         }
                     }
+                }
                 }
 
                 if (item is HomeItem.Widget && !hasWidget) {
@@ -1505,7 +1519,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(itemSpacingDp.dp))
                 } else if (rowEnd == lastRowIndex) {
                     PaddingHandle(
-                        editMode = editMode,
+                        editMode = editMode && !restLow,
                         label = R.string.handle_favorites_bottom,
                         value = padOf(PaddingSlot.FAVORITES_BOTTOM),
                         onChange = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
@@ -1534,7 +1548,7 @@ fun HomeScreen(
                 }
             }
             // Part of the stack, so a full screen can be pushed up clear of the gesture bar.
-            if (!editMode) Spacer(Modifier.navigationBarsPadding())
+            Spacer(Modifier.navigationBarsPadding())
         }
 
         // A button in the corner nearest the thumb, for the one app reached often enough to
@@ -1579,6 +1593,17 @@ fun HomeScreen(
                     cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
                 }
             }
+        }
+
+        // Away from the section it changes, so that stays in sight.
+        nueHome.editing?.takeIf { editMode }?.let { section ->
+            BackHandler { nueHome.editing = null }
+            val middle = arrangeState.middleOf(displayItems.filter { it.section == section }.map { measureKey(it) }) - rootY
+            Unshadowed { BackgroundSheet(
+                section, nueHome, contentColor, wholeScreen(), onClose = { nueHome.editing = null },
+                modifier = Modifier.align(if (middle > viewportHeight / 2f) Alignment.TopCenter else Alignment.BottomCenter)
+                    .widthIn(max = 520.dp).windowInsetsPadding(topBarInsets).navigationBarsPadding(),
+            ) }
         }
 
         val openGroup = panelPath.lastOrNull()?.let { foldersById[it] }
@@ -1787,7 +1812,7 @@ private fun FavoriteRow(
     onOpenSettings: () -> Unit,
     onKeep: (() -> Unit)? = null,
     onShowOnlyWhen: (() -> Unit)? = null,
-    /** In a cell half the screen wide: a long name is cut short rather than wrapped. */
+    /** In a cell half the screen wide: a long name gets two lines at most. */
     singleLine: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -1855,7 +1880,7 @@ private fun FavoriteRow(
                         color = if (app.disabled || app.unavailable) contentColor.copy(alpha = 0.5f) else contentColor,
                         fontSize = labelSizeSp.sp,
                         textAlign = alignment.textAlign(),
-                        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                        maxLines = if (singleLine) 2 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                     )
                     NotificationLines(preview, alignment, contentColor, interactive = !editMode, onFallback = onLaunch)
@@ -2124,7 +2149,7 @@ private fun FolderRow(
                             color = contentColor,
                             fontSize = labelSizeSp.sp,
                             textAlign = alignment.textAlign(),
-                            maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                            maxLines = if (singleLine) 2 else Int.MAX_VALUE,
                             overflow = TextOverflow.Ellipsis,
                         )
                         NotificationLines(
@@ -2579,9 +2604,9 @@ private fun DragHandle(contentColor: Color, modifier: Modifier = Modifier) {
     Icon(
         Icons.Filled.Menu,
         contentDescription = stringResource(R.string.home_drag_handle),
-        tint = contentColor.copy(alpha = 0.6f),
+        tint = Color.White,
         // Same box and same glyph inset as a stepper button, so the two line up.
-        modifier = modifier.size(EDIT_CONTROL_SIZE).padding(6.dp),
+        modifier = modifier.size(EDIT_CONTROL_SIZE).background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(10.dp)).padding(6.dp),
     )
 }
 

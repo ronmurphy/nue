@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package dev.nue.glass
+
+import android.app.WallpaperManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.view.WindowManager
+import androidx.compose.runtime.mutableStateMapOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * The wallpaper's picture, for the glass to blur and bend.
+ *
+ * Android keeps the wallpaper itself from apps, so this is a copy someone picked. It is kept
+ * under the number Android gave the wallpaper it was picked for: once that changes the copy
+ * shows something that is no longer there, and is not used.
+ */
+class GlassPicture(val full: Bitmap, private val density: Float) {
+    /** By blur percentage, each made once. Read while drawing, so one arriving is drawn at once. */
+    private val blurred = mutableStateMapOf<Int, Bitmap>()
+
+    /** The nearest there is until the right one is made, so a slider being dragged does not flash. */
+    fun at(blur: Int): Bitmap? =
+        if (blur == 0) full else blurred[blur] ?: blurred.keys.minByOrNull { kotlin.math.abs(it - blur) }?.let { blurred[it] }
+
+    suspend fun prepare(blur: Int) {
+        if (blur == 0 || blurred.containsKey(blur)) return
+        val made = withContext(Dispatchers.Default) { soften(full, blur / 100f * MAX_BLUR_DP * density) }
+        if (blurred.size >= KEPT) blurred.keys.firstOrNull()?.let { blurred.remove(it) }
+        blurred[blur] = made
+    }
+
+    companion object {
+        private const val MAX_BLUR_DP = 16f
+        private const val KEPT = 6
+        private const val PREFIX = "glass-"
+
+        private fun wallpaperId(context: Context) =
+            WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+
+        private fun file(context: Context, id: Int) = File(context.filesDir, "$PREFIX$id.jpg")
+
+        /** A moving wallpaper is an app drawing, with no picture to copy. */
+        fun isLive(context: Context) = WallpaperManager.getInstance(context).wallpaperInfo != null
+
+        fun fileNow(context: Context): File? =
+            if (isLive(context)) null else file(context, wallpaperId(context)).takeIf { it.exists() }
+
+        /** Whether one was picked, for a wallpaper that has since been changed. */
+        fun isStale(context: Context) = fileNow(context) == null &&
+            context.filesDir.list().orEmpty().any { it.startsWith(PREFIX) }
+
+        suspend fun load(context: Context, file: File): GlassPicture? = withContext(Dispatchers.IO) {
+            BitmapFactory.decodeFile(file.path)?.let { GlassPicture(it, context.resources.displayMetrics.density) }
+        }
+
+        /**
+         * Keeps [uri], cut to the screen as Android cuts a wallpaper, and with [setWallpaper]
+         * makes it the wallpaper too, which is what makes the two line up exactly.
+         */
+        suspend fun pick(context: Context, uri: Uri, setWallpaper: Boolean): Boolean = withContext(Dispatchers.IO) {
+            runCatching {
+                val screen = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+                val w = min(screen.width(), screen.height())
+                val h = max(screen.width(), screen.height())
+                val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    val scale = max(w / info.size.width.toFloat(), h / info.size.height.toFloat())
+                    val sw = max(w, (info.size.width * scale).roundToInt())
+                    val sh = max(h, (info.size.height * scale).roundToInt())
+                    decoder.setTargetSize(sw, sh)
+                    val left = (sw - w) / 2
+                    val top = (sh - h) / 2
+                    decoder.crop = android.graphics.Rect(left, top, left + w, top + h)
+                }
+                val id = if (setWallpaper) {
+                    WallpaperManager.getInstance(context).setBitmap(picture, null, true, WallpaperManager.FLAG_SYSTEM)
+                        .takeIf { it != 0 } ?: return@runCatching false
+                } else {
+                    wallpaperId(context)
+                }
+                val kept = file(context, id)
+                val part = File(context.filesDir, "$PREFIX$id.part")
+                part.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+                if (!part.renameTo(kept)) return@runCatching false
+                context.filesDir.listFiles().orEmpty()
+                    .filter { it.name.startsWith(PREFIX) && it != kept }.forEach { it.delete() }
+                true
+            }.getOrDefault(false)
+        }
+
+        /** Blurred at a quarter size: nobody can tell once it is blurred, and it takes a moment instead of a second. */
+        private fun soften(full: Bitmap, sigma: Float): Bitmap {
+            val half = Bitmap.createScaledBitmap(full, max(1, full.width / 2), max(1, full.height / 2), true)
+            val small = Bitmap.createScaledBitmap(half, max(1, full.width / 4), max(1, full.height / 4), true)
+            val w = small.width
+            val h = small.height
+            val pixels = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+            boxBlur(pixels, w, h, (sigma / 4f).roundToInt().coerceIn(1, 60))
+            return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
+        }
+    }
+}
+
+/** Three passes of a box each way, which is a Gaussian to the eye. Opaque pixels only. */
+internal fun boxBlur(pixels: IntArray, w: Int, h: Int, radius: Int) {
+    val line = IntArray(max(w, h))
+    fun pass(start: Int, stride: Int, n: Int) {
+        for (i in 0 until n) line[i] = pixels[start + i * stride]
+        val window = radius * 2 + 1
+        var r = 0
+        var g = 0
+        var b = 0
+        fun add(p: Int, sign: Int) {
+            r += sign * (p shr 16 and 255)
+            g += sign * (p shr 8 and 255)
+            b += sign * (p and 255)
+        }
+        for (i in -radius..radius) add(line[i.coerceIn(0, n - 1)], 1)
+        for (i in 0 until n) {
+            pixels[start + i * stride] = (255 shl 24) or ((r / window) shl 16) or ((g / window) shl 8) or (b / window)
+            add(line[min(i + radius + 1, n - 1)], 1)
+            add(line[max(i - radius, 0)], -1)
+        }
+    }
+    repeat(3) {
+        for (y in 0 until h) pass(y * w, 1, w)
+        for (x in 0 until w) pass(x, w, h)
+    }
+}

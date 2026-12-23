@@ -351,7 +351,7 @@ fun HomeRoute(
         // only needs to be big enough to slide through, not to read.
         (listModel.letters.size * (if (settings.iconColors != null) MIN_COLOR_STEP_HEIGHT else MIN_LETTER_HEIGHT).toPx())
     }
-    var homeEditMode by remember { mutableStateOf(false) }
+    var homeEditMode by remember { mutableStateOf(EditReturn.pending != null) }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     // The folder an app is being moved out of, when it is in one (#218).
     var folderPickerFrom by remember { mutableStateOf<String?>(null) }
