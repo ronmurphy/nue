@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.CreateNewFolder
+import dev.nue.slide.onlyWidgets
+import dev.nue.slide.NewGroup
+import dev.nue.slide.GroupTiles
 import androidx.core.content.ContextCompat
 import android.content.IntentFilter
 import android.content.Intent
@@ -34,7 +44,6 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Wifi
 import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetPage
-import dev.victorialauncher.data.FolderWidget
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1655,11 +1664,12 @@ fun HomeScreen(
                             onMoveToHome = onMoveFolderToHome?.takeIf { nested }?.let { move -> { move(openGroup) } },
                         )
                     },
-                    top = if (openGroup.widgets.isEmpty() && !openGroup.nowPlaying) null else { color -> GroupTop(openGroup, widgetActions, color) },
+                    top = if (openGroup.widgets.isEmpty() && !openGroup.nowPlaying) null else { color -> GroupTiles(openGroup, widgetActions, color, HomeAlignment.LEFT) },
                     empty = stringResource(R.string.nue_group_empty),
                 ) { i, color -> key(measureKey(entries[i])) { EntryContent(entries[i], null, 0, color, panelParent = openGroup) } }
             }
         }
+        NewGroup(nueHome, foldersById.keys, nueHome.slide.area.center)
         if (nueHome.choosingPins) AppChooser(stringResource(R.string.nue_pins), nueHome, nue.pins, { pins ->
             nueHome.change(true) { it.copy(pins = pins, showPins = true) }
             nueHome.choosingPins = false
@@ -1679,6 +1689,11 @@ fun HomeScreen(
                 text = { Text(stringResource(R.string.widget_add)) },
                 leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { backgroundMenu = false; widgetActions.onAddWidget() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.nue_new_group)) },
+                leadingIcon = { Icon(Icons.Filled.CreateNewFolder, contentDescription = null) },
+                onClick = { backgroundMenu = false; nueHome.namingGroup = true },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.home_choose_favorites)) },
@@ -1740,23 +1755,6 @@ private const val NUE_MIN_GAP_DP = 8
 
 /** How large an app's name is under its icon in an open group. */
 private const val GRID_LABEL_SP = 11
-
-/** What is over the apps of an open group. */
-@Composable
-private fun GroupTop(group: Folder, widgetActions: WidgetSlotActions, color: Color) {
-    group.widgets.forEach { widget ->
-        key(widget.id) { FolderWidgetBlock(group.id, widget, widgetActions, Modifier) }
-    }
-    if (group.nowPlaying) {
-        val context = LocalContext.current
-        NowPlayingWidget(
-            contentColor = color,
-            alignment = HomeAlignment.LEFT,
-            showPlaceholder = true,
-            modifier = Modifier.fillMaxWidth().padding(8.dp).clickable { openNowPlayingApp(context) },
-        )
-    }
-}
 
 /** One favorite: icon, optional name, press highlight and its context menu. */
 @Composable
@@ -1944,72 +1942,6 @@ private fun FavoriteRow(
     }
 }
 
-/**
- * One widget inside an open folder, with its own menu. The widget itself is the same hosted
- * view the home screen's widget area draws, so a widget that fails is contained the same way.
- */
-@Composable
-private fun FolderWidgetBlock(
-    folderId: String,
-    widget: FolderWidget,
-    actions: WidgetSlotActions,
-    controlsInset: Modifier,
-) {
-    var menuExpanded by remember { mutableStateOf(false) }
-    var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
-    var resizing by remember { mutableStateOf(false) }
-    // Followed while the stepper is held, and stored once the change is done.
-    var liveHeight by remember(widget.heightDp) { mutableIntStateOf(widget.heightDp) }
-    val density = LocalDensity.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-        Box(Modifier.fillMaxWidth().height(liveHeight.dp)) {
-            WidgetPage(widget.id, onPressAndHold = { x, y ->
-                menuOffset = with(density) { DpOffset(x.toDp(), y.toDp()) }
-                menuExpanded = true
-            })
-            TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = { menuExpanded = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.handle_widget_height)) },
-                    leadingIcon = { Icon(Icons.Filled.Height, contentDescription = null) },
-                    onClick = { menuExpanded = false; resizing = true },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_change_settings)) },
-                    leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                    onClick = { menuExpanded = false; actions.onWidgetSettings(widget.id) },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_app_info)) },
-                    leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
-                    onClick = { menuExpanded = false; actions.onAppInfo(widget.id) },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_remove_this)) },
-                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                    onClick = { menuExpanded = false; actions.onRemoveFolderWidget(folderId, widget.id) },
-                )
-            }
-        }
-        if (resizing) {
-            Row(modifier = controlsInset, verticalAlignment = Alignment.CenterVertically) {
-                StepperRow(
-                    label = stringResource(R.string.handle_widget_height),
-                    value = liveHeight,
-                    range = 80..900,
-                    step = HEIGHT_STEP_DP,
-                    onChange = { liveHeight = it },
-                    contentColor = LocalContentColor.current,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = {
-                    resizing = false
-                    if (liveHeight != widget.heightDp) actions.onResizeFolderWidget(folderId, widget.id, liveHeight)
-                }) { Text(stringResource(R.string.action_done)) }
-            }
-        }
-    }
-}
-
 /** What can be done with a group, from a long press on it or from ⋮ in it. */
 @Composable
 private fun FolderMenuItems(
@@ -2025,67 +1957,34 @@ private fun FolderMenuItems(
     onMoveToFolder: (() -> Unit)?,
     onMoveToHome: (() -> Unit)?,
 ) {
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.home_folder_choose_apps)) },
-        leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
-        onClick = onManage,
+    @Composable
+    fun item(text: Int, icon: ImageVector, onClick: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(text)) }, leadingIcon = { Icon(icon, contentDescription = null) }, onClick = onClick,
     )
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.widget_add)) },
-        leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
-        onClick = { onDismiss(); widgetActions.onAddWidgetToFolder(folder.id) },
-    )
-    DropdownMenuItem(
-        text = {
-            Text(stringResource(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing))
-        },
-        leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-        onClick = { onDismiss(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying) },
-    )
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-        leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-        onClick = onEdit,
-    )
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.action_edit_layout)) },
-        leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-        onClick = onEditLayout,
-    )
-    onMoveToFolder?.let { move ->
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.home_folder_move_to_folder)) },
-            leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-            onClick = { onDismiss(); move() },
-        )
-    }
-    onMoveToHome?.let { move ->
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.home_folder_move_to_home)) },
-            leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null) },
-            onClick = { onDismiss(); move() },
-        )
-    }
-    onShowOnlyWhen?.let { show ->
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.action_show_only_when)) },
-            leadingIcon = { Icon(Icons.Filled.Wifi, contentDescription = null) },
-            onClick = show,
-        )
-    }
+    var more by remember { mutableStateOf(false) }
+    item(R.string.widget_add, Icons.Filled.Widgets) { onDismiss(); widgetActions.onAddWidgetToFolder(folder.id) }
+    item(R.string.home_folder_choose_apps, Icons.Filled.Checklist, onManage)
+    item(R.string.home_folder_delete, Icons.Filled.Delete, onDelete)
     HorizontalDivider()
-    onRemoveFromHome?.let { remove ->
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.folder_remove_from_home)) },
-            leadingIcon = { Icon(Icons.Filled.StarBorder, contentDescription = null) },
-            onClick = remove,
-        )
-    }
+    val unfolded = stringResource(if (more) R.string.nue_more_open else R.string.nue_more_closed)
     DropdownMenuItem(
-        text = { Text(stringResource(R.string.home_folder_delete)) },
-        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-        onClick = onDelete,
+        text = { Text(stringResource(R.string.nue_more)) },
+        leadingIcon = { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
+        trailingIcon = { Icon(if (more) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null) },
+        // As wide folded as unfolded, or it moves sideways under the thumb.
+        modifier = Modifier.widthIn(min = 220.dp).semantics { stateDescription = unfolded },
+        onClick = { more = !more },
     )
+    if (!more) return
+    item(R.string.action_edit_icon_and_name, Icons.Filled.Edit, onEdit)
+    item(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing, Icons.Filled.PlayArrow) {
+        onDismiss(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying)
+    }
+    onMoveToFolder?.let { move -> item(R.string.home_folder_move_to_folder, Icons.Filled.Folder) { onDismiss(); move() } }
+    onMoveToHome?.let { move -> item(R.string.home_folder_move_to_home, Icons.Filled.Home) { onDismiss(); move() } }
+    onShowOnlyWhen?.let { item(R.string.action_show_only_when, Icons.Filled.Wifi, it) }
+    onRemoveFromHome?.let { item(R.string.folder_remove_from_home, Icons.Filled.StarBorder, it) }
+    item(R.string.action_edit_layout, Icons.Filled.Tune, onEditLayout)
 }
 
 /** A folder row, which expands in place to show its apps. */
@@ -2213,7 +2112,7 @@ private fun FolderRow(
                     gapDp = if (singleLine) 10 else 16,
                     icon = {
                         FolderIcon(
-                            members, iconSizeDp, contentColor, folder.icon,
+                            members, iconSizeDp, contentColor, folder.icon, folder.onlyWidgets,
                             badge = if (expanded && !editMode) 0 else notificationBadgeCount(notifyMembers),
                         )
                     },
@@ -2255,27 +2154,8 @@ private fun FolderRow(
         AnimatedVisibility(visible = expanded && !editMode) {
             Column {
                 // Above the apps, so a folder's widget is what it opens onto.
-                folder.widgets.forEach { widget ->
-                    key(widget.id) { FolderWidgetBlock(folder.id, widget, widgetActions, controlsInset) }
-                }
-                if (folder.nowPlaying) {
-                    // Shown even when silent: it was put here on purpose, and an Audio folder
-                    // that opens without it looks like it lost it.
-                    val context = LocalContext.current
-                    NowPlayingWidget(
-                        contentColor = contentColor,
-                        alignment = alignment,
-                        showPlaceholder = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(controlsInset)
-                            .padding(horizontal = sidePaddingDp.dp)
-                            .clickable {
-                                if (!openNowPlayingApp(context)) {
-                                    Toast.makeText(context, context.getString(R.string.now_playing_open_failed), Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                    )
+                if (folder.widgets.isNotEmpty() || folder.nowPlaying) {
+                    GroupTiles(folder, widgetActions, contentColor, alignment, controlsInset.padding(horizontal = 12.dp, vertical = 4.dp))
                 }
                 val memberByKey = members.associateBy { it.key }
                 order.forEach { entry ->
@@ -2521,6 +2401,8 @@ internal fun FolderIcon(
     sizeDp: Int,
     contentColor: Color,
     iconOverride: String?,
+    /** With no app to show, it is marked as a group of widgets. */
+    onlyWidgets: Boolean = false,
     /** Its members' notifications, shown while it is closed (#181). */
     badge: Int = 0,
 ) {
@@ -2530,7 +2412,7 @@ internal fun FolderIcon(
         return
     }
     Box(Modifier.size(sizeDp.dp)) {
-        FolderIconBody(members, sizeDp, contentColor, iconOverride)
+        FolderIconBody(members, sizeDp, contentColor, iconOverride, onlyWidgets)
         if (badge > 0) NotificationBadge(badge, sizeDp, Modifier.align(Alignment.TopEnd))
     }
 }
@@ -2541,6 +2423,7 @@ private fun FolderIconBody(
     sizeDp: Int,
     contentColor: Color,
     iconOverride: String?,
+    onlyWidgets: Boolean,
 ) {
     var drewOverride = false
     if (iconOverride != null) {
@@ -2559,9 +2442,9 @@ private fun FolderIconBody(
     ) {
         if (preview.isEmpty()) {
             Icon(
-                Icons.Filled.Folder,
+                if (onlyWidgets) Icons.Filled.Widgets else Icons.Filled.Folder,
                 contentDescription = null,
-                tint = contentColor.copy(alpha = 0.7f),
+                tint = contentColor.copy(alpha = if (onlyWidgets) 1f else 0.7f),
                 modifier = Modifier.size((sizeDp * 0.55f).dp),
             )
         } else {

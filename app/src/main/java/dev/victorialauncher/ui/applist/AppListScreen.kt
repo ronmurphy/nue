@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.applist
 
+import dev.nue.slide.onlyWidgets
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -1903,7 +1904,7 @@ private fun FolderListRow(
         ) {
             val gap = if (LocalIconConfig.current.showIcons) 16.dp else 0.dp
             val icon: @Composable () -> Unit = {
-                FolderIcon(row.members, iconSizeDp, contentColor, row.folder.icon)
+                FolderIcon(row.members, iconSizeDp, contentColor, row.folder.icon, row.folder.onlyWidgets)
             }
             val text: @Composable () -> Unit = {
                 OutlinedText(

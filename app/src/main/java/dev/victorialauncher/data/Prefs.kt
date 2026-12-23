@@ -31,6 +31,9 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import dev.victorialauncher.ui.home.HomeLayout
 import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
+import dev.nue.slide.PLAYER
+import dev.nue.slide.withPlayer
+import dev.nue.slide.withoutTile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -1459,7 +1462,7 @@ class Prefs(private val context: Context) {
     }
 
     /** Changes one folder in place, leaving the rest of the list as it was. */
-    private suspend fun updateFolder(folderId: String, change: (Folder) -> Folder) {
+    suspend fun updateFolder(folderId: String, change: (Folder) -> Folder) {
         context.dataStore.edit { pref ->
             val updated = foldersFromJson(pref[Keys.FOLDERS]).map { if (it.id == folderId) change(it) else it }
             pref[Keys.FOLDERS] = foldersToJson(updated)
@@ -1467,7 +1470,7 @@ class Prefs(private val context: Context) {
     }
 
     suspend fun setFolderNowPlaying(folderId: String, on: Boolean) = updateFolder(folderId) {
-        it.copy(nowPlaying = on)
+        if (on) it.withPlayer() else it.withoutTile(PLAYER)
     }
 
     suspend fun addFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
@@ -1475,7 +1478,7 @@ class Prefs(private val context: Context) {
     }
 
     suspend fun removeFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
-        it.copy(widgets = it.widgets.filterNot { w -> w.id == widgetId })
+        it.withoutTile(widgetId)
     }
 
     suspend fun setFolderWidgetHeight(folderId: String, widgetId: Int, heightDp: Int) = updateFolder(folderId) {

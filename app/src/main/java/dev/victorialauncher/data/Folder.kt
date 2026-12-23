@@ -21,10 +21,13 @@ data class Folder(
     val widgets: List<FolderWidget> = emptyList(),
     /** Whether the Now Playing card opens with the folder too (#130). */
     val nowPlaying: Boolean = false,
+    /** The card in half the width, and its place among the widgets; -1 is after them. */
+    val playerHalf: Boolean = false,
+    val playerAt: Int = -1,
 )
 
-/** A widget kept in a folder, and how tall it is drawn there. */
-data class FolderWidget(val id: Int, val heightDp: Int)
+/** A widget kept in a folder, how tall it is drawn there, and whether in half the width. */
+data class FolderWidget(val id: Int, val heightDp: Int, val half: Boolean = false)
 
 const val FOLDER_WIDGET_DEFAULT_HEIGHT_DP = 180
 
@@ -65,10 +68,12 @@ internal fun foldersToJson(folders: List<Folder>): String {
                 folder.icon?.let { put("icon", it) }
                 if (folder.widgets.isNotEmpty()) {
                     put("widgets", JSONArray().apply {
-                        folder.widgets.forEach { put(JSONObject().put("id", it.id).put("h", it.heightDp)) }
+                        folder.widgets.forEach { put(JSONObject().put("id", it.id).put("h", it.heightDp).apply { if (it.half) put("half", true) }) }
                     })
                 }
                 if (folder.nowPlaying) put("nowPlaying", true)
+                if (folder.playerHalf) put("playerHalf", true)
+                if (folder.playerAt >= 0) put("playerAt", folder.playerAt)
             }
         )
     }
@@ -92,10 +97,12 @@ internal fun foldersFromJson(json: String?): List<Folder> {
                     (0 until array.length()).mapNotNull { j ->
                         val w = array.optJSONObject(j) ?: return@mapNotNull null
                         val wid = w.optInt("id", -1).takeIf { it > 0 } ?: return@mapNotNull null
-                        FolderWidget(wid, w.optInt("h", FOLDER_WIDGET_DEFAULT_HEIGHT_DP))
+                        FolderWidget(wid, w.optInt("h", FOLDER_WIDGET_DEFAULT_HEIGHT_DP), w.optBoolean("half", false))
                     }
                 }.orEmpty(),
                 nowPlaying = obj.optBoolean("nowPlaying", false),
+                playerHalf = obj.optBoolean("playerHalf", false),
+                playerAt = obj.optInt("playerAt", -1),
             )
         }
     }.getOrDefault(emptyList())

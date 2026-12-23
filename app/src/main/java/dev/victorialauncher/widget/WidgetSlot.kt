@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.data.Folder
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
 import kotlinx.coroutines.delay
 import dev.victorialauncher.R
@@ -88,6 +89,8 @@ data class WidgetSlotActions(
     val onRemoveFolderWidget: (folderId: String, widgetId: Int) -> Unit = { _, _ -> },
     val onResizeFolderWidget: (folderId: String, widgetId: Int, heightDp: Int) -> Unit = { _, _, _ -> },
     val onSetFolderNowPlaying: (folderId: String, on: Boolean) -> Unit = { _, _ -> },
+    /** Widths and places of what is in a group. */
+    val onArrangeFolder: (folderId: String, change: (Folder) -> Folder) -> Unit = { _, _ -> },
     val onSetAutoHeight: (on: Boolean) -> Unit = {},
     /** Trades two widgets' places in the order they were added in (#216). */
     val onSwapWidgets: (a: Int, b: Int) -> Unit = { _, _ -> },

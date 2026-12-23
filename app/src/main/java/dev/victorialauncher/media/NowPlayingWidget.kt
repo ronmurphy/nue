@@ -115,6 +115,8 @@ fun NowPlayingWidget(
      * which is exactly when music has stopped.
      */
     showPlaceholder: Boolean = false,
+    /** The buttons under the song, for where it has half the width. */
+    tall: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -207,10 +209,12 @@ fun NowPlayingWidget(
 
     // Everything inside scales with the card's height, so resizing it in edit mode grows
     // the artwork, text and controls together.
-    val artSize = (heightDp * 0.62f).dp
-    val titleSp = (heightDp * 0.22f).coerceIn(11f, 30f).sp
-    val artistSp = (heightDp * 0.17f).coerceIn(9f, 24f).sp
-    val controlSize = (heightDp * 0.42f).coerceIn(18f, 64f).dp
+    // Under each other, the parts keep a size of their own and the height only spaces them.
+    val sized = if (tall) 70 else heightDp
+    val artSize = (sized * 0.62f).dp
+    val titleSp = (sized * 0.22f).coerceIn(11f, 30f).sp
+    val artistSp = (sized * 0.17f).coerceIn(9f, 24f).sp
+    val controlSize = (sized * 0.42f).coerceIn(18f, 64f).dp
 
     Surface(
         modifier = modifier
@@ -324,7 +328,17 @@ fun NowPlayingWidget(
                 }
             } }
 
-            if (alignment == HomeAlignment.RIGHT) {
+            if (tall) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        artwork()
+                        Spacer(Modifier.width(10.dp))
+                        details()
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    controls()
+                }
+            } else if (alignment == HomeAlignment.RIGHT) {
                 controls()
                 Spacer(Modifier.width(12.dp))
                 details()

@@ -101,8 +101,8 @@ fun GroupPanel(
     val tint = panelTint(look.color, ground)
     val screen = wholeScreen()
     // A widget wants the width even over two apps.
-    val columns = gridColumns(if (top != null) maxOf(count, 8) else count, area.width, dp)
-    val width = gridWidth(columns, area.width, dp)
+    val width = if (top != null) widgetWidth(area.width, dp) else gridWidth(gridColumns(count, area.width, dp), area.width, dp)
+    val columns = if (top != null) widgetColumns(width, dp) else gridColumns(count, area.width, dp)
 
     Box(
         Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }

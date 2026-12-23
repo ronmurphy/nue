@@ -6,7 +6,14 @@
     <string name="nue_low_detail">Apps rest at the bottom of the screen, within reach of your thumb</string>
     <string name="nue_panel">Open groups in a panel</string>
     <string name="nue_group_menu">Change this group</string>
-    <string name="nue_group_empty">Empty. Tap ⋮ to choose apps</string>
+    <string name="nue_new_group">New group</string>
+    <string name="nue_new_group_detail">For apps, widgets or both. It goes with your favorites.</string>
+    <string name="nue_more">More</string>
+    <string name="nue_more_open">Unfolded</string>
+    <string name="nue_more_closed">Folded</string>
+    <string name="nue_tile_half">Half width</string>
+    <string name="nue_tile_full">Full width</string>
+    <string name="nue_group_empty">Empty. Tap ⋮ to add widgets or apps</string>
     <string name="nue_panel_detail">Off unfolds a group where it is. With two columns, groups always open in a panel</string>
     <string name="nue_search_bar">Search bar on the home screen</string>
     <string name="nue_icon_style">Icon style</string>
@@ -128,7 +135,7 @@
     <string name="action_app_info">App info</string>
     <string name="action_edit_layout">Edit layout</string>
     <string name="action_edit_icon_and_name">Edit icon &amp; name</string>
-    <string name="action_move_to_folder">Move to folder…</string>
+    <string name="action_move_to_folder">Move to group…</string>
     <string name="action_change_icon">Change icon…</string>
     <string name="action_open_settings">nue settings</string>
     <string name="action_remove_shortcut">Remove shortcut</string>
@@ -138,13 +145,13 @@
     <string name="home_no_favorites_title">No favorites yet</string>
     <string name="home_no_favorites_body">Touch the screen edge to open the app list, or pick your favorites from the list below.</string>
     <string name="home_choose_favorites">Choose favorites</string>
-    <string name="home_folder_choose_apps">Manage folder</string>
-    <string name="home_folder_delete">Delete folder</string>
-    <string name="home_folder_move_to_folder">Move to folder</string>
+    <string name="home_folder_choose_apps">Edit group</string>
+    <string name="home_folder_delete">Remove group</string>
+    <string name="home_folder_move_to_folder">Move to group</string>
     <string name="home_folder_move_to_home">Move to home screen</string>
-    <string name="home_folder_remove_app">Remove from folder</string>
-    <string name="home_folder_empty">Empty — long-press the folder to choose apps</string>
-    <string name="home_folder_name_label">Folder name</string>
+    <string name="home_folder_remove_app">Remove from group</string>
+    <string name="home_folder_empty">Empty. Long-press the group to add widgets or apps</string>
+    <string name="home_folder_name_label">Group name</string>
     <string name="home_folder_use_previews">Use app previews</string>
     <string name="home_display_name_label">Display name</string>
     <string name="search_nickname_label">Search nicknames</string>
@@ -218,10 +225,10 @@
     <string name="settings_notification_badge_color">Notification count color</string>
     <string name="settings_notification_badges_detail">Needs the same notification access Now Playing does. Counts only, never what a notification says. A dot beside the name when icons are hidden</string>
     <string name="settings_section_top">Where a letter lands</string>
-    <string name="settings_close_folder">Close a folder after opening an app</string>
+    <string name="settings_close_folder">Close a group after opening an app</string>
     <string name="settings_close_folder_detail">Off leaves it open until you close it yourself</string>
-    <string name="settings_one_folder_open">Only one folder open at a time</string>
-    <string name="settings_one_folder_open_detail">Opening a folder on the home screen closes the others</string>
+    <string name="settings_one_folder_open">Only one group open at a time</string>
+    <string name="settings_one_folder_open_detail">Opening a group on the home screen closes the others</string>
     <string name="settings_favorites_source">Favorites</string>
     <string name="settings_frequent_count">How many</string>
     <string name="favorites_source_manual">The list you keep</string>
@@ -329,19 +336,19 @@
     <string name="settings_favorites">Favorites</string>
     <string name="settings_favorites_detail">Choose which apps sit on the home screen</string>
     <string name="applist_private_space_section">Private Space</string>
-    <string name="applist_folders_section">Folders</string>
+    <string name="applist_folders_section">Groups</string>
     <string name="applist_recent_section">Recently installed</string>
     <string name="settings_stay_private_unlock">Stay in the list after unlocking</string>
     <string name="settings_stay_private_unlock_detail">Unlocking Private Space keeps the app list open instead of going back to the home screen</string>
     <string name="settings_private_space_section">Private Space section</string>
-    <string name="settings_folders_in_list">Folders in the app list</string>
-    <string name="settings_folders_in_list_detail">Each folder also shows under its own letter. Its apps stay under theirs too</string>
-    <string name="settings_folders_at_top">Folders at the top</string>
+    <string name="settings_folders_in_list">Groups in the app list</string>
+    <string name="settings_folders_in_list_detail">Each group also shows under its own letter. Its apps stay under theirs too</string>
+    <string name="settings_folders_at_top">Groups at the top</string>
     <string name="settings_folders_at_top_detail">Listed together above A, not under their letters</string>
-    <string name="settings_hide_folder_apps">Folder apps only in their folder</string>
-    <string name="settings_hide_folder_apps_detail">Apps in a folder no longer show under their own letters. Search still finds them</string>
-    <string name="settings_close_list_folders">Close folders when the list closes</string>
-    <string name="settings_close_list_folders_detail">Folders you opened in the app list are closed again the next time you open it</string>
+    <string name="settings_hide_folder_apps">Group apps only in their group</string>
+    <string name="settings_hide_folder_apps_detail">Apps in a group no longer show under their own letters. Search still finds them</string>
+    <string name="settings_close_list_folders">Close groups when the list closes</string>
+    <string name="settings_close_list_folders_detail">Groups you opened in the app list are closed again the next time you open it</string>
     <string name="folder_add_to_home">Add to home screen</string>
     <string name="folder_remove_from_home">Remove from home screen</string>
     <string name="settings_private_space_section_detail">Groups the private space apps below the alphabet instead of mixing them in, so the two copies of an app can be told apart</string>
@@ -393,7 +400,7 @@
     <string name="settings_crash_detail">The launcher stopped unexpectedly. Copy the details to include in a bug report</string>
     <string name="settings_crash_copied">Crash details copied</string>
     <string name="settings_export">Export settings</string>
-    <string name="settings_export_detail">Save favorites, folders, layout and everything else to a file</string>
+    <string name="settings_export_detail">Save favorites, groups, layout and everything else to a file</string>
     <string name="settings_import">Import settings</string>
     <string name="settings_import_detail">Replace everything with a file saved earlier, or add groups and favorites from a list</string>
     <string name="settings_export_done">Settings saved</string>
@@ -438,15 +445,15 @@
     <!-- Favorites / hidden / folder pickers -->
     <string name="favorites_title">Favorites</string>
     <string name="favorites_count">%1$d on your home screen</string>
-    <string name="folder_title_fallback">Folder</string>
-    <string name="folder_gone">This folder no longer exists.</string>
-    <string name="folder_member_count">%1$d in this folder — drag to reorder</string>
+    <string name="folder_title_fallback">Group</string>
+    <string name="folder_gone">This group no longer exists.</string>
+    <string name="folder_member_count">%1$d in this group — drag to reorder</string>
     <string name="folder_add_apps">Add more</string>
     <string name="folder_member_missing">App no longer installed</string>
     <string name="folder_picker_title">Move %1$s to…</string>
     <string name="folder_picker_app_count">%1$d apps</string>
-    <string name="folder_picker_new">New folder</string>
-    <string name="folder_picker_new_detail">The app moves into the new folder on your home screen.</string>
+    <string name="folder_picker_new">New group</string>
+    <string name="folder_picker_new_detail">The app moves into the new group on your home screen.</string>
 
     <!-- Icon picker -->
     <string name="icon_picker_title">Icon for %1$s</string>
@@ -583,7 +590,7 @@
         <item quantity="one">%1$d app kept out</item>
         <item quantity="other">%1$d apps kept out</item>
     </plurals>
-    <string name="home_folder_delete_confirm">Delete “%1$s”?</string>
+    <string name="home_folder_delete_confirm">Remove “%1$s”?</string>
     <string name="home_folder_delete_confirm_body">The apps in it stay installed. Its layout and widgets are removed.</string>
     <string name="widget_clock_date_gap">Date space above</string>
     <string name="widget_clock_weather_gap">Weather space above</string>

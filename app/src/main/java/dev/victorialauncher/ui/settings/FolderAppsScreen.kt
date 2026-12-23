@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.settings
 
+import dev.nue.slide.onlyWidgets
 import dev.victorialauncher.ui.common.topBarInsets
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -118,7 +119,7 @@ fun FolderAppsScreen(
                     if (sub != null) {
                         FolderIcon(
                             sub.apps.mapNotNull { appsByKey[it] }, minOf(iconSizeDp, 44),
-                            MaterialTheme.colorScheme.onSurface, sub.icon,
+                            MaterialTheme.colorScheme.onSurface, sub.icon, sub.onlyWidgets,
                         )
                         Spacer(Modifier.width(16.dp))
                         Text(sub.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

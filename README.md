@@ -10,7 +10,7 @@ nue is built on [Victoria Launcher](https://github.com/adelmonte/victoria-launch
 ## What nue adds
 
 - One or two columns of apps, resting at the bottom of the screen.
-- Groups (folders) open in a panel of glass beside them, on a tap or a press. A group can hold widgets, the music player and other groups, and ⋮ in the panel changes it.
+- Groups (folders) open in a panel of glass beside them, on a tap or a press. A group can hold widgets, the music player and other groups, or be only widgets, each the full width or half of it. ⋮ in the panel changes the group, and New group is in the wallpaper's long-press menu.
 - A widget spot below the apps as well as the one at the top.
 - Settings › Layout, show and hide › Widgets › Clock: nue's own clock, Lines (time, date, battery, next events) or Tall (large and bold, for easy reading). Drag it anywhere in Edit layout (`dev/nue/clock`).
 - Edit layout works on the home screen as it is, in both columns: drag an app or the clock from anywhere on it (`dev/nue/arrange`).

@@ -61,6 +61,12 @@ class NueHome {
 
     fun nameOf(app: AppInfo): String = names[app.key] ?: app.label
 
+    /** The wallpaper menu's New group is asking for a name. */
+    var namingGroup by mutableStateOf(false)
+    /** A group just made, to open once the home screen has it. */
+    var opening by mutableStateOf<String?>(null)
+    var onNewGroup: (String) -> Unit = {}
+
     var onSave: (NueSettings) -> Unit = {}
 
     /** Shown at once; a slider only saves where it is let go. */

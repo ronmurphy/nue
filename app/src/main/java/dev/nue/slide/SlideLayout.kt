@@ -82,6 +82,7 @@ private const val DOCK_LEAST = 34f
 /** From a panel to the edge of the screen. */
 private const val MARGIN = 10f
 /** From an app's middle to the edge of the screen. */
+private const val WIDEST = 520f
 private const val KEEP_IN = 30f
 /** The thumb this close to where it came down has not chosen anything: letting go there is changing your mind. */
 private const val STILL = 34f
@@ -157,6 +158,11 @@ fun gridColumns(count: Int, across: Float, dp: Float): Int = min(
 
 fun gridWidth(columns: Int, across: Float, dp: Float): Float =
     columns * min(CELL_WIDTH * dp, gridRoom(across, dp) / columns) + 2 * GRID_PAD * dp
+
+/** A panel with widgets in it has the screen's width, up to what a large phone has. */
+fun widgetWidth(across: Float, dp: Float): Float = min(across - 2 * MARGIN * dp, WIDEST * dp)
+
+fun widgetColumns(width: Float, dp: Float): Int = ((width - 2 * GRID_PAD * dp) / (CELL_WIDTH * dp)).toInt().coerceIn(2, 6)
 
 /** Where a panel of this size goes for a thumb at [anchor]: above it or below, where there is more room. */
 fun gridSpot(anchor: Offset, width: Float, height: Float, area: Rect, dp: Float): Offset {

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui
 
+import dev.victorialauncher.data.Folder
+import dev.victorialauncher.data.folderToken
 import android.app.Activity.RESULT_OK
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
@@ -770,6 +772,7 @@ fun VictoriaNavHost(
             onResizeFolderWidget = { folderId, id, height ->
                 scope.launch { app.prefs.setFolderWidgetHeight(folderId, id, height) }
             },
+            onArrangeFolder = { folderId, change -> scope.launch { app.prefs.updateFolder(folderId, change) } },
             onSetFolderNowPlaying = { folderId, on ->
                 scope.launch { app.prefs.setFolderNowPlaying(folderId, on) }
             },
@@ -799,6 +802,14 @@ fun VictoriaNavHost(
     val nueHome = remember { NueHome() }
     LaunchedEffect(nue) { nueHome.settings = nue }
     nueHome.onSave = { shown -> scope.launch { app.prefs.updateNue { it.copy(backgrounds = shown.backgrounds, pins = shown.pins, slideLook = shown.slideLook, tucked = shown.tucked) } } }
+    nueHome.onNewGroup = { name ->
+        scope.launch {
+            val group = Folder(id = System.currentTimeMillis().toString(36), name = name, apps = emptyList())
+            app.prefs.upsertFolder(group)
+            app.prefs.addFavorite(folderToken(group.id))
+            nueHome.opening = group.id
+        }
+    }
     KeepGlassPicture(nueHome)
     LaunchedEffect(appsByKey, nameOverrides, hapticsEnabled) {
         nueHome.apps = appsByKey; nueHome.names = nameOverrides; nueHome.haptics = hapticsEnabled
