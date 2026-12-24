@@ -12,6 +12,7 @@ import android.view.PixelCopy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import dev.nue.glass.GlassPicture
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.PrivateSpace
@@ -74,8 +75,10 @@ object LayoutPictures {
 @Composable
 fun KeepPicture(resting: Boolean) {
     val context = LocalContext.current
-    LaunchedEffect(resting) {
-        if (!resting) return@LaunchedEffect
+    // A dialog over it, such as the welcome, takes the focus, and gives it back when it closes.
+    val inFront = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(resting, inFront) {
+        if (!resting || !inFront) return@LaunchedEffect
         var found: Context? = context
         while (found is ContextWrapper && found !is Activity) found = found.baseContext
         val activity = found as? Activity ?: return@LaunchedEffect

@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import dev.nue.arrange.AddTray
 import dev.nue.arrange.Tune
 import dev.nue.glass.label
+import dev.nue.settings.partsOf
+import androidx.compose.runtime.SideEffect
 import dev.nue.slide.fadesBehind
 import dev.victorialauncher.data.folderIdFromToken
 import dev.victorialauncher.R
@@ -71,6 +73,9 @@ fun BoxScope.CellsOfHome(
         now + placed.list.flatMap { it.items }.filter { token -> token.startsWith(Cells.STACK) && Cells.widgetIds(token).any { it in widgets } }
     }
     LaunchedEffect(shown) { state.boxes.keys.retainAll(shown) }
+    SideEffect {
+        home.parts = { partsOf(placed, state.boxes, state::rect).map { it.copy(box = it.box.translate(state.origin)) } }
+    }
     // A phone on its side keeps the height it has upright, and scrolls.
     val screen = LocalConfiguration.current
     val whole = if (editing || screen.screenWidthDp <= screen.screenHeightDp || screen.screenHeightDp >= 480) viewport

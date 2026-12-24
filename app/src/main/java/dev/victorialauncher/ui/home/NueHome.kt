@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import dev.nue.cells.CellState
 import dev.nue.glass.GlassPicture
 import dev.nue.glass.HomeSection
+import dev.nue.settings.HomePart
+import androidx.compose.ui.geometry.Rect
 import dev.nue.slide.SlideState
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.NueSettings
@@ -66,6 +68,13 @@ class NueHome {
     val slideHides: Boolean get() = settings.slidePanel.style.usesPicture && picture != null
 
     fun nameOf(app: AppInfo): String = names[app.key] ?: app.label
+
+    /** Where things on the home screen are, for its picture in the settings. */
+    var parts: () -> List<HomePart> = { emptyList() }
+    var lettersAt: Rect? = null
+    /** Edit layout was asked for in the settings: it opens once the home screen is there. */
+    var editNext = false
+    var cornerAt: Rect? = null
 
     /** The group whose widgets show the controls for their width and height. */
     var sizing by mutableStateOf<String?>(null)

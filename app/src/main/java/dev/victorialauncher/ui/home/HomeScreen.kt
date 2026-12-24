@@ -218,6 +218,7 @@ import dev.victorialauncher.ui.common.FolderIconImage
 import dev.victorialauncher.ui.common.recordTouchPosition
 import dev.victorialauncher.widget.WidgetSlot
 import dev.victorialauncher.widget.WidgetSlotActions
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -235,6 +236,9 @@ import dev.nue.cells.OldBlock
 import dev.nue.cells.cellsFrom
 import dev.nue.clock.ClockStyle
 import dev.nue.clock.NueClock
+import dev.nue.settings.HomePart
+import dev.nue.settings.pageOf
+import androidx.compose.runtime.SideEffect
 import dev.victorialauncher.media.NotificationLine
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
@@ -504,6 +508,8 @@ fun HomeScreen(
     val belowCells = WindowInsets.navigationBars.getBottom(density) + with(density) { if (nue.searchBar) 64.dp.roundToPx() else 0 }
     cellState.above = aboveCells
     val arrangeState = remember { ArrangeState() }
+    // Not at once: the first cells are made from where everything stands, which is only known then.
+    LaunchedEffect(Unit) { if (nueHome.editNext) { nueHome.editNext = false; delay(EDIT_AFTER_MS); onEditModeChange(true) } }
     LaunchedEffect(editMode) { cellState.returning = false; if (!editMode) { cellState.leave(); nueHome.editing = null; nueHome.tuning = null; EditReturn.mark(null) } }
     var topBarPx by remember { mutableIntStateOf(0) }
     var trayPx by remember { mutableIntStateOf(0) }
@@ -1220,6 +1226,10 @@ fun HomeScreen(
             },
         )
         if (cells != null && nue.searchBar && !editMode) SearchRow(contentColor, onOpenCornerSearch, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        if (cells == null) SideEffect {
+            val rows = displayItems.mapIndexed { i, it -> PanelRow(it.section, measureKey(it), places[i].unit) }
+            nueHome.parts = { arrangeState.panels(rows, 0f).map { (section, box, _) -> HomePart(pageOf(section), box.translate(arrangeState.origin)) } }
+        }
         if (cells == null) Column(
             modifier = Modifier
                 // Sideways the camera cutout is down one edge rather than along the top, and
@@ -2442,6 +2452,7 @@ private fun handleReserve(dragHandle: Modifier?, sidePaddingDp: Int): Dp {
 /** How much of an edge an always-on A-Z strip takes, matching what the app list holds clear. */
 private val STRIP_INSET = 56.dp
 
+private const val EDIT_AFTER_MS = 350L
 private val MAX_CONTENT_WIDTH = 600.dp
 
 /** Which side a capped stack sits against, so it stays where the rows are aligned. */

@@ -349,7 +349,8 @@ fun HomeRoute(
         // only needs to be big enough to slide through, not to read.
         (listModel.letters.size * (if (settings.iconColors != null) MIN_COLOR_STEP_HEIGHT else MIN_LETTER_HEIGHT).toPx())
     }
-    val startsInEdit = LocalNueHome.current.startsInEdit
+    val nueHome = LocalNueHome.current
+    val startsInEdit = nueHome.startsInEdit
     var homeEditMode by remember { mutableStateOf(startsInEdit) }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     // The folder an app is being moved out of, when it is in one (#218).
@@ -781,7 +782,7 @@ fun HomeRoute(
                         scope.launch { openAnim.snapTo(openDistancePx) }
                         searchFocusTick++
                     },
-                    onCornerButtonBounds = { cornerButtonBounds = it },
+                    onCornerButtonBounds = { cornerButtonBounds = it; if (it != null) nueHome.cornerAt = it },
                     favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
                     shortcutSwipe = settings.shortcutSwipe,
                     // Edit layout shows every favorite, so one waiting on its network can still be moved.
@@ -1187,6 +1188,7 @@ fun HomeRoute(
             )
         }
 
+        dev.nue.settings.KeepLetters(band, scrub.side == EdgeSide.LEFT, stripAlwaysVisible)
         dev.nue.layouts.KeepPicture(resting = !homeEditMode && !appListVisible)
         if (showWelcome) {
             WelcomeDialog(onDismiss = onWelcomeDismissed)

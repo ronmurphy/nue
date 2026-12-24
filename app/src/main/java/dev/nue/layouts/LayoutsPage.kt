@@ -218,7 +218,7 @@ private fun LayoutCard(layout: SavedLayout, active: Boolean, wallpaper: Bitmap?,
 
 /** Where the cells are, for a layout that came with a backup and has not been on the screen yet. */
 @Composable
-private fun CellsSketch(cells: Cells) = Canvas(Modifier.fillMaxSize().padding(6.dp)) {
+internal fun CellsSketch(cells: Cells) = Canvas(Modifier.fillMaxSize().padding(6.dp)) {
     val gap = 3.dp.toPx()
     cells.list.forEach { c ->
         drawRoundRect(
