@@ -1067,6 +1067,13 @@ fun SettingsScreen(
                 onClick = onOpenSwipeUpPicker,
             )
         },
+        SettingsEntry(SettingsPage.TOUCH, stringResource(R.string.nue_bounce), "swipe stretch scroll still move") {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.nue_bounce),
+                detail = stringResource(R.string.nue_bounce_detail),
+                checked = nue.bounce, onCheckedChange = { on -> onUpdateNue { it.copy(bounce = on) } },
+            )
+        },
         SettingsEntry(SettingsPage.TOUCH, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts") {
             ShortcutSwipeRow(shortcutSwipe, onSetShortcutSwipe)
         },

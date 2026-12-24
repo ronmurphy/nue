@@ -791,6 +791,8 @@ fun HomeScreen(
     val minOffset = remember(viewportHeight, contentHeight) {
         minOf(0f, (viewportHeight - contentHeight).toFloat())
     }
+    // With everything on the screen already there is nothing to drag to. A pixel of rounding does not count.
+    val still = !nue.bounce && minOffset > -2f
     // Back to the top on HOME, for the same reason the app list closes on it: the home screen
     // you get back is the one you arranged, not the one you last dragged out of the way.
     LaunchedEffect(homeIntentTick) {
@@ -1092,7 +1094,7 @@ fun HomeScreen(
                     } else if (onSwipeUpAction != null && delta < 0f && offsetY.value <= minOffset + 2f) {
                         rawPullUp -= delta
                     }
-                    scope.launch {
+                    if (!still || offsetY.value != 0f) scope.launch {
                         val next = offsetY.value + delta
                         val outOfBounds = next > 0f || next < minOffset
                         val applied = if (outOfBounds) offsetY.value + delta * 0.4f else next
@@ -1116,6 +1118,7 @@ fun HomeScreen(
                     pullActionFired = false
                     peekFired = false
 
+                    if (still && offsetY.value == 0f) return@draggable
                     val decay = exponentialDecay<Float>(frictionMultiplier = 1.6f)
                     val target = decay.calculateTargetValue(offsetY.value, velocity)
                         .coerceIn(minOffset, 0f)

@@ -80,6 +80,8 @@ data class NueSettings(
     val playerApps: List<String> = emptyList(),
     /** The apps, by package, that play books rather than music. */
     val bookApps: Set<String> = BOOK_APPS,
+    /** A home screen with nothing more to show still stretches under the finger, as Victoria's does. */
+    val bounce: Boolean = false,
 ) {
     val slidePanel: SectionBackground
         get() = slideLook ?: backgrounds[HomeSection.APPS]?.takeIf { it.style != PanelStyle.NONE } ?: SectionBackground(PanelStyle.LIQUID)

@@ -87,6 +87,8 @@
     <string name="nue_player">Player and audiobooks</string>
     <string name="nue_player_looks">Player buttons follow the icon theme</string>
     <string name="nue_book_skips">30-second skips for audiobooks</string>
+    <string name="nue_bounce">Bounce when swiped</string>
+    <string name="nue_bounce_detail">The home screen stretches a little under your finger even when all of it is already in view</string>
     <string name="nue_book_line">Time line for audiobooks</string>
     <string name="nue_start_apps">Start from the player</string>
     <string name="nue_start_detail">While nothing plays, the player stays and goes on with what these apps played last. With none chosen it is only there while something plays.</string>

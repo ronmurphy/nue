@@ -310,6 +310,7 @@ class Prefs(private val context: Context) {
         // Without "nue_", which would make them part of a saved layout: how one listens to books does not change with it.
         val BOOK_SKIPS = booleanPreferencesKey("book_skips")
         val BOOK_LINE = booleanPreferencesKey("book_line")
+        val HOME_BOUNCE = booleanPreferencesKey("home_bounce")
         val BOOK_APPS = stringSetPreferencesKey("book_apps")
         val NUE_LAYOUTS = stringPreferencesKey(PREF_NUE_LAYOUTS)
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
@@ -644,6 +645,7 @@ class Prefs(private val context: Context) {
         playerApps = pref[Keys.NUE_PLAYER_APPS].orEmpty().split('\n').filter { it.isNotEmpty() },
         bookSkips = pref[Keys.BOOK_SKIPS] ?: true,
         bookLine = pref[Keys.BOOK_LINE] ?: true,
+        bounce = pref[Keys.HOME_BOUNCE] ?: false,
         bookApps = pref[Keys.BOOK_APPS] ?: dev.nue.player.BOOK_APPS,
     )
 
@@ -681,6 +683,7 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_PLAYER_APPS] = next.playerApps.joinToString("\n")
             pref[Keys.BOOK_SKIPS] = next.bookSkips
             pref[Keys.BOOK_LINE] = next.bookLine
+            pref[Keys.HOME_BOUNCE] = next.bounce
             if (next.bookApps != dev.nue.player.BOOK_APPS || pref[Keys.BOOK_APPS] != null) pref[Keys.BOOK_APPS] = next.bookApps
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }
