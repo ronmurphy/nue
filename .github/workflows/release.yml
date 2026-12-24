@@ -45,20 +45,25 @@ jobs:
         if: always()
         run: rm -f release.keystore keystore.properties
 
-      # Without a keystore the build falls back to app-release-unsigned.apk, so
-      # the signed name existing is what proves the secrets were picked up.
-      - name: Verify the APK is signed
-        run: test -f app/build/outputs/apk/release/app-release.apk
+      # Without a keystore the build falls back to the debug key, which every machine
+      # makes anew, so who signed it is what proves the secrets were picked up.
+      - name: Verify the APK is signed with the release key
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          certs=$("$tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk)
+          echo "$certs"
+          grep -q 'certificate DN' <<<"$certs"
+          ! grep -q 'CN=Android Debug' <<<"$certs" || exit 1
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          asset="victoria-launcher-${GITHUB_REF_NAME}.apk"
+          asset="nue-${GITHUB_REF_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$asset"
 
-          version_code=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
-          notes="fastlane/metadata/android/en-US/changelogs/${version_code}.txt"
+          # The changelogs under fastlane are Victoria's, by its own version codes.
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
 
           # Idempotent on purpose. GitHub has delivered the same tag push twice, and the
           # second run then failed on "a release with the same tag name already exists" —
@@ -66,9 +71,9 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
           elif [ -f "$notes" ]; then
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+            gh release create "$GITHUB_REF_NAME" --title "nue ${GITHUB_REF_NAME#v}" \
               --notes-file "$notes" "$asset"
           else
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+            gh release create "$GITHUB_REF_NAME" --title "nue ${GITHUB_REF_NAME#v}" \
               --generate-notes "$asset"
           fi
