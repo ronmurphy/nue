@@ -236,6 +236,18 @@ object Icons {
         } catch (e: Exception) { own }
     }
 
+    /** The symbol [name] in [spec]'s look, for a button: drawn larger on its tile than an app's, being smaller. */
+    fun button(ctx: Context, name: String, own: Bitmap, size: Int, spec: Spec): Bitmap? = try {
+        val frac = when (spec.style) { MINIMAL -> 0.86f; OUTLINE -> 0.8f; BADGE -> 0.58f; else -> 0.68f }
+        // Solid shapes look larger than the ring around a numeral.
+        val even = if (name.endsWith("_30")) 1f else 0.76f
+        symbolMask(ctx, name, fill = true, size * 2, size, frac * even)?.let { mask ->
+            val k = IconColours.resolve(spec, spec.lightWall, own)
+            val plain = spec.effect in IconEffects.TILE_AS_BACKGROUND
+            IconEffects.render(IconStyles.paint(spec.style, mask, k, name.hashCode(), size, plain), spec.effect, name.hashCode())
+        }
+    } catch (e: Exception) { null }
+
     /** The app's own one-colour drawing (Android 13+), white on transparent. */
     private fun monochrome(d: Drawable, t: Int): Bitmap? {
         if (Build.VERSION.SDK_INT < 33 || d !is AdaptiveIconDrawable) return null

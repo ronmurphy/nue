@@ -45,6 +45,7 @@ import dev.nue.arrange.tile
 import dev.nue.arrange.wholeScreen
 import dev.nue.glass.BackgroundSheet
 import dev.nue.glass.HomeSection
+import dev.nue.glass.PanelStyle
 import dev.nue.glass.textOn
 import dev.victorialauncher.ui.common.topBarInsets
 import android.widget.Toast
@@ -1204,7 +1205,7 @@ fun HomeScreen(
                         )
                         token == Cells.NOW_PLAYING -> Box(Modifier.onGloballyPositioned { cellState.place(token, it) }) {
                             NowPlayingBlock(
-                                showPlaceholder = editMode, heightDp = nowPlayingHeightDp, contentColor = color,
+                                showPlaceholder = editMode, heightDp = nowPlayingHeightDp, look = look.background?.style, contentColor = color,
                                 alignment = along, iconSide = iconSide, sidePaddingDp = look.sideDp, padTop = 0, padBottom = 0,
                                 touchPosition = touchPosition, menuExpanded = nowPlayingMenu, menuOffset = nowPlayingMenuOffset,
                                 onOpenMenu = { offset -> nowPlayingMenuOffset = offset; nowPlayingMenu = true },
@@ -1411,6 +1412,7 @@ fun HomeScreen(
                             NowPlayingBlock(
                                 showPlaceholder = editMode,
                                 heightDp = nowPlayingHeightDp,
+                                look = nue.backgrounds[HomeSection.NOW_PLAYING]?.style,
                                 contentColor = sectionColor,
                                 alignment = alignment,
                                 iconSide = iconSide,
@@ -2297,6 +2299,7 @@ private fun FolderRow(
 private fun NowPlayingBlock(
     showPlaceholder: Boolean,
     heightDp: Int,
+    look: PanelStyle?,
     contentColor: Color,
     alignment: HomeAlignment,
     iconSide: IconSide,
@@ -2321,6 +2324,7 @@ private fun NowPlayingBlock(
             contentColor = contentColor,
             alignment = alignment,
             showPlaceholder = showPlaceholder,
+            look = look ?: PanelStyle.NONE,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = sidePaddingDp.dp)

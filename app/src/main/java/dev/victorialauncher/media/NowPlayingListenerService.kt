@@ -12,6 +12,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import dev.nue.player.Progress
 import dev.nue.popup.NoteDetail
 import dev.victorialauncher.widget.ClockWidgetProvider
 
@@ -177,6 +178,8 @@ class NowPlayingListenerService : NotificationListenerService() {
     private fun attachTo(controllers: List<MediaController>?) {
         val next = controllers?.firstOrNull { isLive(it.playbackState) }
             ?: controllers?.firstOrNull { it.playbackState != null }
+            // One that has not said what it is doing yet; watched, or its first word would be missed.
+            ?: controllers?.firstOrNull()
 
         if (next?.sessionToken != watched?.sessionToken) {
             detach()
@@ -215,7 +218,17 @@ class NowPlayingListenerService : NotificationListenerService() {
                 art = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
                     ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART),
                 controller = controller,
-            )
+            ),
+            state?.let { s ->
+                Progress(
+                    position = s.position,
+                    updatedAt = s.lastPositionUpdateTime,
+                    speed = if (s.state == PlaybackState.STATE_PLAYING) s.playbackSpeed else 0f,
+                    duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0) ?: 0,
+                    actions = s.actions,
+                    extras = s.customActions.map { it.action to it.name.toString() },
+                )
+            },
         )
     }
 

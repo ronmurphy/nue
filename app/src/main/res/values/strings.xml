@@ -84,6 +84,17 @@
     <string name="nue_slide_column">Column</string>
     <string name="nue_slide_row">Row</string>
     <string name="nue_slide_off">Off</string>
+    <string name="nue_player">Player and audiobooks</string>
+    <string name="nue_player_looks">Player buttons follow the icon theme</string>
+    <string name="nue_book_skips">30-second skips for audiobooks</string>
+    <string name="nue_book_line">Time line for audiobooks</string>
+    <string name="nue_book_apps">Audiobook apps</string>
+    <string name="nue_book_detail">In these apps the player goes 30 seconds back and forward. Hold a button for a whole chapter, and drag the line to move. Podcast apps can be added too.</string>
+    <string name="nue_book_back">30 seconds back</string>
+    <string name="nue_book_forward">30 seconds forward</string>
+    <string name="nue_book_chapter">Whole chapter</string>
+    <string name="nue_book_time">Time in the book</string>
+    <string name="nue_book_left">%1$s left</string>
     <string name="nue_choose_order">They are kept in the order you tick them</string>
     <string name="nue_popup_allow">Allow notifications here, to read and answer them</string>
     <string name="nue_popup_shortcuts">Shortcuts</string>

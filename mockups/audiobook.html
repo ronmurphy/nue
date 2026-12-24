@@ -1,0 +1,25 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const bg='linear-gradient(160deg,#27455c,#101c2b)';
+const S=(b,s)=>`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="#fff" style="flex:none;display:block">${b}</svg>`;
+const prev=s=>S('<path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/>',s), next=s=>S('<path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/>',s), pause=s=>S('<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',s);
+const skip=(s,back)=>S(`<g ${back?'':'transform="matrix(-1 0 0 1 24 0)"'}><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></g><text x=12 y=15.7 font-size=7.4 font-weight=700 text-anchor=middle font-family="Noto Sans">30</text>`,s);
+const cover=s=>`<div style="width:${s}px;height:${s}px;border-radius:8px;flex:none;background:linear-gradient(150deg,#c9803a,#5b2b1c);display:flex;align-items:center;justify-content:center;text-align:center;font:700 ${s*.17}px serif;line-height:1.15">Treasure<br>Island</div>`;
+const txt=(sub)=>`<div class=t><b style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Treasure Island</b><small style="font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${sub}</small></div>`;
+const btn=(...b)=>`<div style="display:flex;gap:11px;align-items:center">${b.join('')}</div>`;
+const line=`<div style="height:4px;border-radius:4px;background:#fff4;margin-top:9px;position:relative"><div style="width:62%;height:4px;border-radius:4px;background:#ffd479"></div><div style="position:absolute;left:61%;top:-4px;width:12px;height:12px;border-radius:50%;background:#ffd479"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.8;margin-top:6px"><span>14:20</span><span>8:45 left</span></div>`;
+const bar=h=>at('left:18px;right:18px;top:196px',h);
+const R=h=>`<div style="display:flex;align-items:center;gap:12px">${h}</div>`;
+const base=at('left:24px;top:46px','<div class=big>9:41</div><div style="font-size:15px">Thursday, December 24</div>');
+const apps=(t)=>at(`left:18px;width:300px;top:${t}px`,row('Phone')+row('Messages')+row('Camera'));
+const tag=(css,t)=>at(css,`<span style="background:#ffd479;color:#2a2412;font-size:12px;font-weight:600;border-radius:12px;padding:4px 10px;white-space:nowrap">${t}</span>`);
+page('nue: 30-second skips for audiobooks in the Now Playing bar',[
+phone('A. The buttons change','For a book, previous and next turn into 30 back and 30 forward. Same size as today. Hold one to jump a whole chapter. Music keeps its usual buttons.',bg,
+ base+bar(R(cover(44)+txt('R. L. Stevenson')+btn(skip(30,1),pause(30),skip(30,0))))+tag('right:18px;top:252px','hold: whole chapter')+apps(292)),
+phone('B. All five buttons','Chapter and 30-second buttons side by side, on a second row. Nothing to remember, but the bar is almost twice as tall.',bg,
+ base+bar(R(cover(44)+txt('R. L. Stevenson'))+`<div style="display:flex;justify-content:space-around;margin-top:12px">${prev(32)+skip(32,1)+pause(34)+skip(32,0)+next(32)}</div>`)+apps(312)),
+phone('C. A, plus a time line (my pick)','The buttons of A, with a thin line showing where you are and how much is left. Drag it to move. A little taller, and the line can be switched off.',bg,
+ base+bar(R(cover(44)+txt('R. L. Stevenson')+btn(skip(30,1),pause(30),skip(30,0)))+line)+apps(292)),
+phone('D. Hold to skip','The bar looks exactly as it does now. Hold previous or next to skip 30 seconds. No extra space, but nothing on the screen tells you it is there.',bg,
+ base+bar(R(cover(44)+txt('R. L. Stevenson')+btn(prev(30),pause(30),`<span style="background:#ffd47966;border-radius:50%;box-shadow:0 0 0 7px #ffd47966">${next(30)}</span>`)))+tag('right:18px;top:256px','hold: 30 seconds')+apps(292))])
+document.head.insertAdjacentHTML('beforeend','<style>.ph{height:500px!important}</style>');
+</script>

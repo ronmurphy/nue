@@ -305,6 +305,11 @@ class Prefs(private val context: Context) {
         val NUE_CELLS = stringPreferencesKey(PREF_NUE_CELLS)
         val NUE_USE_CELLS = booleanPreferencesKey("nue_use_cells")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
+        val NUE_PLAYER_LOOKS = booleanPreferencesKey("nue_player_looks")
+        // Without "nue_", which would make them part of a saved layout: how one listens to books does not change with it.
+        val BOOK_SKIPS = booleanPreferencesKey("book_skips")
+        val BOOK_LINE = booleanPreferencesKey("book_line")
+        val BOOK_APPS = stringSetPreferencesKey("book_apps")
         val NUE_LAYOUTS = stringPreferencesKey(PREF_NUE_LAYOUTS)
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
@@ -634,6 +639,10 @@ class Prefs(private val context: Context) {
         lifts = dev.nue.arrange.Shelves.decode(pref[Keys.NUE_LIFTS]),
         cells = dev.nue.cells.Cells.decode(pref[Keys.NUE_CELLS]),
         useCells = pref[Keys.NUE_USE_CELLS] ?: true,
+        playerLooks = pref[Keys.NUE_PLAYER_LOOKS] ?: true,
+        bookSkips = pref[Keys.BOOK_SKIPS] ?: true,
+        bookLine = pref[Keys.BOOK_LINE] ?: true,
+        bookApps = pref[Keys.BOOK_APPS] ?: dev.nue.player.BOOK_APPS,
     )
 
     val nue: Flow<NueSettings> = data.map { readNue(it) }.distinctUntilChanged()
@@ -666,6 +675,10 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_LIFTS] = dev.nue.arrange.Shelves.encode(next.lifts)
             next.cells?.let { pref[Keys.NUE_CELLS] = it.encode() }
             pref[Keys.NUE_USE_CELLS] = next.useCells
+            pref[Keys.NUE_PLAYER_LOOKS] = next.playerLooks
+            pref[Keys.BOOK_SKIPS] = next.bookSkips
+            pref[Keys.BOOK_LINE] = next.bookLine
+            if (next.bookApps != dev.nue.player.BOOK_APPS || pref[Keys.BOOK_APPS] != null) pref[Keys.BOOK_APPS] = next.bookApps
             pref[Keys.NUE_HIDDEN_WIDGETS] = next.hiddenWidgets.map { it.toString() }.toSet()
         }
     }

@@ -9,6 +9,7 @@ import dev.nue.glass.SectionBackground
 import dev.nue.icons.IconColours
 import dev.nue.icons.IconEffects
 import dev.nue.icons.Icons
+import dev.nue.player.BOOK_APPS
 import dev.nue.slide.SlideShape
 
 /** How text over the wallpaper is kept readable. The text color setting, unless Auto, still picks the color. */
@@ -69,6 +70,14 @@ data class NueSettings(
     val cells: Cells? = null,
     /** Off goes back to the home screen as it was before cells, which is kept. */
     val useCells: Boolean = true,
+    /** The player's buttons and time line go with the icon theme and the panel behind them. */
+    val playerLooks: Boolean = true,
+    /** For a book, previous and next are 30 seconds back and forward. */
+    val bookSkips: Boolean = true,
+    /** How far along a book is, under the player's buttons. */
+    val bookLine: Boolean = true,
+    /** The apps, by package, that play books rather than music. */
+    val bookApps: Set<String> = BOOK_APPS,
 ) {
     val slidePanel: SectionBackground
         get() = slideLook ?: backgrounds[HomeSection.APPS]?.takeIf { it.style != PanelStyle.NONE } ?: SectionBackground(PanelStyle.LIQUID)

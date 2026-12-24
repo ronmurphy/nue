@@ -46,7 +46,7 @@ import dev.victorialauncher.ui.home.NueHome
 
 /** Ticks apps from the whole list; the order they are ticked in is the order they are kept in. */
 @Composable
-fun AppChooser(title: String, home: NueHome, chosen: List<String>, onDone: (List<String>) -> Unit, onDismiss: () -> Unit) {
+fun AppChooser(title: String, home: NueHome, chosen: List<String>, onDone: (List<String>) -> Unit, ordered: Boolean = true, onDismiss: () -> Unit) {
     var picked by remember { mutableStateOf(chosen.filter { it in home.apps }) }
     var query by remember { mutableStateOf("") }
     val all = remember(home.apps) {
@@ -62,7 +62,7 @@ fun AppChooser(title: String, home: NueHome, chosen: List<String>, onDone: (List
                     TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) }
                     TextButton({ onDone(picked) }) { Text(stringResource(R.string.action_done)) }
                 }
-                Text(
+                if (ordered) Text(
                     stringResource(R.string.nue_choose_order), Modifier.padding(horizontal = 20.dp),
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -88,7 +88,7 @@ fun AppChooser(title: String, home: NueHome, chosen: List<String>, onDone: (List
                                     else Modifier.border(2.dp, scheme.outline, CircleShape),
                                 ),
                                 Alignment.Center,
-                            ) { if (at >= 0) Text("${at + 1}", color = scheme.onPrimary, fontSize = 13.sp) }
+                            ) { if (at >= 0) Text(if (ordered) "${at + 1}" else "✓", color = scheme.onPrimary, fontSize = 13.sp) }
                         }
                     }
                 }

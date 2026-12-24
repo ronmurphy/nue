@@ -2,6 +2,26 @@
 package dev.victorialauncher.media
 
 import android.content.Context
+import android.os.SystemClock
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Forward30
+import androidx.compose.material.icons.filled.Replay30
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import dev.nue.glass.PanelStyle
+import dev.nue.player.Skip
+import dev.nue.player.TimeLine
+import dev.nue.player.canSkip
+import dev.nue.player.rememberPlayerArt
+import dev.nue.player.skipIn
+import dev.nue.player.timeLineDp
+import dev.victorialauncher.ui.home.LocalNueHome
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
@@ -117,6 +137,8 @@ fun NowPlayingWidget(
     showPlaceholder: Boolean = false,
     /** The buttons under the song, for where it has half the width. */
     tall: Boolean = false,
+    /** The panel it lies on, for the time line to go with. */
+    look: PanelStyle = PanelStyle.NONE,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -214,12 +236,38 @@ fun NowPlayingWidget(
     val artSize = (sized * 0.62f).dp
     val titleSp = (sized * 0.22f).coerceIn(11f, 30f).sp
     val artistSp = (sized * 0.17f).coerceIn(9f, 24f).sp
-    val controlSize = (sized * 0.42f).coerceIn(18f, 64f).dp
+
+    val nue = LocalNueHome.current.settings
+    val progress by NowPlayingBus.progress.collectAsState()
+    val book = current.controller.packageName in nue.bookApps
+    val skips = book && nue.bookSkips && progress?.let(::canSkip) == true
+    val lineDp = timeLineDp()
+    val art = rememberPlayerArt(current.controller.packageName, with(LocalDensity.current) { (sized * 0.6f).coerceIn(18f, 64f).dp.roundToPx() })
+    // Where it was just sent, until the player says where it is itself: two quick skips are a minute.
+    val sent = remember(current.controller.sessionToken) { mutableStateOf<Pair<Long, Long>?>(null) }
+    fun position(): Long {
+        val now = SystemClock.elapsedRealtime()
+        val said = progress ?: return 0
+        return sent.value?.takeIf { (_, at) -> said.updatedAt <= at && now - at < 3000 }?.first ?: said.at(now)
+    }
+    fun seekTo(to: Long) {
+        sent.value = to to SystemClock.elapsedRealtime()
+        current.controller.transportControls.seekTo(to)
+    }
+    fun skip(forward: Boolean) {
+        val transport = current.controller.transportControls
+        when (val way = skipIn(progress ?: return, position(), forward)) {
+            is Skip.To -> seekTo(way.position)
+            is Skip.Extra -> transport.sendCustomAction(way.action, null)
+            Skip.Own -> if (forward) transport.fastForward() else transport.rewind()
+            Skip.None -> Unit
+        }
+    }
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(heightDp.dp)
+            .height((heightDp + lineDp).dp)
             .offset { IntOffset(dismissX.value.roundToInt(), 0) }
             .graphicsLayer { alpha = (1f - (dismissX.value / (dismissThresholdPx * 2.5f))).coerceIn(0f, 1f) }
             .draggable(
@@ -244,6 +292,15 @@ fun NowPlayingWidget(
         color = Color.Transparent,
         shape = RoundedCornerShape(16.dp),
     ) {
+        Column {
+        BoxWithConstraints(Modifier.weight(1f)) {
+        // A numeral or a painted tile needs more room than an arrow, where the song's name leaves it.
+        val controlGap = (heightDp * 0.10f).coerceIn(6f, 24f).dp
+        val usual = (sized * 0.42f).coerceIn(18f, 64f).dp
+        val controlSize = if (!skips && art == null) usual else {
+            val room = (maxWidth * (if (tall) 0.9f else 0.38f) - controlGap * 2) / 3
+            (sized * if (tall) 0.5f else 0.56f).coerceIn(18f, 64f).dp.coerceAtMost(room).coerceAtLeast(usual)
+        }
         Row(
             modifier = Modifier
                 .fillMaxHeight()
@@ -257,10 +314,10 @@ fun NowPlayingWidget(
                 modifier = Modifier.size(artSize),
                 contentAlignment = Alignment.Center,
             ) {
-                val art = current.art
-                if (art != null) {
+                val cover = current.art
+                if (cover != null) {
                     Image(
-                        bitmap = art.asImageBitmap(),
+                        bitmap = cover.asImageBitmap(),
                         contentDescription = null,
                         // Cropped, not fitted: album art that isn't square used to letterbox
                         // inside its box and sit visibly smaller than the square it was given.
@@ -295,37 +352,25 @@ fun NowPlayingWidget(
                 )
             } }
             val controls: @Composable () -> Unit = { Row(
-                horizontalArrangement = Arrangement.spacedBy((heightDp * 0.10f).coerceIn(6f, 24f).dp),
+                horizontalArrangement = Arrangement.spacedBy(controlGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TransportButton(
-                    Icons.Filled.SkipPrevious,
-                    stringResource(R.string.now_playing_previous),
-                    controlSize,
-                    contentColor,
-                ) {
-                    current.controller.transportControls.skipToPrevious()
-                }
+                val transport = current.controller.transportControls
+                val previous = { transport.skipToPrevious() }
+                val next = { transport.skipToNext() }
+                if (skips) TransportButton(Icons.Filled.Replay30, art?.buttons?.get("replay_30"), stringResource(R.string.nue_book_back), controlSize, contentColor, previous) { skip(false) }
+                else TransportButton(Icons.Filled.SkipPrevious, art?.buttons?.get("skip_previous"), stringResource(R.string.now_playing_previous), controlSize, contentColor, onClick = previous)
                 TransportButton(
                     if (current.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    art?.buttons?.get(if (current.isPlaying) "pause" else "play_arrow"),
                     stringResource(R.string.now_playing_play_pause),
                     controlSize,
                     contentColor,
                 ) {
-                    if (current.isPlaying) {
-                        current.controller.transportControls.pause()
-                    } else {
-                        current.controller.transportControls.play()
-                    }
+                    if (current.isPlaying) transport.pause() else transport.play()
                 }
-                TransportButton(
-                    Icons.Filled.SkipNext,
-                    stringResource(R.string.now_playing_next),
-                    controlSize,
-                    contentColor,
-                ) {
-                    current.controller.transportControls.skipToNext()
-                }
+                if (skips) TransportButton(Icons.Filled.Forward30, art?.buttons?.get("forward_30"), stringResource(R.string.nue_book_forward), controlSize, contentColor, next) { skip(true) }
+                else TransportButton(Icons.Filled.SkipNext, art?.buttons?.get("skip_next"), stringResource(R.string.now_playing_next), controlSize, contentColor, onClick = next)
             } }
 
             if (tall) {
@@ -351,18 +396,40 @@ fun NowPlayingWidget(
                 controls()
             }
         }
+        }
+        if (lineDp > 0) progress?.let { p ->
+            TimeLine(
+                ::position, p to sent.value, p.duration, current.isPlaying, p.seeks, if (nue.playerLooks) look else PanelStyle.NONE,
+                art?.color, contentColor, Modifier.padding(horizontal = 12.dp), ::seekTo,
+            )
+        }
+        }
     }
 }
 
+/** [painted] is the button in the icon theme, whole; without it [icon] in [tint]. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RowScope.TransportButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+private fun TransportButton(
+    icon: ImageVector,
+    painted: ImageBitmap?,
     description: String,
     size: Dp,
     tint: Color,
+    onHold: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(size)) {
-        Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(size * 0.7f))
+    val haptics = LocalHapticFeedback.current
+    Box(
+        Modifier.size(size).clip(if (painted != null) RoundedCornerShape(size * 0.24f) else CircleShape).combinedClickable(
+            role = Role.Button,
+            onLongClickLabel = onHold?.let { stringResource(R.string.nue_book_chapter) },
+            onLongClick = onHold?.let { hold -> { haptics.performHapticFeedback(HapticFeedbackType.LongPress); hold() } },
+            onClick = onClick,
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (painted != null) Image(painted, description, Modifier.fillMaxSize())
+        else Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(size * if (onHold != null) 0.8f else 0.7f))
     }
 }

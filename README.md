@@ -11,6 +11,7 @@ nue is built on [Victoria Launcher](https://github.com/adelmonte/victoria-launch
 
 - One or two columns of apps, resting at the bottom of the screen.
 - Edit layout, in cells: draw a line across the home screen and it divides, pinch two areas and they join, drag a wall to resize, hold a thing to carry it to another cell, tap a cell for its alignment, sliders and look. A widget that can't get smaller says so. The A-Z strip is placed there too (`dev/nue/cells`). Settings › Layout, show and hide › Cells switches back to the older layout with three shelves (`dev/nue/arrange`).
+- The music player knows audiobooks: in Audible and any app you add, its buttons go 30 seconds back and forward (hold for a chapter), over a time line you can drag. Buttons and line follow the icon theme and the panel behind them.
 - Groups (folders) open in a panel of glass beside them, on a tap or a press. A group can hold widgets, the music player and other groups, or be only widgets, each the full width or half of it. A group can also stand on its own, apart from the apps (⋮ › More › Place on its own). ⋮ in the panel changes the group, and New group is in the wallpaper's long-press menu.
 - A widget spot below the apps as well as the one at the top.
 - Settings › Layout, show and hide › Widgets › Clock: nue's own clock, Lines (time, date, battery, next events) or Tall (large and bold, for easy reading). Drag it anywhere in Edit layout (`dev/nue/clock`).

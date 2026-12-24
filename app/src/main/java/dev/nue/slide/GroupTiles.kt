@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import dev.nue.arrange.Unshadowed
+import dev.nue.player.timeLineDp
 import dev.victorialauncher.R
 import dev.victorialauncher.data.Folder
 import dev.victorialauncher.data.HomeAlignment
@@ -136,7 +137,7 @@ private fun Tile(
     fun openMenu(x: Float, y: Float) { at = with(density) { DpOffset(x.toDp(), y.toDp()) }; menu = true }
     fun arrange(change: (Folder) -> Folder) { menu = false; actions.onArrangeFolder(group.id, change) }
 
-    Box(modifier.height(height.dp)) {
+    Box(modifier.height((height + if (tile == PLAYER) timeLineDp() else 0).dp)) {
         if (tile == PLAYER) {
             val context = LocalContext.current
             val touch = remember { mutableStateOf(Offset.Zero) }
@@ -144,7 +145,7 @@ private fun Tile(
             NowPlayingWidget(
                 heightDp = height, contentColor = color, alignment = alignment, tall = roomy && group.playerHalf,
                 // Shown even when silent: it was put here on purpose.
-                showPlaceholder = true,
+                showPlaceholder = true, look = LocalNueHome.current.settings.slidePanel.style,
                 modifier = Modifier.fillMaxSize().clip(shape).background(color.copy(alpha = 0.08f)).recordTouchPosition(touch)
                     .combinedClickable(onLongClick = { openMenu(touch.value.x, touch.value.y) }) { openNowPlayingApp(context) },
             )

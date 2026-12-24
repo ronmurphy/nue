@@ -3,6 +3,7 @@ package dev.victorialauncher.media
 
 import android.graphics.Bitmap
 import android.media.session.MediaController
+import dev.nue.player.Progress
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -27,7 +28,12 @@ object NowPlayingBus {
     private val _state = MutableStateFlow<NowPlaying?>(null)
     val state: StateFlow<NowPlaying?> = _state
 
-    fun update(value: NowPlaying?) {
+    private val _progress = MutableStateFlow<Progress?>(null)
+    /** Apart from [state], since some players say where they are every second. */
+    val progress: StateFlow<Progress?> = _progress
+
+    fun update(value: NowPlaying?, progress: Progress? = null) {
+        _progress.value = progress
         _state.value = value
     }
 }

@@ -32,6 +32,7 @@ import dev.nue.slide.GroupSlideSettings
 import dev.nue.slide.PinnedSettings
 import dev.nue.slide.SlideLookSettings
 import dev.nue.icons.IconLooksRow
+import dev.nue.player.PlayerSettings
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.offset
@@ -1173,6 +1174,9 @@ fun SettingsScreen(
         },
         SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.settings_now_playing_show), "media music") {
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
+        },
+        SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.nue_player), "now playing media music audiobook audible podcast skip 30 seconds time line theme") {
+            PlayerSettings(nue, onUpdateNue)
         },
         SettingsEntry(
             SettingsPage.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
