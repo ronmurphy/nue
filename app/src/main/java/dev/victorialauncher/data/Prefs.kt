@@ -306,6 +306,7 @@ class Prefs(private val context: Context) {
         val NUE_USE_CELLS = booleanPreferencesKey("nue_use_cells")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
         val NUE_PLAYER_LOOKS = booleanPreferencesKey("nue_player_looks")
+        val NUE_PLAYER_APPS = stringPreferencesKey("nue_player_apps")
         // Without "nue_", which would make them part of a saved layout: how one listens to books does not change with it.
         val BOOK_SKIPS = booleanPreferencesKey("book_skips")
         val BOOK_LINE = booleanPreferencesKey("book_line")
@@ -640,6 +641,7 @@ class Prefs(private val context: Context) {
         cells = dev.nue.cells.Cells.decode(pref[Keys.NUE_CELLS]),
         useCells = pref[Keys.NUE_USE_CELLS] ?: true,
         playerLooks = pref[Keys.NUE_PLAYER_LOOKS] ?: true,
+        playerApps = pref[Keys.NUE_PLAYER_APPS].orEmpty().split('\n').filter { it.isNotEmpty() },
         bookSkips = pref[Keys.BOOK_SKIPS] ?: true,
         bookLine = pref[Keys.BOOK_LINE] ?: true,
         bookApps = pref[Keys.BOOK_APPS] ?: dev.nue.player.BOOK_APPS,
@@ -676,6 +678,7 @@ class Prefs(private val context: Context) {
             next.cells?.let { pref[Keys.NUE_CELLS] = it.encode() }
             pref[Keys.NUE_USE_CELLS] = next.useCells
             pref[Keys.NUE_PLAYER_LOOKS] = next.playerLooks
+            pref[Keys.NUE_PLAYER_APPS] = next.playerApps.joinToString("\n")
             pref[Keys.BOOK_SKIPS] = next.bookSkips
             pref[Keys.BOOK_LINE] = next.bookLine
             if (next.bookApps != dev.nue.player.BOOK_APPS || pref[Keys.BOOK_APPS] != null) pref[Keys.BOOK_APPS] = next.bookApps

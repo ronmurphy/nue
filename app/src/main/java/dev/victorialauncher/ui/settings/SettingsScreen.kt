@@ -1175,7 +1175,7 @@ fun SettingsScreen(
         SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.settings_now_playing_show), "media music") {
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
         },
-        SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.nue_player), "now playing media music audiobook audible podcast skip 30 seconds time line theme") {
+        SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.nue_player), "now playing media music audiobook audible podcast skip 30 seconds time line theme start continue") {
             PlayerSettings(nue, onUpdateNue)
         },
         SettingsEntry(

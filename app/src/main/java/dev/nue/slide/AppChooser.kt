@@ -44,14 +44,14 @@ import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.ui.common.AppIcon
 import dev.victorialauncher.ui.home.NueHome
 
-/** Ticks apps from the whole list; the order they are ticked in is the order they are kept in. */
+/** Ticks apps from the whole list, or of the packages [among] of the main profile; the order they are ticked in is the order they are kept in. */
 @Composable
-fun AppChooser(title: String, home: NueHome, chosen: List<String>, onDone: (List<String>) -> Unit, ordered: Boolean = true, onDismiss: () -> Unit) {
+fun AppChooser(title: String, home: NueHome, chosen: List<String>, onDone: (List<String>) -> Unit, ordered: Boolean = true, among: Set<String>? = null, onDismiss: () -> Unit) {
     var picked by remember { mutableStateOf(chosen.filter { it in home.apps }) }
     var query by remember { mutableStateOf("") }
     val all = remember(home.apps) {
         val first = picked.toSet()
-        home.apps.values.filter { it.kind != EntryKind.PRIVATE_SPACE }.map { it to home.nameOf(it) }
+        home.apps.values.filter { it.kind != EntryKind.PRIVATE_SPACE && (among == null || it.kind == EntryKind.APP && it.userSerial == 0L && it.packageName in among) }.map { it to home.nameOf(it) }
             .sortedWith(compareBy({ it.first.key !in first }, { it.second.lowercase() }))
     }
     WholeScreenDialog(onDismiss, darkIcons = MaterialTheme.colorScheme.surface.luminance() > 0.5f) {

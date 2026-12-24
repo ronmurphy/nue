@@ -88,6 +88,16 @@
     <string name="nue_player_looks">Player buttons follow the icon theme</string>
     <string name="nue_book_skips">30-second skips for audiobooks</string>
     <string name="nue_book_line">Time line for audiobooks</string>
+    <string name="nue_start_apps">Start from the player</string>
+    <string name="nue_start_detail">While nothing plays, the player stays and goes on with what these apps played last. With none chosen it is only there while something plays.</string>
+    <string name="nue_start_app">Play %1$s</string>
+    <string name="nue_start_tap">Tap to play</string>
+    <string name="nue_start_starting">Starting…</string>
+    <string name="nue_start_continue">Continue</string>
+    <string name="nue_start_left">Continue, %1$s left</string>
+    <string name="nue_start_opened">%1$s doesn\'t start by itself, so nue opened it</string>
+    <string name="nue_player_access_detail">Android asks you to allow nue first</string>
+    <string name="nue_player_access_allow">Allow</string>
     <string name="nue_book_apps">Audiobook apps</string>
     <string name="nue_book_detail">In these apps the player goes 30 seconds back and forward. Hold a button for a whole chapter, and drag the line to move. Podcast apps can be added too.</string>
     <string name="nue_book_back">30 seconds back</string>
@@ -596,7 +606,7 @@
 
     <!-- Now Playing -->
     <string name="now_playing_placeholder">Now Playing</string>
-    <string name="now_playing_enable_access">Enable Now Playing access</string>
+    <string name="now_playing_enable_access">See what\'s playing here</string>
     <string name="now_playing_open_failed">Can\'t open the app that\'s playing</string>
     <string name="now_playing_unknown_title">Unknown title</string>
     <string name="now_playing_previous">Previous</string>

@@ -1,0 +1,29 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const bg='linear-gradient(160deg,#27455c,#101c2b)';
+const S=(b,s)=>`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="#fff" style="flex:none;display:block">${b}</svg>`;
+const prev=s=>S('<path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/>',s), next=s=>S('<path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/>',s), pause=s=>S('<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',s);
+const skip=(s,back)=>S(`<g ${back?'':'transform="matrix(-1 0 0 1 24 0)"'}><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></g><text x=12 y=15.7 font-size=7.4 font-weight=700 text-anchor=middle font-family="Noto Sans">30</text>`,s);
+const cover=s=>`<div style="width:${s}px;height:${s}px;border-radius:8px;flex:none;background:linear-gradient(150deg,#c9803a,#5b2b1c);display:flex;align-items:center;justify-content:center;text-align:center;font:700 ${s*.17}px serif;line-height:1.15">Treasure<br>Island</div>`;
+const txt=(sub)=>`<div class=t><b style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Treasure Island</b><small style="font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${sub}</small></div>`;
+const btn=(...b)=>`<div style="display:flex;gap:11px;align-items:center">${b.join('')}</div>`;
+const line=`<div style="height:4px;border-radius:4px;background:#fff4;margin-top:9px;position:relative"><div style="width:62%;height:4px;border-radius:4px;background:#ffd479"></div><div style="position:absolute;left:61%;top:-4px;width:12px;height:12px;border-radius:50%;background:#ffd479"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.8;margin-top:6px"><span>14:20</span><span>8:45 left</span></div>`;
+const bar=h=>at('left:18px;right:18px;top:196px',h);
+const R=h=>`<div style="display:flex;align-items:center;gap:12px">${h}</div>`;
+const base=at('left:24px;top:46px','<div class=big>9:41</div><div style="font-size:15px">Thursday, December 24</div>');
+const apps=(t)=>at(`left:18px;width:300px;top:${t}px`,row('Phone')+row('Messages')+row('Camera'));
+const tag=(css,t)=>at(css,`<span style="background:#ffd479;color:#2a2412;font-size:12px;font-weight:600;border-radius:12px;padding:4px 10px;white-space:nowrap">${t}</span>`);
+const play=s=>S('<path d="M7 4.5v15l12.5-7.5z"/>',s);
+const app=(c,g,on)=>`<div style="width:38px;height:38px;border-radius:11px;background:${c};display:flex;align-items:center;justify-content:center;font:700 17px sans-serif;flex:none;${on?'box-shadow:0 0 0 2.5px #ffd479':''}">${g}</div>`;
+const A=on=>app('#f08a1c','A',on),P=on=>app('#7a3fd1','P',on),M=on=>app('#1f9d55','M',on);
+const two=(a,b)=>`<div class=t><b style="font-size:15px;font-weight:500;white-space:nowrap">${a}</b><small style="font-size:12px;opacity:.75;white-space:nowrap;display:block">${b}</small></div>`;
+page('nue: starting an app from the Now Playing bar when nothing is playing',[
+phone('A. Continue','The bar stays, with the last thing you played. Play carries on where you were, in the app it came from. Nothing to choose: it follows what you used last.',bg,
+ base+bar(R(cover(44)+two('Treasure Island','Continue, 8:45 left')+play(34)))+apps(292)),
+phone('B. A row of apps','The bar shows the apps you chose in settings. Tap one and it starts playing. No title or cover until it does.',bg,
+ base+bar(`<div style="font-size:12px;opacity:.75;margin-bottom:9px">Play</div><div style="display:flex;gap:16px">${A()+P()+M()}</div>`)+apps(292)),
+phone('C. Continue, with your apps (my pick)','A, plus the apps you chose, small, underneath. Play carries on with the last one; tap another to start that instead. With one app chosen, the row is left out.',bg,
+ base+bar(R(cover(44)+two('Treasure Island','Continue, 8:45 left')+play(34))+`<div style="display:flex;gap:14px;margin-top:13px">${A(1)+P()+M()}</div>`)+apps(320)),
+phone('D. One app, one button','You choose a single app in settings. The bar is just its icon and Play. The simplest, but music or a second app means opening it yourself.',bg,
+ base+bar(R(A()+two('Audible','Tap to play')+play(34)))+apps(292))])
+document.head.insertAdjacentHTML('beforeend','<style>.ph{height:500px!important}</style>');
+</script>

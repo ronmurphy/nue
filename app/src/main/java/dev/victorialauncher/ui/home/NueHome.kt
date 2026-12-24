@@ -60,6 +60,8 @@ class NueHome {
     var apps by mutableStateOf<Map<String, AppInfo>>(emptyMap())
     var names by mutableStateOf<Map<String, String>>(emptyMap())
     var haptics = true
+    /** The apps the player can start. */
+    val starters: List<AppInfo> get() = settings.playerApps.mapNotNull { apps[it] }
     val pinnedApps: List<AppInfo> get() = settings.pins.mapNotNull { apps[it] }
     /** With nothing pinned the button is still there, to choose some, unless something else has the corner. */
     val showsPins: Boolean get() = settings.showPins && (pinnedApps.isNotEmpty() || !settings.cornerTaken)

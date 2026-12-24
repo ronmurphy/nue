@@ -12,6 +12,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import dev.nue.player.PlayerMemory
 import dev.nue.player.Progress
 import dev.nue.popup.NoteDetail
 import dev.victorialauncher.widget.ClockWidgetProvider
@@ -195,6 +196,16 @@ class NowPlayingListenerService : NotificationListenerService() {
     }
 
     private fun republish() {
+        // Its last word, before it is gone.
+        val before = NowPlayingBus.state.value
+        val beforeAt = NowPlayingBus.progress.value
+        publish()
+        val now = NowPlayingBus.state.value
+        if (now != null) PlayerMemory.note(this, now, NowPlayingBus.progress.value, ended = false)
+        else if (before != null) PlayerMemory.note(this, before, beforeAt, ended = true)
+    }
+
+    private fun publish() {
         val controller = watched
         val state = controller?.playbackState
         if (controller == null || !isLive(state)) {

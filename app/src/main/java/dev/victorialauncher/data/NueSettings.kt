@@ -76,6 +76,8 @@ data class NueSettings(
     val bookSkips: Boolean = true,
     /** How far along a book is, under the player's buttons. */
     val bookLine: Boolean = true,
+    /** The apps, by key, that the player can start while nothing plays; with none it is gone until something does. */
+    val playerApps: List<String> = emptyList(),
     /** The apps, by package, that play books rather than music. */
     val bookApps: Set<String> = BOOK_APPS,
 ) {

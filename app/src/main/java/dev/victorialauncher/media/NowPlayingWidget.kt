@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.media
 
+import android.content.ComponentName
 import android.content.Context
 import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -15,7 +16,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import dev.nue.glass.PanelStyle
+import dev.nue.player.RestingPlayer
 import dev.nue.player.Skip
+import dev.nue.player.Starter
 import dev.nue.player.TimeLine
 import dev.nue.player.canSkip
 import dev.nue.player.rememberPlayerArt
@@ -53,8 +56,8 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -93,6 +96,17 @@ import androidx.compose.ui.res.stringResource
 fun isListenerEnabled(context: Context) =
     NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
+/** Opens nue's own switch for it; the list of every app only where a phone lacks that page. */
+fun askForAccess(context: Context) {
+    val own = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+        Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+        ComponentName(context, NowPlayingListenerService::class.java).flattenToString(),
+    )
+    for (intent in listOf(own, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) {
+        if (runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
+    }
+}
+
 /**
  * Brings up whatever is playing, and reports whether anything could be.
  *
@@ -105,7 +119,8 @@ fun isListenerEnabled(context: Context) =
  * resumes the player's existing task anyway, which is the same screen.
  */
 fun openNowPlayingApp(context: Context): Boolean {
-    val controller = NowPlayingBus.state.value?.controller ?: return false
+    if (!isListenerEnabled(context)) { askForAccess(context); return true }
+    val controller = NowPlayingBus.state.value?.controller ?: return Starter.resting?.let { Starter.open(context, it) } ?: false
 
     context.packageManager.getLaunchIntentForPackage(controller.packageName)?.let { launch ->
         if (runCatching {
@@ -171,24 +186,14 @@ fun NowPlayingWidget(
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    stringResource(R.string.now_playing_enable_access),
-                    color = contentColor,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                IconButton(onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }) {
-                    Icon(
-                        Icons.Filled.MusicNote,
-                        contentDescription = stringResource(R.string.settings_open_settings),
-                        tint = contentColor,
-                    )
+                Icon(Icons.Filled.MusicNote, contentDescription = null, tint = contentColor)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.now_playing_enable_access), color = contentColor, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.nue_player_access_detail), color = contentColor.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
                 }
+                Spacer(Modifier.width(8.dp))
+                Button(onClick = { askForAccess(context) }) { Text(stringResource(R.string.nue_player_access_allow)) }
             }
         }
         return
@@ -198,7 +203,8 @@ fun NowPlayingWidget(
     // service. Nothing to show means nothing is drawn and no space is taken.
     val nowPlaying by NowPlayingBus.state.collectAsState()
     val current = nowPlaying ?: run {
-        if (showPlaceholder) {
+        if (LocalNueHome.current.starters.isNotEmpty()) RestingPlayer(heightDp, contentColor, alignment, tall, modifier)
+        else if (showPlaceholder) {
             Surface(
                 modifier = modifier.fillMaxWidth().height(heightDp.dp),
                 color = contentColor.copy(alpha = 0.08f),
@@ -410,7 +416,7 @@ fun NowPlayingWidget(
 /** [painted] is the button in the icon theme, whole; without it [icon] in [tint]. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TransportButton(
+internal fun TransportButton(
     icon: ImageVector,
     painted: ImageBitmap?,
     description: String,

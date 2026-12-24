@@ -169,7 +169,7 @@ fun TimeLine(position: () -> Long, said: Any?, duration: Long, playing: Boolean,
 }
 
 /** A theme's color can be as dark, or as light, as the wallpaper; the text's color never is. */
-private fun readable(color: Color, text: Color): Color {
+internal fun readable(color: Color, text: Color): Color {
     val apart = if (text.luminance() > 0.5f) color.luminance() else 1f - color.luminance()
     return if (apart < 0.3f) lerp(color, text, 0.5f) else color
 }

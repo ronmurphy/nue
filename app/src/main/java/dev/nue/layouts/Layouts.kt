@@ -66,7 +66,7 @@ data class Layouts(val active: String = FIRST, val all: List<SavedLayout> = list
         private val CONTENT = setOf(
             "favorites_order", FOLDERS, "context_rules_json", "home_icon_overrides_json", "widget_id", WIDGET_IDS, "widget_position", "home_layout",
             "lone_widget_heights", "lone_widget_sides", "corner_button_key",
-            CELLS, "nue_lifts", "nue_hidden_widgets", "nue_backgrounds", "nue_pins",
+            CELLS, "nue_lifts", "nue_hidden_widgets", "nue_backgrounds", "nue_pins", "nue_player_apps",
         )
 
         /** nue's own settings are about the home screen, so a new one belongs to it without being added here. */
