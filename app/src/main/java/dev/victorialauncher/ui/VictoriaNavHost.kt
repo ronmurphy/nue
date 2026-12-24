@@ -1036,7 +1036,7 @@ fun VictoriaNavHost(
                 onSetDimColor = { scope.launch { app.prefs.setDimColor(it) } },
                 onSetAllowRotation = { scope.launch { app.prefs.setAllowRotation(it) } },
                 onSetShortcutSwipe = { scope.launch { app.prefs.setShortcutSwipe(it) } },
-                        onExportSettings = { exportLauncher.launch("victoria-launcher-settings.json") },
+                        onExportSettings = { exportLauncher.launch("nue-settings.json") },
                 onImportSettings = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 onSetIconShape = { scope.launch { app.prefs.setIconShape(it); clearIconCache() } },
                 onSetThemedIcons = { scope.launch { app.prefs.setThemedIcons(it); clearIconCache() } },

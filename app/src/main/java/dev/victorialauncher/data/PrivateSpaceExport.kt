@@ -3,6 +3,7 @@ package dev.victorialauncher.data
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.URLDecoder
 
 // What a backup leaves out so it never names a private app or says how often it was opened —
 // whether or not the space happens to be unlocked at the moment someone exports, and whether
@@ -33,6 +34,10 @@ internal const val PREF_QUICK_LAUNCH_LEFT = "quick_launch_left_key"
 internal const val PREF_QUICK_LAUNCH_RIGHT = "quick_launch_right_key"
 internal const val PREF_SWIPE_UP_ACTION = "swipe_up_action"
 internal const val PREF_SWIPE_DOWN_ACTION = "swipe_down_action"
+internal const val PREF_CORNER_BUTTON = "corner_button_key"
+internal const val PREF_NUE_PINS = "nue_pins"
+internal const val PREF_NUE_TUCKED = "nue_tucked"
+internal const val PREF_NUE_CELLS = "nue_cells"
 
 /**
  * Strips every second profile's keys out of one stored preference's value, given the DataStore
@@ -74,7 +79,9 @@ fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Bo
         PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value
         PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_ICON_OVERRIDES, PREF_HOME_ICON_OVERRIDES, PREF_LAUNCH_COUNTS, PREF_CONTEXT_RULES ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
-        PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT, PREF_SWIPE_UP_ACTION, PREF_SWIPE_DOWN_ACTION -> {
+        PREF_NUE_PINS, PREF_NUE_TUCKED -> (value as? String)?.let { stripJsonLists(it, isPrivate) } ?: value
+        PREF_NUE_CELLS -> (value as? String)?.let { stripCells(it, isPrivate) } ?: value
+        PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT, PREF_SWIPE_UP_ACTION, PREF_SWIPE_DOWN_ACTION, PREF_CORNER_BUTTON -> {
             // Not `?.let { ... } ?: value`: that Elvis would mistake the deliberate null this
             // branch can return (drop the slot) for the cast having failed, and hand the
             // private key straight back out.
@@ -134,6 +141,35 @@ private fun stripJsonMap(raw: String, isPrivate: (String) -> Boolean): String {
     if (toDrop.isEmpty()) return raw
     toDrop.forEach { obj.remove(it) }
     return obj.toString()
+}
+
+/** Pins, and what is tucked in an app's pop-up: a JSON object of lists of app keys, which can be named by one too. */
+private fun stripJsonLists(raw: String, isPrivate: (String) -> Boolean): String {
+    val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return raw
+    val out = JSONObject()
+    var changed = false
+    obj.keys().forEach { name ->
+        val list = obj.optJSONArray(name)
+        when {
+            isPrivate(name) -> changed = true
+            list == null -> out.put(name, obj.get(name))
+            else -> {
+                val kept = List(list.length()) { list.optString(it) }.filterNot(isPrivate)
+                if (kept.size != list.length()) changed = true
+                out.put(name, JSONArray(kept))
+            }
+        }
+    }
+    return if (changed) out.toString() else raw
+}
+
+/** One cell a line, ending in what is in it, URL-encoded (see [dev.nue.cells.Cells.encode]). The cells stay. */
+private fun stripCells(raw: String, isPrivate: (String) -> Boolean): String = raw.split("\n").joinToString("\n") { line ->
+    val items = line.substringAfterLast('|', "")
+    val kept = items.split(',').filterNot { item ->
+        isPrivate(runCatching { URLDecoder.decode(item, "UTF-8") }.getOrDefault(item))
+    }
+    line.dropLast(items.length) + kept.joinToString(",")
 }
 
 /**

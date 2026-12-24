@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.cells.Cell
+import dev.nue.cells.Cells
+import dev.nue.popup.Tucked
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -222,5 +225,40 @@ class PrivateSpaceExportTest {
         val lookalike = "shortcut:com.x/a|u${privateSerial}b"
         val raw = listOf(a, lookalike).joinToString("\n")
         assertSame(raw, stripPrivateSpaceFromExport("favorites_order", raw, strip))
+    }
+
+    // --- nue's own: pins, tucked apps, cells and the corner button ---------------------------
+
+    @Test
+    fun `private apps leave the pins and the pop-ups, as members and as owners`() {
+        val pins = Tucked.encode(mapOf("pins" to listOf(a, bPrivate, c)))
+        assertEquals(mapOf("pins" to listOf(a, c)), Tucked.decode(stripPrivateSpaceFromExport("nue_pins", pins, strip) as String))
+        val tucked = Tucked.encode(mapOf(a to listOf(bPrivate, c), bPrivate to listOf(a)))
+        assertEquals(mapOf(a to listOf(c)), Tucked.decode(stripPrivateSpaceFromExport("nue_tucked", tucked, strip) as String))
+    }
+
+    @Test
+    fun `a private app leaves its cell and the cell stays`() {
+        val cells = Cells(listOf(
+            Cell(1, 0, 0, Cells.FULL, 5_000, listOf("widget:7", bPrivate)),
+            Cell(2, 0, 5_000, Cells.FULL, Cells.FULL, listOf(a, bPrivate, c)),
+        ))
+        val kept = Cells.decode(stripPrivateSpaceFromExport("nue_cells", cells.encode(), strip) as String)!!
+        assertEquals(listOf(listOf("widget:7"), listOf(a, c)), kept.list.map { it.items })
+        assertEquals(cells.list.map { it.copy(items = emptyList()) }, kept.list.map { it.copy(items = emptyList()) })
+    }
+
+    @Test
+    fun `nue's settings with no private key come back the same`() {
+        val cells = Cells(listOf(Cell(1, 0, 0, Cells.FULL, Cells.FULL, listOf("clock", a)))).encode()
+        assertEquals(cells, stripPrivateSpaceFromExport("nue_cells", cells, strip))
+        val pins = Tucked.encode(mapOf("pins" to listOf(a, c)))
+        assertSame(pins, stripPrivateSpaceFromExport("nue_pins", pins, strip))
+    }
+
+    @Test
+    fun `a corner button on a private app is dropped`() {
+        assertNull(stripPrivateSpaceFromExport("corner_button_key", bPrivate, strip))
+        assertEquals(a, stripPrivateSpaceFromExport("corner_button_key", a, strip))
     }
 }
