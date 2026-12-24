@@ -220,12 +220,34 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import dev.victorialauncher.R
 import dev.victorialauncher.media.NotificationCountBus
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.snapshotFlow
+import dev.nue.cells.CellAlign
+import dev.nue.cells.CellControls
+import dev.nue.cells.CellLook
+import dev.nue.cells.CellStyle
+import dev.nue.cells.Cells
+import dev.nue.cells.CellsOfHome
+import dev.nue.cells.OldBlock
+import dev.nue.cells.cellsFrom
 import dev.nue.clock.ClockStyle
 import dev.nue.clock.NueClock
 import dev.victorialauncher.media.NotificationLine
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.stringResource
+
+/** The search bar at the foot of the home screen. */
+@Composable
+private fun SearchRow(color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) = Row(
+    modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).clip(CircleShape)
+        .background(color.copy(alpha = 0.16f)).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Icon(Icons.Filled.Search, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+    Spacer(Modifier.width(12.dp))
+    Text(stringResource(R.string.applist_search), color = color)
+}
 
 private sealed interface HomeItem {
     data object Widget : HomeItem
@@ -474,8 +496,12 @@ fun HomeScreen(
     var rootY by remember { mutableFloatStateOf(0f) }
 
     val gridColumns = nue.columns
+    val cellState = nueHome.cells
+    val aboveCells = topBarInsets.getTop(density)
+    val belowCells = WindowInsets.navigationBars.getBottom(density) + with(density) { if (nue.searchBar) 64.dp.roundToPx() else 0 }
+    cellState.above = aboveCells
     val arrangeState = remember { ArrangeState() }
-    LaunchedEffect(editMode) { if (!editMode) { nueHome.editing = null; nueHome.tuning = null; EditReturn.mark(null) } }
+    LaunchedEffect(editMode) { if (!editMode) { cellState.leave(); nueHome.editing = null; nueHome.tuning = null; EditReturn.mark(null) } }
     var topBarPx by remember { mutableIntStateOf(0) }
     var trayPx by remember { mutableIntStateOf(0) }
     val shelving = editMode && nueHome.tuning == null
@@ -603,7 +629,7 @@ fun HomeScreen(
     }
 
     nueHome.standsAlone = { id ->
-        displayItems.firstNotNullOfOrNull {
+        if (nue.shownCells != null) null else displayItems.firstNotNullOfOrNull {
             when {
                 !favoritesReorderable -> null
                 it is HomeItem.LoneGroup && it.folder.id == id -> true
@@ -671,6 +697,12 @@ fun HomeScreen(
         }
     }
 
+    val seenBoxes = remember { mutableStateOf<Map<String, Pair<Float, Float>>>(emptyMap()) }
+    LaunchedEffect(editMode, nue.cells == null) {
+        if (!editMode && nue.cells == null) snapshotFlow { arrangeState.units.mapValues { (_, keys) -> arrangeState.boxOf(keys) } }
+            .collect { now -> seenBoxes.value = now.mapNotNull { (unit, box) -> box?.let { unit to (it.top to it.bottom) } }.toMap() }
+    }
+
     LaunchedEffect(favBounds) {
         val (top, bottom) = favBounds ?: return@LaunchedEffect
         onFavoritesBoundsChanged(top, bottom)
@@ -707,7 +739,7 @@ fun HomeScreen(
     // that clear would cost every default setup — swipe on the right, favorites on the left —
     // shorter names and moved handles for a problem it does not have. Centered favorites are
     // held clear on both sides, or clearing one would pull them off center.
-    val stripInset = remember(stripInsetSide, edgeZoneSide, edgeZoneExtentDp, alignment, gridColumns) {
+    val stripClear = remember(stripInsetSide, edgeZoneSide, edgeZoneExtentDp, alignment, gridColumns) {
         fun covers(side: EdgeSide?, which: EdgeSide) = side == which || side == EdgeSide.BOTH
         val zone = edgeZoneExtentDp.dp
         // Two columns reach both sides, so there is an icon by either edge.
@@ -728,8 +760,9 @@ fun HomeScreen(
         }
         val start = maxOf(if (covers(stripInsetSide, EdgeSide.LEFT)) STRIP_INSET else 0.dp, zoneStart)
         val end = maxOf(if (covers(stripInsetSide, EdgeSide.RIGHT)) STRIP_INSET else 0.dp, zoneEnd)
-        if (start == 0.dp && end == 0.dp) Modifier else Modifier.padding(start = start, end = end)
+        start to end
     }
+    val stripInset = Modifier.padding(start = stripClear.first, end = stripClear.second)
     // Controls in a folder — Now Playing's buttons, a widget's height stepper — reach the far
     // end, which is the end the inset above leaves under the zone, and there the zone takes
     // their taps. So they make up whatever the folder's own inset did not clear.
@@ -827,9 +860,48 @@ fun HomeScreen(
         commitOrder(order)
     }
 
+    // Cells are made of the home screen as it was last seen, the first time Edit layout is opened.
+    LaunchedEffect(editMode) {
+        if (!editMode || !nue.useCells || nue.cells != null || viewportHeight == 0) return@LaunchedEffect
+        val high = (viewportHeight - aboveCells - belowCells).coerceAtLeast(1)
+        fun at(y: Float) = (y - aboveCells) / high * Cells.FULL
+        fun tokens(item: HomeItem): List<String> = when (item) {
+            is HomeItem.ShelfMark -> emptyList()
+            HomeItem.Widget -> if (widgetsStacked || slotIds.size == 1) slotIds.map { HomeLayout.lone(it) } else listOf(Cells.STACK + slotIds.joinToString(","))
+            is HomeItem.LoneGroup -> listOf(folderToken(item.folder.id))
+            else -> listOf(measureKey(item))
+        }
+        val align = when (alignment) { HomeAlignment.LEFT -> CellAlign.LEFT; HomeAlignment.CENTER -> CellAlign.CENTER; HomeAlignment.RIGHT -> CellAlign.RIGHT }
+        val blocks = ArrayList<OldBlock>()
+        val unseen = ArrayList<String>()
+        displayItems.indices.groupBy { places[it].unit }.values.forEach { rows ->
+            val items = rows.map { displayItems[it] }.filter { it !is HomeItem.ShelfMark }.ifEmpty { return@forEach }
+            val seen = seenBoxes.value[places[rows[0]].unit]
+            val widget = items[0] is HomeItem.Widget || items[0] is HomeItem.LoneWidget
+            val held = items.flatMap { tokens(it) }
+            if (seen == null) unseen += held
+            else blocks += OldBlock(held, at(seen.first), at(seen.second), CellStyle(if (items[0].layoutToken == null && gridColumns == 2) CellAlign.LEFT else align, side = when (val it = items[0]) {
+                HomeItem.Widget -> widgetSidePaddingDp
+                is HomeItem.LoneWidget -> loneWidgetSides[it.id]?.first ?: widgetSidePaddingDp
+                else -> null
+            }), widget)
+        }
+        var made = cellsFrom(blocks)
+        // What is not on show now, such as Now Playing, stands under the first thing that is not a widget.
+        unseen.forEach { token ->
+            val cell = made.list.firstOrNull { c -> c.items.isNotEmpty() && c.items.none(Cells::isWidget) } ?: made.list.first()
+            made = made.put(token, cell.id, cell.items.size)
+        }
+        nueHome.change(true) { it.copy(cells = made) }
+    }
+
     /** One app or group, in the list, in a cell of the grid, or in [panelParent]'s open panel. */
     @Composable
-    fun EntryContent(item: HomeItem, dragHandle: Modifier?, pad: Int, color: Color, panelParent: Folder? = null) {
+    fun EntryContent(item: HomeItem, dragHandle: Modifier?, pad: Int, color: Color, panelParent: Folder? = null, look: CellLook? = null) {
+        val iconSizeDp = look?.iconDp ?: iconSizeDp
+        val alignment = if (look == null) alignment else if (look.names && showFavoriteLabels) HomeAlignment.LEFT else HomeAlignment.CENTER
+        val showFavoriteLabels = showFavoriteLabels && look?.names != false
+        val gridColumns = if (look != null) 2 else gridColumns
         when (item) {
         is HomeItem.FolderItem -> {
             // Recursive for the folders kept inside folders (#188). [path] is
@@ -1098,7 +1170,54 @@ fun HomeScreen(
                 )
             },
     ) {
-        Column(
+        val cells = nue.shownCells
+        if (cells != null) CellsOfHome(
+            cells, nueHome, favorites, widgetIds, showClock, showNowPlaying, editMode, contentColor, hapticsEnabled,
+            aboveCells, belowCells, { offsetY.value }, stripClear, iconSizeDp, itemSpacingDp, sidePaddingDp, viewportHeight,
+            onViewportFilled = { contentHeight = it },
+            onAppsSeen = { top, bottom -> favBounds = top to bottom },
+            onBlocksSeen = { widgetBlocks = it },
+            entry = { item, look ->
+                val color = look.background.let { if (editMode && it == null) Color.White else textOn(it, contentColor) }
+                CompositionLocalProvider(LocalTextStyle provides sectionTextStyle(look.background), LocalIconConfig provides favoriteIconConfig) {
+                    EntryContent(if (item is FavoriteEntry.App) HomeItem.Favorite(item.app) else HomeItem.FolderItem((item as FavoriteEntry.FolderRef).folder), null, 8, color, look = look)
+                }
+            },
+            block = { token, look, modifier ->
+                val color = look.background.let { if (editMode && it == null) Color.White else textOn(it, contentColor) }
+                val along = when (look.align) { CellAlign.LEFT -> HomeAlignment.LEFT; CellAlign.CENTER -> HomeAlignment.CENTER; CellAlign.RIGHT -> HomeAlignment.RIGHT }
+                CompositionLocalProvider(LocalTextStyle provides sectionTextStyle(look.background)) {
+                    when {
+                        token == Cells.CLOCK -> NueClock(
+                            nue, color, along, look.sideDp,
+                            onEditLayout = { onEditModeChange(true) }, onOpenSettings = onOpenSettings,
+                            arranging = editMode, onPlaced = { cellState.place(token, it) },
+                        )
+                        token == Cells.NOW_PLAYING -> Box(Modifier.onGloballyPositioned { cellState.place(token, it) }) {
+                            NowPlayingBlock(
+                                showPlaceholder = editMode, heightDp = nowPlayingHeightDp, contentColor = color,
+                                alignment = along, iconSide = iconSide, sidePaddingDp = look.sideDp, padTop = 0, padBottom = 0,
+                                touchPosition = touchPosition, menuExpanded = nowPlayingMenu, menuOffset = nowPlayingMenuOffset,
+                                onOpenMenu = { offset -> nowPlayingMenuOffset = offset; nowPlayingMenu = true },
+                                onDismissMenu = { nowPlayingMenu = false },
+                                onEditLayout = { nowPlayingMenu = false; onEditModeChange(true) },
+                                onOpenSettings = { nowPlayingMenu = false; onOpenSettings() },
+                            )
+                        }
+                        else -> BoxWithConstraints(modifier) {
+                            WidgetSlot(
+                                widgetIds = Cells.widgetIds(token).filter { it in widgetIds },
+                                heightDp = maxHeight.value.toInt().coerceAtLeast(1), stacked = false, autoHeight = false,
+                                onEditLayout = { onEditModeChange(true) }, actions = widgetActions, homeIntentTick = homeIntentTick,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+            },
+        )
+        if (cells != null && nue.searchBar && !editMode) SearchRow(contentColor, onOpenCornerSearch, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        if (cells == null) Column(
             modifier = Modifier
                 // Sideways the camera cutout is down one edge rather than along the top, and
                 // it sat over the favorites. Only the horizontal sides are taken, so a phone
@@ -1374,22 +1493,7 @@ fun HomeScreen(
                 }
             }
             }
-            if (nue.searchBar && !shelving) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
-                        .clip(CircleShape)
-                        .background(contentColor.copy(alpha = 0.16f))
-                        .clickable(onClick = onOpenCornerSearch)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Search, contentDescription = null, tint = contentColor, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(stringResource(R.string.applist_search), color = contentColor)
-                }
-            }
+            if (nue.searchBar && !shelving) SearchRow(contentColor, onOpenCornerSearch)
             // On the side the apps start from, the pinned corner would lie over the last of them.
             // So it would over anything as wide as the screen.
             val wideLast = displayItems.lastOrNull().let { it is HomeItem.Widget || it is HomeItem.LoneWidget || it is HomeItem.NowPlaying }
@@ -1448,7 +1552,14 @@ fun HomeScreen(
             }
         }
 
-        if (editMode) {
+        if (cells != null && editMode && !cellState.letters) CellControls(
+            cells, nueHome, sidePaddingDp, iconSizeDp, itemSpacingDp, nowPlayingHeightDp, onResizeNowPlaying,
+            nameOf = { token ->
+                favorites.firstOrNull { it.token == token }?.let { if (it is FavoriteEntry.App) displayName(it.app) else (it as FavoriteEntry.FolderRef).folder.name }
+            },
+            onWidget = widgetActions.onAddWidget, onApp = onManageFavorites, onLetters = onEditScrubBand, onDone = { onEditModeChange(false) },
+        )
+        if (editMode && cells == null) {
             BackHandler(enabled = nueHome.tuning != null) { nueHome.tuning = null }
             EditTopBar(
                 adjusting = !shelving, onShelves = { nueHome.tuning = null }, onDone = { onEditModeChange(false) },
@@ -1493,7 +1604,8 @@ fun HomeScreen(
         nueHome.editing?.takeIf { editMode }?.let { section ->
             BackHandler { nueHome.editing = null }
             // Away from what it changes, so that stays in sight.
-            val low = places.any { it.unit == nueHome.tuning && it.shelf == Shelf.BOTTOM }
+            val low = if (cells != null) cellState.selected?.let { cells[it] }?.let { it.top + it.bottom > Cells.FULL } == true
+                else places.any { it.unit == nueHome.tuning && it.shelf == Shelf.BOTTOM }
             Unshadowed { BackgroundSheet(
                 section, nueHome, contentColor, wholeScreen(), onClose = { nueHome.editing = null },
                 modifier = Modifier.align(if (low) Alignment.TopCenter else Alignment.BottomCenter)

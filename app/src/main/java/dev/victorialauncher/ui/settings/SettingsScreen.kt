@@ -428,9 +428,15 @@ fun SettingsScreen(
                 listOf(1, 2).forEach { n -> FilledChip("$n", nue.columns == n) { onUpdateNue { it.copy(columns = n) } } }
             }
         },
+        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_cells), "cells divide slash split edit layout shelves grid") {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.nue_cells), detail = stringResource(R.string.nue_cells_detail),
+                checked = nue.useCells, onCheckedChange = { on -> onUpdateNue { it.copy(useCells = on) } },
+            )
+        },
         SettingsEntry(
             SettingsSection.LAYOUT, stringResource(R.string.nue_panel), "folder group bottom panel",
-            visible = nue.columns == 1,
+            visible = nue.columns == 1 && nue.shownCells == null,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.nue_panel), detail = stringResource(R.string.nue_panel_detail),

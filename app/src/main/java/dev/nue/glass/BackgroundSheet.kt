@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.nue.cells.Cells
 import dev.victorialauncher.R
 import dev.victorialauncher.data.NueSettings
 import dev.victorialauncher.ui.home.EditReturn
@@ -129,7 +130,7 @@ fun KeepGlassPicture(home: NueHome) {
     val context = LocalContext.current
     var resumed by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { resumed++; onPauseOrDispose { } }
-    val blurs = (home.settings.backgrounds.values + home.settings.slidePanel).filter { it.style.usesPicture }.map { it.blur }.toSet()
+    val blurs = (home.settings.backgrounds.values + home.settings.slidePanel + home.settings.shownCells?.list.orEmpty().mapNotNull { it.style.look }).filter { it.style.usesPicture }.map { it.blur }.toSet()
     // The swatches in the sheet show every style, whichever are in use.
     val wanted = if (home.editing != null || home.choosingLook) blurs + PanelStyle.entries.filter { it.usesPicture }.map { it.blur } else blurs
     LaunchedEffect(wanted.isEmpty(), resumed, home.pictureTick) {
@@ -230,11 +231,26 @@ fun GlassPictureRow() {
 /** Everything about one section's background, over the home screen it is changing. */
 @Composable
 fun BackgroundSheet(section: HomeSection, home: NueHome, textColor: Color, screen: Size, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    // In cells, each has a look of its own.
+    val cell = home.settings.shownCells?.let { all -> home.cells.selected?.let(all::get) }
     BackgroundSheet(
-        stringResource(section.label), home.settings.backgrounds[section] ?: SectionBackground(), home, textColor, screen,
-        { value, save -> home.change(save) { it.copy(backgrounds = it.backgrounds + (section to value)) } },
+        stringResource(section.label), cell?.style?.look ?: home.settings.backgrounds[section] ?: SectionBackground(), home, textColor, screen,
+        { value, save ->
+            home.change(save) { s ->
+                if (cell == null) s.copy(backgrounds = s.backgrounds + (section to value))
+                else s.copy(cells = s.cells?.change(cell.id) { it.copy(style = it.style.copy(look = value)) })
+            }
+        },
         onSetting = { EditReturn.mark(section) }, onClose, modifier,
-        everywhere = { value -> home.change(true) { s -> s.copy(backgrounds = HomeSection.entries.associateWith { value }) }; onClose() },
+        everywhere = { value ->
+            home.change(true) { s ->
+                s.copy(
+                    backgrounds = HomeSection.entries.associateWith { value },
+                    cells = s.cells?.let { all -> Cells(all.list.map { it.copy(style = it.style.copy(look = null)) }) },
+                )
+            }
+            onClose()
+        },
     )
 }
 

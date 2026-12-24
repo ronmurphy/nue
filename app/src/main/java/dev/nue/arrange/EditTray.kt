@@ -108,7 +108,7 @@ fun EditTopBar(adjusting: Boolean, onShelves: () -> Unit, onDone: () -> Unit, mo
 }
 
 @Composable
-private fun Tray(modifier: Modifier, inset: Modifier, content: @Composable () -> Unit) = Unshadowed {
+internal fun Tray(modifier: Modifier, inset: Modifier, content: @Composable () -> Unit) = Unshadowed {
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surface) {
         Column(inset.padding(horizontal = 20.dp, vertical = 14.dp)) { content() }
     }
@@ -147,24 +147,28 @@ fun TuneTray(name: String, tunes: List<Tune>, onLook: () -> Unit, modifier: Modi
         }
     }
     Spacer(Modifier.height(4.dp))
-    tunes.forEach { tune ->
-        val label = stringResource(tune.label)
-        // Followed here while held: what is stored comes back a moment later.
-        var held by remember(name, tune.label) { mutableStateOf(false) }
-        var at by remember(name, tune.label) { mutableFloatStateOf(tune.value.toFloat()) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 14.sp, modifier = Modifier.width(104.dp))
-            Slider(
-                value = (if (held) at else tune.value.toFloat()).coerceIn(tune.range.first.toFloat(), tune.range.last.toFloat()),
-                onValueChange = {
-                    val before = (if (held) at else tune.value.toFloat()).roundToInt()
-                    held = true; at = it
-                    if (it.roundToInt() != before) tune.onChange(it.roundToInt(), false)
-                },
-                onValueChangeFinished = { if (held) tune.onChange(at.roundToInt(), true); held = false },
-                valueRange = tune.range.first.toFloat()..tune.range.last.toFloat(),
-                modifier = Modifier.weight(1f).semantics { contentDescription = label },
-            )
-        }
+    tunes.forEach { TuneRow(name, it) }
+}
+
+/** One of those sliders. [name] is what it is for, so that another's does not start from where this one was held. */
+@Composable
+fun TuneRow(name: String, tune: Tune) {
+    val label = stringResource(tune.label)
+    // Followed here while held: what is stored comes back a moment later.
+    var held by remember(name, tune.label) { mutableStateOf(false) }
+    var at by remember(name, tune.label) { mutableFloatStateOf(tune.value.toFloat()) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontSize = 14.sp, modifier = Modifier.width(104.dp))
+        Slider(
+            value = (if (held) at else tune.value.toFloat()).coerceIn(tune.range.first.toFloat(), tune.range.last.toFloat()),
+            onValueChange = {
+                val before = (if (held) at else tune.value.toFloat()).roundToInt()
+                held = true; at = it
+                if (it.roundToInt() != before) tune.onChange(it.roundToInt(), false)
+            },
+            onValueChangeFinished = { if (held) tune.onChange(at.roundToInt(), true); held = false },
+            valueRange = tune.range.first.toFloat()..tune.range.last.toFloat(),
+            modifier = Modifier.weight(1f).semantics { contentDescription = label },
+        )
     }
 }

@@ -657,4 +657,24 @@
     <string name="widget_clock_minutes_same">Same as hours</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">System theme</string>
+    <string name="nue_cell_hint">Slash to divide, pinch to join, hold to move, tap to adjust</string>
+    <string name="nue_cell_widget_least">That widget won\'t go any smaller</string>
+    <string name="nue_cell_least">A cell can\'t be smaller than that</string>
+    <string name="nue_cell_no_join">Those two don\'t make one whole cell</string>
+    <string name="nue_cell_empty">Empty cell</string>
+    <string name="nue_cell_undo">Undo</string>
+    <string name="nue_cell_split_across">Divide into top and bottom</string>
+    <string name="nue_cell_split_down">Divide into left and right</string>
+    <string name="nue_cell_place">Place</string>
+    <string name="nue_cell_size">Size</string>
+    <string name="nue_cell_left">Left</string>
+    <string name="nue_cell_center">Center</string>
+    <string name="nue_cell_right">Right</string>
+    <string name="nue_cell_fill">Background fills the cell</string>
+    <string name="nue_cell_icon">Icon size</string>
+    <string name="nue_cell_space">Space between</string>
+    <string name="nue_cell_columns">Columns</string>
+    <string name="nue_cell_height">Height</string>
+    <string name="nue_cells">Cells</string>
+    <string name="nue_cells_detail">Divide the home screen with a slash and join it with a pinch. Off brings back the layout from before.</string>
 </resources>

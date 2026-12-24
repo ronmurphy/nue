@@ -38,7 +38,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.nue.cells.LettersEdit
 import dev.victorialauncher.R
+import dev.victorialauncher.ui.home.LocalNueHome
 import dev.victorialauncher.data.EdgeSide
 import kotlin.math.roundToInt
 
@@ -83,6 +85,11 @@ fun BandEditOverlay(
     safeTopPx: Float = 0f,
     safeBottomPx: Float = 0f,
 ) {
+    val home = LocalNueHome.current
+    if (home.settings.shownCells != null) {
+        LettersEdit(home.cells, band, side, letters, safeTopPx, viewportHeightPx - safeBottomPx, onBandChange, onReset, onDone)
+        return
+    }
     val density = LocalDensity.current
     val minHeightPx = with(density) { MIN_BAND_HEIGHT.toPx() }
     // Half a line, so a letter's middle lands on the position the strip would give it.

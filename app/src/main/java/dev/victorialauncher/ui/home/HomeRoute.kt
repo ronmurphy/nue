@@ -383,7 +383,7 @@ fun HomeRoute(
     // hand wins over the measured favorites, which is what makes it stop following them.
     var bandEditMode by remember { mutableStateOf(false) }
     val homeContentAlpha by animateFloatAsState(
-        if (bandEditMode) 0f else 1f,
+        if (bandEditMode && LocalNueHome.current.settings.shownCells == null) 0f else 1f,
         label = "homeContentAlpha",
     )
     // Edit mode borrows the app list's dim. Its controls are small text over whatever the

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.cells.Cells
 import dev.nue.clock.ClockStyle
 import dev.nue.glass.HomeSection
 import dev.nue.glass.PanelStyle
@@ -64,12 +65,18 @@ data class NueSettings(
     val tucked: Map<String, List<String>> = emptyMap(),
     /** How far up its shelf something was moved, in dp. */
     val lifts: Map<String, Int> = emptyMap(),
+    /** The home screen in cells; null until Edit layout is first opened and makes them from what was there. */
+    val cells: Cells? = null,
+    /** Off goes back to the home screen as it was before cells, which is kept. */
+    val useCells: Boolean = true,
 ) {
     val slidePanel: SectionBackground
         get() = slideLook ?: backgrounds[HomeSection.APPS]?.takeIf { it.style != PanelStyle.NONE } ?: SectionBackground(PanelStyle.LIQUID)
 
     /** Two columns leave no room to unfold a group in place, so they always use the panel. */
-    val opensInPanel: Boolean get() = groupPanel || columns == 2
+    val opensInPanel: Boolean get() = groupPanel || columns == 2 || shownCells != null
+
+    val shownCells: Cells? get() = cells.takeIf { useCells }
 
     /** The clock is one of the widgets, so it goes with them. */
     val shownClock: ClockStyle get() = if (showWidgets) clock else ClockStyle.OFF

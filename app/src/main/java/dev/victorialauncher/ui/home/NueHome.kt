@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.mutableIntStateOf
+import dev.nue.cells.CellState
 import dev.nue.glass.GlassPicture
 import dev.nue.glass.HomeSection
 import dev.nue.slide.SlideState
@@ -38,6 +39,8 @@ class NueHome {
 
     /** What the sliders in Edit layout are for, one unit of [dev.nue.arrange.Shelves]; null shows the shelves. */
     var tuning by mutableStateOf<String?>(null)
+    /** The home screen in cells: where things are, and what is being done to them. */
+    val cells = CellState()
     /** The section whose background is being changed. */
     var editing by mutableStateOf(EditReturn.pending)
     /** The copy of the wallpaper glass is made of, and the file it came from. */
