@@ -501,7 +501,7 @@ fun HomeScreen(
     val belowCells = WindowInsets.navigationBars.getBottom(density) + with(density) { if (nue.searchBar) 64.dp.roundToPx() else 0 }
     cellState.above = aboveCells
     val arrangeState = remember { ArrangeState() }
-    LaunchedEffect(editMode) { if (!editMode) { cellState.leave(); nueHome.editing = null; nueHome.tuning = null; EditReturn.mark(null) } }
+    LaunchedEffect(editMode) { cellState.returning = false; if (!editMode) { cellState.leave(); nueHome.editing = null; nueHome.tuning = null; EditReturn.mark(null) } }
     var topBarPx by remember { mutableIntStateOf(0) }
     var trayPx by remember { mutableIntStateOf(0) }
     val shelving = editMode && nueHome.tuning == null
@@ -1557,7 +1557,7 @@ fun HomeScreen(
             nameOf = { token ->
                 favorites.firstOrNull { it.token == token }?.let { if (it is FavoriteEntry.App) displayName(it.app) else (it as FavoriteEntry.FolderRef).folder.name }
             },
-            onWidget = widgetActions.onAddWidget, onApp = onManageFavorites, onLetters = onEditScrubBand, onDone = { onEditModeChange(false) },
+            onWidget = widgetActions.onAddWidget, onApp = { cellState.returning = true; onManageFavorites() }, onLetters = onEditScrubBand, onDone = { onEditModeChange(false) },
         )
         if (editMode && cells == null) {
             BackHandler(enabled = nueHome.tuning != null) { nueHome.tuning = null }
@@ -1569,7 +1569,7 @@ fun HomeScreen(
             val tuned = displayItems.indices.firstOrNull { places[it].unit == nueHome.tuning }
             if (tuned == null) AddTray(
                 tray, Modifier.navigationBarsPadding(),
-                onWidget = widgetActions.onAddWidget, onGroup = { nueHome.namingGroup = true }, onApp = onManageFavorites, onLetters = onEditScrubBand,
+                onWidget = widgetActions.onAddWidget, onGroup = { nueHome.namingGroup = true }, onApp = { cellState.returning = true; onManageFavorites() }, onLetters = onEditScrubBand,
             ) else {
                 val item = displayItems[tuned]
                 val place = places[tuned]

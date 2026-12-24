@@ -235,9 +235,9 @@ private fun AppLines(columns: Int, align: CellAlign, space: Dp, modifier: Modifi
         }
     }
 
-/** Draws the area smaller in Edit layout, between the two bars of controls. */
-fun Modifier.cellArea(state: CellState, editing: Boolean, above: Int, below: Int, scrolled: () -> Float): Modifier = layout { measurable, constraints ->
-    val height = (constraints.maxHeight - above - below).coerceAtLeast(1)
+/** Draws the area smaller in Edit layout, between the two bars of controls. [whole] can be more than the screen, to scroll. */
+fun Modifier.cellArea(state: CellState, editing: Boolean, whole: Int, above: Int, below: Int, scrolled: () -> Float): Modifier = layout { measurable, constraints ->
+    val height = (maxOf(whole, constraints.maxHeight) - above - below).coerceAtLeast(1)
     val placed = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
     val room = constraints.maxHeight - state.topBar - state.tray
     val scale = if (editing) minOf(1f, room / height.toFloat()).coerceAtLeast(0.25f) else 1f

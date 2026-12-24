@@ -40,6 +40,8 @@ class CellState {
 
     /** The cell the controls are for. */
     var selected by mutableStateOf<Int?>(null)
+    /** Choosing apps is a page of its own; Edit layout goes on after it, with the same cell. */
+    var returning = false
     /** The letters are being placed, which is done over the home screen by controls of its own. */
     var letters by mutableStateOf(false)
     var cut by mutableStateOf<Cut?>(null)

@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -68,7 +70,11 @@ fun BoxScope.CellsOfHome(
         now + placed.list.flatMap { it.items }.filter { token -> token.startsWith(Cells.STACK) && Cells.widgetIds(token).any { it in widgets } }
     }
     LaunchedEffect(shown) { state.boxes.keys.retainAll(shown) }
-    LaunchedEffect(viewport) { onViewportFilled(viewport) }
+    // A phone on its side keeps the height it has upright, and scrolls.
+    val screen = LocalConfiguration.current
+    val whole = if (editing || screen.screenWidthDp <= screen.screenHeightDp || screen.screenHeightDp >= 480) viewport
+    else maxOf(viewport, with(LocalDensity.current) { screen.screenWidthDp.dp.roundToPx() })
+    LaunchedEffect(whole) { onViewportFilled(whole) }
     // The letters keep clear of the widgets and go beside the apps.
     val showing by rememberUpdatedState(shown)
     LaunchedEffect(editing) {
@@ -85,7 +91,7 @@ fun BoxScope.CellsOfHome(
         entry = { token, look -> entries[token]?.let { entry(it, look) } }, block = block,
         modifier = Modifier
             .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
-            .cellArea(state, editing, above, below, scrolled)
+            .cellArea(state, editing, whole, above, below, scrolled)
             .fadesBehind(home)
             .then(
                 if (!editing) Modifier else Modifier.cellTouch(

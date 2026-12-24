@@ -41,6 +41,7 @@ class NueHome {
     var tuning by mutableStateOf<String?>(null)
     /** The home screen in cells: where things are, and what is being done to them. */
     val cells = CellState()
+    val startsInEdit get() = EditReturn.pending != null || cells.returning
     /** The section whose background is being changed. */
     var editing by mutableStateOf(EditReturn.pending)
     /** The copy of the wallpaper glass is made of, and the file it came from. */
