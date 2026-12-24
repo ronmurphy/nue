@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -59,7 +58,7 @@ fun LettersEdit(
         val inset = (state.area.width * (1 - scale) / 2).roundToInt()
         val top = state.topBar + (band.topPx - state.above) * scale
         val tall = band.heightPx * scale
-        val bright = MaterialTheme.colorScheme.primary
+        val bright = brightAccent()
         Box(
             Modifier.align(if (left) Alignment.TopStart else Alignment.TopEnd)
                 .offset { IntOffset(if (left) inset else -inset, top.roundToInt()) }.width(34.dp)

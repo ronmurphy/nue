@@ -240,7 +240,7 @@ fun Modifier.cellArea(state: CellState, editing: Boolean, above: Int, below: Int
     val height = (constraints.maxHeight - above - below).coerceAtLeast(1)
     val placed = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
     val room = constraints.maxHeight - state.topBar - state.tray
-    val scale = if (editing) minOf(1f, room / height.toFloat()).coerceAtLeast(0.35f) else 1f
+    val scale = if (editing) minOf(1f, room / height.toFloat()).coerceAtLeast(0.25f) else 1f
     layout(constraints.maxWidth, constraints.maxHeight) {
         state.scale = scale
         val x = ((constraints.maxWidth - placed.width * scale) / 2f).toInt()
@@ -250,6 +250,10 @@ fun Modifier.cellArea(state: CellState, editing: Boolean, above: Int, below: Int
     }
 }
 
+/** Edit layout dims the wallpaper, so the lighter of the theme's two accents is the one that shows. */
+@Composable
+internal fun brightAccent(): Color = MaterialTheme.colorScheme.let { if (it.primary.luminance() > it.inversePrimary.luminance()) it.primary else it.inversePrimary }
+
 /** The backgrounds under everything, and in Edit layout the walls, the slash and what is held over it. */
 private fun Modifier.drawCells(
     state: CellState, cells: Cells, home: NueHome, shown: Set<String>, textColor: Color, editing: Boolean,
@@ -258,8 +262,7 @@ private fun Modifier.drawCells(
     val looks = (shared.values + cells.list.mapNotNull { it.style.look }).map { it.color }.distinct()
     val tints = looks.associateWith { panelTint(it, textColor) }
     val screen = wholeScreen()
-    // Edit layout dims the wallpaper, so the lighter of the two is the one that shows.
-    val bright = MaterialTheme.colorScheme.let { if (it.primary.luminance() > it.inversePrimary.luminance()) it.primary else it.inversePrimary }
+    val bright = brightAccent()
     drawWithContent {
         val margin = 12.dp.toPx()
         fun panel(look: SectionBackground, box: Rect) {

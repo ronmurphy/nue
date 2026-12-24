@@ -1604,12 +1604,12 @@ fun HomeScreen(
         nueHome.editing?.takeIf { editMode }?.let { section ->
             BackHandler { nueHome.editing = null }
             // Away from what it changes, so that stays in sight.
-            val low = if (cells != null) cellState.selected?.let { cells[it] }?.let { it.top + it.bottom > Cells.FULL } == true
-                else places.any { it.unit == nueHome.tuning && it.shelf == Shelf.BOTTOM }
+            val low = cells == null && places.any { it.unit == nueHome.tuning && it.shelf == Shelf.BOTTOM }
+            // In cells it takes the place of the controls, and the small home screen fits above it.
             Unshadowed { BackgroundSheet(
                 section, nueHome, contentColor, wholeScreen(), onClose = { nueHome.editing = null },
                 modifier = Modifier.align(if (low) Alignment.TopCenter else Alignment.BottomCenter)
-                    .widthIn(max = 520.dp).windowInsetsPadding(topBarInsets).navigationBarsPadding(),
+                    .widthIn(max = 520.dp).onSizeChanged { if (cells != null) cellState.tray = it.height }.windowInsetsPadding(if (cells == null) topBarInsets else WindowInsets(0)).navigationBarsPadding(),
             ) }
         }
         val openGroup = nueHome.panelPath.lastOrNull()?.let { foldersById[it] }

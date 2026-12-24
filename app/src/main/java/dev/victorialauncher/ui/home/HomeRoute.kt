@@ -697,7 +697,7 @@ fun HomeRoute(
         val wallpaperDim by animateFloatAsState(
             targetValue = when {
                 // The range is set against the wallpaper itself.
-                bandEditMode -> 0f
+                bandEditMode && LocalNueHome.current.settings.shownCells == null -> 0f
                 appListVisible -> settings.dimWallpaperAlpha
                 else -> homeDim
             },
@@ -1149,7 +1149,8 @@ fun HomeRoute(
         // much, so a phone in a car mount can have it there without carrying it everywhere.
         val showIdleStripNow = when {
             appListVisible -> false
-            bandEditMode -> true
+            // In cells the letters being placed are drawn on the small home screen.
+            bandEditMode -> LocalNueHome.current.settings.shownCells == null
             homeEditMode || LocalNueHome.current.groupOpen -> false
             else -> stripAlwaysVisible
         }

@@ -109,6 +109,7 @@ fun BoxScope.CellControls(
         state, onUndo = { state.undo()?.let { back -> if (state.selected?.let(back::get) == null) state.selected = null; set(back) } }, onDone,
         Modifier.align(Alignment.TopCenter).onSizeChanged { state.topBar = it.height }.statusBarsPadding(),
     )
+    if (home.editing != null) return
     val tray = Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp).onSizeChanged { state.tray = it.height }
     val cell = state.selected?.let(cells::get)
     // What is in it and can be seen has a box; the rest may be missing just now.
