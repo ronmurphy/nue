@@ -2,6 +2,7 @@
 package dev.victorialauncher.data
 
 import dev.nue.popup.Tucked
+import dev.nue.layouts.Layouts
 import dev.nue.slide.PINS
 import dev.nue.slide.SlideShape
 import dev.nue.slide.readPins
@@ -304,6 +305,7 @@ class Prefs(private val context: Context) {
         val NUE_CELLS = stringPreferencesKey(PREF_NUE_CELLS)
         val NUE_USE_CELLS = booleanPreferencesKey("nue_use_cells")
         val NUE_HIDDEN_WIDGETS = stringSetPreferencesKey("nue_hidden_widgets")
+        val NUE_LAYOUTS = stringPreferencesKey(PREF_NUE_LAYOUTS)
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
         val SHOW_LIST_HEADERS = booleanPreferencesKey("show_list_headers")
@@ -374,17 +376,7 @@ class Prefs(private val context: Context) {
                 return@forEach
             }
             if (value != rawValue) omittedPrivateSpace = true
-            val entry = JSONObject()
-            when (value) {
-                is Boolean -> entry.put("type", "boolean").put("value", value)
-                is Int -> entry.put("type", "int").put("value", value)
-                is Long -> entry.put("type", "long").put("value", value)
-                is Float -> entry.put("type", "float").put("value", value.toDouble())
-                is String -> entry.put("type", "string").put("value", value)
-                is Set<*> -> entry.put("type", "stringSet")
-                    .put("value", JSONArray().apply { value.forEach { put(it.toString()) } })
-                else -> return@forEach
-            }
+            val entry = Layouts.encodeValue(value) ?: return@forEach
             values.put(key.name, entry)
         }
         val json = JSONObject()
@@ -405,41 +397,80 @@ class Prefs(private val context: Context) {
         val parsed = runCatching {
             val root = JSONObject(text)
             if (root.optInt("format") != EXPORT_FORMAT) return false
-            val values = root.getJSONObject("values")
-            buildList {
-                values.keys().forEach { name ->
-                    val entry = values.getJSONObject(name)
-                    // Pair(...) rather than `to`: DataStore has an infix `to` of its own on
-                    // Key, which builds a Preferences.Pair and not the one wanted here.
-                    val pair: Pair<Preferences.Key<*>, Any> = when (entry.getString("type")) {
-                        "boolean" -> Pair(booleanPreferencesKey(name), entry.getBoolean("value"))
-                        "int" -> Pair(intPreferencesKey(name), entry.getInt("value"))
-                        "long" -> Pair(longPreferencesKey(name), entry.getLong("value"))
-                        "float" -> Pair(floatPreferencesKey(name), entry.getDouble("value").toFloat())
-                        "string" -> Pair(stringPreferencesKey(name), entry.getString("value"))
-                        "stringSet" -> {
-                            val array = entry.getJSONArray("value")
-                            Pair(
-                                stringSetPreferencesKey(name),
-                                (0 until array.length()).map { array.getString(it) }.toSet(),
-                            )
-                        }
-                        else -> return@forEach
-                    }
-                    add(pair)
-                }
-            }
+            Layouts.decodeValues(root.getJSONObject("values"))
         }.getOrNull() ?: return false
 
         context.dataStore.edit { store ->
             store.clear()
-            parsed.forEach { (key, value) ->
-                @Suppress("UNCHECKED_CAST")
-                store[key as Preferences.Key<Any>] = value
-            }
+            parsed.forEach { (name, value) -> store.setAny(name, value) }
         }
         return true
     }
+
+    private fun MutablePreferences.setAny(name: String, value: Any) {
+        when (value) {
+            is Boolean -> this[booleanPreferencesKey(name)] = value
+            is Int -> this[intPreferencesKey(name)] = value
+            is Long -> this[longPreferencesKey(name)] = value
+            is Float -> this[floatPreferencesKey(name)] = value
+            is String -> this[stringPreferencesKey(name)] = value
+            is Set<*> -> this[stringSetPreferencesKey(name)] = value.map { it.toString() }.toSet()
+        }
+    }
+
+    /** The home screen as it is now: the settings a layout is made of. */
+    private fun Preferences.layoutNow(): Map<String, Any> =
+        asMap().entries.filter { Layouts.isPart(it.key.name) }.associate { it.key.name to it.value }
+
+    private fun MutablePreferences.putLayout(values: Map<String, Any>) {
+        asMap().keys.filter { Layouts.isPart(it.name) }.forEach { remove(it) }
+        values.filterKeys(Layouts::isPart).forEach { (name, value) -> setAny(name, value) }
+    }
+
+    val layouts: Flow<Layouts> = data.map { Layouts.decode(it[Keys.NUE_LAYOUTS]) }.distinctUntilChanged()
+
+    /** The settings the home screen is made of, to know when it has changed. */
+    val layoutNow: Flow<Map<String, Any>> = data.map { it.layoutNow() }.distinctUntilChanged()
+
+    suspend fun useLayout(id: String) {
+        context.dataStore.edit { pref ->
+            val (next, values) = Layouts.decode(pref[Keys.NUE_LAYOUTS]).switched(id, pref.layoutNow()) ?: return@edit
+            pref.putLayout(values)
+            pref[Keys.NUE_LAYOUTS] = next.encode()
+        }
+    }
+
+    /** Keeps the home screen as it is and goes on in a new one: a copy of it, or [empty]. */
+    suspend fun addLayout(id: String, name: String, empty: Boolean) {
+        context.dataStore.edit { pref ->
+            val now = pref.layoutNow()
+            pref[Keys.NUE_LAYOUTS] = Layouts.decode(pref[Keys.NUE_LAYOUTS]).added(id, name, now).encode()
+            if (empty) pref.putLayout(Layouts.emptied(now))
+        }
+    }
+
+    suspend fun renameLayout(id: String, name: String) {
+        context.dataStore.edit { it[Keys.NUE_LAYOUTS] = Layouts.decode(it[Keys.NUE_LAYOUTS]).renamed(id, name).encode() }
+    }
+
+    /** Returns the widgets nothing has any more, for the caller to let go of. */
+    suspend fun removeLayout(id: String): Set<Int> {
+        var gone = emptySet<Int>()
+        context.dataStore.edit { pref ->
+            val before = Layouts.decode(pref[Keys.NUE_LAYOUTS])
+            val after = before.without(id)
+            gone = before.widgets() - after.widgets() - Layouts.widgetsOf(pref.layoutNow())
+            pref[Keys.NUE_LAYOUTS] = after.encode()
+        }
+        return gone
+    }
+
+    /** Whether a layout that is not in use still has this widget: letting go of it would take it from there for good. */
+    suspend fun isWidgetKept(id: Int): Boolean = id in Layouts.decode(data.first()[Keys.NUE_LAYOUTS]).widgets()
+
+    /** Whether a layout that is not in use is written in this font. */
+    suspend fun isFontKept(path: String): Boolean =
+        Layouts.decode(data.first()[Keys.NUE_LAYOUTS]).all.any { it.values?.get(Keys.FONT_FILE.name) == path }
 
     /** Adds [list] to the set-up as it is now, in one write, and says what that came to. */
     suspend fun addSetup(list: AddSetup, installed: List<Installed>): Added {

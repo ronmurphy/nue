@@ -1187,6 +1187,7 @@ fun HomeRoute(
             )
         }
 
+        dev.nue.layouts.KeepPicture(resting = !homeEditMode && !appListVisible)
         if (showWelcome) {
             WelcomeDialog(onDismiss = onWelcomeDismissed)
         }
@@ -1199,8 +1200,10 @@ fun HomeRoute(
                 confirmButton = {
                     TextButton(onClick = {
                         // Its widgets go with it, released so their apps stop updating them.
-                        folder.widgets.forEach { runCatching { app.widgetHost.deleteAppWidgetId(it.id) } }
-                        scope.launch { app.prefs.deleteFolder(folder.id) }
+                        scope.launch {
+                            folder.widgets.forEach { app.releaseWidget(it.id) }
+                            app.prefs.deleteFolder(folder.id)
+                        }
                         folderToDelete = null
                     }) { Text(stringResource(R.string.home_folder_delete)) }
                 },

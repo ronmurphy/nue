@@ -735,7 +735,7 @@ fun VictoriaNavHost(
                 scope.launch {
                     // Releasing the host id matters: left allocated, its provider keeps
                     // broadcasting updates to a widget nobody can see.
-                    if (id > 0) app.widgetHost.deleteAppWidgetId(id)
+                    app.releaseWidget(id)
                     app.prefs.removeWidgetId(id)
                 }
             },
@@ -765,7 +765,7 @@ fun VictoriaNavHost(
             },
             onRemoveFolderWidget = { folderId, id ->
                 scope.launch {
-                    if (id > 0) runCatching { app.widgetHost.deleteAppWidgetId(id) }
+                    app.releaseWidget(id)
                     app.prefs.removeFolderWidget(folderId, id)
                 }
             },
@@ -1058,7 +1058,7 @@ fun VictoriaNavHost(
                                 runCatching { android.graphics.Typeface.createFromFile(out) }
                                     .onFailure { out.delete() }.getOrThrow()
                                 context.filesDir.listFiles()
-                                    ?.filter { it.name.startsWith("custom_font") && it != out }
+                                    ?.filter { it.name.startsWith("custom_font") && it != out && !app.prefs.isFontKept(it.path) }
                                     ?.forEach { it.delete() }
                                 out.absolutePath
                             }.getOrNull()

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import dev.nue.layouts.Layouts
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLDecoder
@@ -38,6 +39,7 @@ internal const val PREF_CORNER_BUTTON = "corner_button_key"
 internal const val PREF_NUE_PINS = "nue_pins"
 internal const val PREF_NUE_TUCKED = "nue_tucked"
 internal const val PREF_NUE_CELLS = "nue_cells"
+internal const val PREF_NUE_LAYOUTS = "nue_layouts"
 
 /**
  * Strips every second profile's keys out of one stored preference's value, given the DataStore
@@ -80,6 +82,7 @@ fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Bo
         PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_ICON_OVERRIDES, PREF_HOME_ICON_OVERRIDES, PREF_LAUNCH_COUNTS, PREF_CONTEXT_RULES ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
         PREF_NUE_PINS, PREF_NUE_TUCKED -> (value as? String)?.let { stripJsonLists(it, isPrivate) } ?: value
+        PREF_NUE_LAYOUTS -> (value as? String)?.let(::stripLayouts) ?: value
         PREF_NUE_CELLS -> (value as? String)?.let { stripCells(it, isPrivate) } ?: value
         PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT, PREF_SWIPE_UP_ACTION, PREF_SWIPE_DOWN_ACTION, PREF_CORNER_BUTTON -> {
             // Not `?.let { ... } ?: value`: that Elvis would mistake the deliberate null this
@@ -161,6 +164,24 @@ private fun stripJsonLists(raw: String, isPrivate: (String) -> Boolean): String 
         }
     }
     return if (changed) out.toString() else raw
+}
+
+/** Each kept home screen has the same settings inside, so each of those is stripped as it would be outside. */
+private fun stripLayouts(raw: String): String {
+    var changed = false
+    val layouts = Layouts.decode(raw)
+    val all = layouts.all.map { layout ->
+        layout.copy(values = layout.values?.let { values ->
+            buildMap {
+                values.forEach { (name, value) ->
+                    val kept = stripPrivateSpaceFromExport(name, value, stripOtherProfiles = true)
+                    if (kept != value) changed = true
+                    if (kept != null) put(name, kept)
+                }
+            }
+        })
+    }
+    return if (changed) layouts.copy(all = all).encode() else raw
 }
 
 /** One cell a line, ending in what is in it, URL-encoded (see [dev.nue.cells.Cells.encode]). The cells stay. */

@@ -682,4 +682,21 @@
     <string name="nue_cell_height">Height</string>
     <string name="nue_cells">Cells</string>
     <string name="nue_cells_detail">Divide the home screen with a slash and join it with a pinch. Off brings back the layout from before.</string>
+    <string name="nue_layouts">Layouts</string>
+    <string name="nue_layouts_in_use">%1$s is in use</string>
+    <string name="nue_layouts_about">Tap one to use it. What you change goes into the one in use.</string>
+    <string name="nue_layout_first">Home</string>
+    <string name="nue_layout_active">In use</string>
+    <string name="nue_layout_use">Use this layout</string>
+    <string name="nue_layout_new">New layout</string>
+    <string name="nue_layout_new_detail">%1$s stays as it is now. You go on in the new one.</string>
+    <string name="nue_layout_name">Name</string>
+    <string name="nue_layout_copy">Copy of this home screen</string>
+    <string name="nue_layout_empty">Empty: only the clock and the star</string>
+    <string name="nue_layout_make">Make it</string>
+    <string name="nue_layout_rename">Rename</string>
+    <string name="nue_layout_remove">Remove</string>
+    <string name="nue_layout_remove_confirm">Remove “%1$s”?</string>
+    <string name="nue_layout_remove_body">Its groups and arrangement are gone for good, and so are widgets no other layout has.</string>
+    <string name="nue_layout_more">Options for %1$s</string>
 </resources>

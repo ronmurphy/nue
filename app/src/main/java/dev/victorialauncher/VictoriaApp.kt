@@ -21,6 +21,14 @@ class VictoriaApp : Application() {
         private set
     lateinit var iconPackRepository: IconPackRepository
         private set
+    /**
+     * Lets go of a widget taken off the home screen, unless a saved layout still has it: Android
+     * forgets a widget that is let go, and nothing brings that one back.
+     */
+    suspend fun releaseWidget(id: Int) {
+        if (id > 0 && !prefs.isWidgetKept(id)) runCatching { widgetHost.deleteAppWidgetId(id) }
+    }
+
     lateinit var widgetHost: VictoriaAppWidgetHost
         private set
 

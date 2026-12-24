@@ -9,6 +9,7 @@ import dev.victorialauncher.data.LayoutSettings
 import dev.nue.fonts.FontPicker
 import dev.nue.clock.ClockSettingsRow
 import dev.nue.glass.GlassPictureRow
+import dev.nue.layouts.LayoutsRow
 import dev.nue.slide.GroupSlideSettings
 import dev.nue.slide.PinnedSettings
 import dev.nue.slide.SlideLookSettings
@@ -417,6 +418,10 @@ fun SettingsScreen(
     // because the rows have to serve two readers — someone walking a section, and someone
     // typing at the search box — and a row written twice is a row that drifts.
     val entries = listOf(
+        // Its own row on the front page, so only here for the search.
+        SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_layouts), "layouts save switch minimal home screens restore", visible = query.isNotBlank()) {
+            LayoutsRow()
+        },
         // ---- Layout, and what is shown ----
         SettingsEntry(SettingsSection.LAYOUT, stringResource(R.string.nue_columns), "grid columns one two") {
             Row(
@@ -1311,6 +1316,7 @@ fun SettingsScreen(
             }
 
             if (openSection == null && query.isBlank()) {
+                item { LayoutsRow() }
                 items(SettingsSection.entries) { section ->
                     Surface(
                         shape = RoundedCornerShape(20.dp),
