@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.settings
 
+import dev.nue.slide.title
 import dev.victorialauncher.ui.common.topBarInsets
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -134,7 +135,7 @@ fun ManageFavoritesScreen(
                             )
                             Spacer(Modifier.width(16.dp))
                             Text(
-                                folder.name,
+                                folder.title(),
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.weight(1f),
                             )

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.slide
 
+import dev.victorialauncher.ui.home.LocalNueHome
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -33,7 +37,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -70,10 +73,17 @@ private const val PLAYER_TALL = 112
 /** A group's widgets and music player, each on a line of its own or two halves side by side. */
 @Composable
 fun GroupTiles(group: Folder, actions: WidgetSlotActions, color: Color, alignment: HomeAlignment, modifier: Modifier = Modifier) {
-    var resizing by remember { mutableIntStateOf(PLAYER) }
-    // Followed while the stepper is held, and stored once the change is done.
-    var live by remember { mutableIntStateOf(0) }
-    val heights = group.widgets.associate { it.id to if (it.id == resizing) live else it.heightDp }
+    val home = LocalNueHome.current
+    val sizing = home.sizing == group.id
+    // Followed here while they change, and stored when done, or when the group is closed.
+    val live = remember { mutableStateMapOf<Int, Int>() }
+    val heights = group.widgets.associate { it.id to (live[it.id] ?: it.heightDp) }
+    val store by rememberUpdatedState {
+        val now = live.toMap()
+        if (now.isNotEmpty()) actions.onArrangeFolder(group.id) { g -> g.copy(widgets = g.widgets.map { w -> now[w.id]?.let { w.copy(heightDp = it) } ?: w }) }
+        if (home.sizing == group.id) home.sizing = null
+    }
+    DisposableEffect(group.id) { onDispose { store() } }
     val order = group.tiles
 
     BoxWithConstraints(modifier.fillMaxWidth().padding(bottom = 4.dp)) {
@@ -88,23 +98,28 @@ fun GroupTiles(group: Folder, actions: WidgetSlotActions, color: Color, alignmen
                             ?: if (roomy && group.playerHalf) (row.mapNotNull { heights[it] }.maxOrNull() ?: PLAYER_TALL).coerceAtLeast(PLAYER_TALL) else PLAYER_HEIGHT
                         Tile(
                             group, tile, height, order, row, roomy, actions, color, alignment, Modifier.weight(1f),
-                            onHeight = { live = height; resizing = tile },
+                            onHeight = { home.sizing = group.id },
                         )
                     }
                 }
                 if (roomy && row.size == 1 && group.isHalf(row[0])) Spacer(Modifier.weight(1f))
             }
             // Under the line, where it has the room a half would not give it.
-            if (resizing != PLAYER && resizing in row) Row(verticalAlignment = Alignment.CenterVertically) {
-                StepperRow(
-                    label = stringResource(R.string.handle_widget_height), value = live, range = 80..900, step = HEIGHT_STEP_DP,
-                    onChange = { live = it }, contentColor = color, modifier = Modifier.weight(1f),
-                )
-                TextButton({ actions.onResizeFolderWidget(group.id, resizing, live); resizing = PLAYER }) {
-                    Text(stringResource(R.string.action_done), color = color)
+            if (sizing) row.forEachIndexed { i, tile ->
+                val half = group.isHalf(tile)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val label = if (row.size == 1) R.string.nue_tile_height else if (i == 0) R.string.nue_tile_height_left else R.string.nue_tile_height_right
+                    if (tile == PLAYER) Spacer(Modifier.weight(1f)) else StepperRow(
+                        label = stringResource(label), value = heights[tile] ?: 0, range = 80..900, step = HEIGHT_STEP_DP,
+                        onChange = { live[tile] = it }, contentColor = color, modifier = Modifier.weight(1f),
+                    )
+                    if (roomy) TextButton({ actions.onArrangeFolder(group.id) { it.withHalf(tile, !half) } }) {
+                        Text(stringResource(if (half) R.string.nue_tile_full else R.string.nue_tile_half), color = color)
+                    }
                 }
             }
         }
+        if (sizing) TextButton({ store() }, Modifier.align(Alignment.End)) { Text(stringResource(R.string.action_done), color = color) }
     }
     }
 }

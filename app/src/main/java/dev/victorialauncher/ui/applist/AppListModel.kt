@@ -321,7 +321,7 @@ fun buildAppListModel(
     }
 
     fun addFolders(list: List<AppListRow.FolderRow>) {
-        list.sortedBy { it.folder.name.lowercase() }.forEach { row ->
+        list.sortedBy { it.folder.name.ifBlank { "Group" }.lowercase() }.forEach { row ->
             rows += row
             if (row.expanded) {
                 row.members.sortedBy { displayName(it).lowercase() }
@@ -341,7 +341,7 @@ fun buildAppListModel(
     val foldersByLetter = if (foldersSection != null || byColor) {
         emptyMap()
     } else {
-        folderRows.groupBy { filingLetter(it.folder.name, renamed = true, japanese) { null } }
+        folderRows.groupBy { filingLetter(it.folder.name.ifBlank { "Group" }, renamed = true, japanese) { null } }
     }
 
     (byLetter.keys + foldersByLetter.keys).toSortedSet().forEach { letter ->

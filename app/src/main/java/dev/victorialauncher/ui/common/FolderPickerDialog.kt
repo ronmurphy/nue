@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.common
 
+import dev.nue.slide.title
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -74,7 +75,7 @@ fun FolderPickerDialog(
                             Icon(Icons.Filled.Folder, contentDescription = null)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(folder.name, style = MaterialTheme.typography.bodyLarge)
+                                Text(folder.title(), style = MaterialTheme.typography.bodyLarge)
                                 Text(
                                     stringResource(R.string.folder_picker_app_count, memberCount(folder)),
                                     style = MaterialTheme.typography.bodySmall,
@@ -114,7 +115,7 @@ fun FolderPickerDialog(
         confirmButton = {
             if (creating) {
                 TextButton(
-                    onClick = { if (newName.isNotBlank()) onCreateFolder(newName.trim()) },
+                    onClick = { onCreateFolder(newName.trim()) },
                 ) { Text(stringResource(R.string.action_create)) }
             }
         },

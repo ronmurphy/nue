@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import dev.nue.slide.title
 import android.app.SearchManager
 import android.content.Intent
 import android.widget.Toast
@@ -1175,7 +1176,7 @@ fun HomeRoute(
             ContextRuleDialog(
                 label = when (entry) {
                     is FavoriteEntry.App -> nameOverrides[entry.app.key] ?: entry.app.label
-                    is FavoriteEntry.FolderRef -> entry.folder.name
+                    is FavoriteEntry.FolderRef -> entry.folder.title()
                 },
                 current = contextRules[entry.token].orEmpty(),
                 onConfirm = { rules ->
@@ -1193,7 +1194,7 @@ fun HomeRoute(
         folderToDelete?.let { folder ->
             AlertDialog(
                 onDismissRequest = { folderToDelete = null },
-                title = { Text(stringResource(R.string.home_folder_delete_confirm, folder.name)) },
+                title = { Text(stringResource(R.string.home_folder_delete_confirm, folder.title())) },
                 text = { Text(stringResource(R.string.home_folder_delete_confirm_body)) },
                 confirmButton = {
                     TextButton(onClick = {
@@ -1254,7 +1255,7 @@ fun HomeRoute(
                     folderEditFor = null
                 },
                 onChangeIcon = { name ->
-                    if (name.isNotBlank() && name.trim() != folder.name) {
+                    if (name.trim() != folder.name) {
                         scope.launch { app.prefs.upsertFolder(folder.copy(name = name.trim())) }
                     }
                     folderEditFor = null

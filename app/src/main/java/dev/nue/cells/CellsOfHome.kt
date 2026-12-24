@@ -34,6 +34,7 @@ import dev.nue.arrange.AddTray
 import dev.nue.arrange.Tune
 import dev.nue.glass.label
 import dev.nue.slide.fadesBehind
+import dev.victorialauncher.data.folderIdFromToken
 import dev.victorialauncher.R
 import dev.victorialauncher.service.HapticUtil
 import dev.victorialauncher.ui.home.FavoriteEntry
@@ -147,7 +148,7 @@ fun BoxScope.CellControls(
     }
     val first = items.first()
     CellTray(
-        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(sectionOf(first).label), state, sideDp, sizes, items.any(Cells::isWidget), style,
+        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(if (items.size == 1 && folderIdFromToken(first) != null) R.string.nue_edit_group else sectionOf(first).label), state, sideDp, sizes, items.any(Cells::isWidget), style,
         onSplit = { upright ->
             val middle = if (upright) (cell.left + cell.right) / 2 else (cell.top + cell.bottom) / 2
             state.divide(context, cells, cell.id, upright, cells.snap(middle, upright, state.near(upright, 10f)), cell.items.filter { it in state.boxes }.toSet())?.let(::set)

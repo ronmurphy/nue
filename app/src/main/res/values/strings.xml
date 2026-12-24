@@ -9,6 +9,11 @@
     <string name="nue_more">More</string>
     <string name="nue_more_open">Unfolded</string>
     <string name="nue_more_closed">Folded</string>
+    <string name="nue_tile_sizes">Widget sizes</string>
+    <string name="nue_tile_height">Height</string>
+    <string name="nue_tile_height_left">Height, left</string>
+    <string name="nue_tile_height_right">Height, right</string>
+    <string name="nue_group_no_name">Leave the name empty to show only the icon.</string>
     <string name="nue_tile_half">Half width</string>
     <string name="nue_tile_full">Full width</string>
     <string name="nue_shelf_top">Top</string>

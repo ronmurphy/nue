@@ -67,6 +67,13 @@ class NueHome {
 
     fun nameOf(app: AppInfo): String = names[app.key] ?: app.label
 
+    /** The group whose widgets show the controls for their width and height. */
+    var sizing by mutableStateOf<String?>(null)
+    fun size(group: String) {
+        sizing = group
+        if (group !in panelPath && settings.opensInPanel) openPanel(group, slide.area.center, grows = true)
+    }
+
     /** The wallpaper menu's New group is asking for a name. */
     var namingGroup by mutableStateOf(false)
     /** A group just made, to open once the home screen has it. */

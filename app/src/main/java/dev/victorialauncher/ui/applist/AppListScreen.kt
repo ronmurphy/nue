@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.applist
 
+import dev.nue.slide.title
 import dev.nue.slide.onlyWidgets
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -1908,7 +1909,7 @@ private fun FolderListRow(
             }
             val text: @Composable () -> Unit = {
                 OutlinedText(
-                    row.folder.name,
+                    row.folder.title(),
                     color = contentColor,
                     fontSize = labelSizeSp.sp,
                     modifier = Modifier.weight(1f, fill = false),

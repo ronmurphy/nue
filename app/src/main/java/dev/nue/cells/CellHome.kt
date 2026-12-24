@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.cells
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,11 +80,18 @@ fun columnsIn(widthDp: Float, iconDp: Int, asked: Int?, usual: Int): Int = asked
     else -> usual
 }
 
+/** A widget is as wide as [side] leaves it; aligned, all the room that is left over is on the other side of it. */
+private fun widgetMargin(align: CellAlign, side: Int) = when (align) {
+    CellAlign.LEFT -> PaddingValues(end = (2 * side).dp)
+    CellAlign.CENTER -> PaddingValues(horizontal = side.dp)
+    CellAlign.RIGHT -> PaddingValues(start = (2 * side).dp)
+}
+
 /** Under this there is no room for a name beside an icon. */
 private const val NAMED_DP = 118f
 private const val TWO_DP = 250f
 /** What the letters at the edge take. */
-private const val LETTERS_DP = 56
+internal const val LETTERS_DP = 56
 /** What the clock takes at its usual size, with the lines under it. */
 private const val CLOCK_WIDTH_DP = 260f
 private const val CLOCK_HEIGHT_DP = 165f
@@ -193,7 +201,7 @@ private fun CellContent(
                         ) {
                             block(
                                 token, look(token),
-                                if (widget) Modifier.fillMaxSize().padding(horizontal = (style.side ?: 0).dp).onGloballyPositioned { state.place(token, it) }
+                                if (widget) Modifier.fillMaxSize().padding(widgetMargin(style.align, style.side ?: 0)).onGloballyPositioned { state.place(token, it) }
                                 else Modifier,
                             )
                         }

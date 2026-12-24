@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.slide
 
+import dev.victorialauncher.data.Folder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
@@ -19,6 +20,10 @@ import androidx.compose.ui.unit.dp
 import dev.nue.arrange.Unshadowed
 import dev.victorialauncher.R
 import dev.victorialauncher.ui.home.NueHome
+
+/** What a group is called where its icon alone would not say which it is: one can go without a name. */
+@Composable
+fun Folder.title(): String = name.ifBlank { stringResource(R.string.nue_edit_group) }
 
 /** Asks for a new group's name, then opens the group at [at], where ⋮ fills it. */
 @Composable
@@ -39,10 +44,11 @@ fun NewGroup(home: NueHome, known: Set<String>, at: Offset) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.home_folder_name_label)) })
                     Text(stringResource(R.string.nue_new_group_detail))
+                    Text(stringResource(R.string.nue_group_no_name))
                 }
             },
             confirmButton = {
-                TextButton({ close(); home.onNewGroup(name.trim()) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_create)) }
+                TextButton({ close(); home.onNewGroup(name.trim()) }) { Text(stringResource(R.string.action_create)) }
             },
             dismissButton = { TextButton(close) { Text(stringResource(R.string.action_cancel)) } },
         )

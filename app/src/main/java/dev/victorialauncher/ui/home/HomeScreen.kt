@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.filled.AspectRatio
+import dev.nue.slide.title
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
@@ -1555,7 +1558,7 @@ fun HomeScreen(
         if (cells != null && editMode && !cellState.letters) CellControls(
             cells, nueHome, sidePaddingDp, iconSizeDp, itemSpacingDp, nowPlayingHeightDp, onResizeNowPlaying,
             nameOf = { token ->
-                favorites.firstOrNull { it.token == token }?.let { if (it is FavoriteEntry.App) displayName(it.app) else (it as FavoriteEntry.FolderRef).folder.name }
+                favorites.firstOrNull { it.token == token }?.let { if (it is FavoriteEntry.App) displayName(it.app) else (it as FavoriteEntry.FolderRef).folder.name.ifBlank { null } }
             },
             onWidget = widgetActions.onAddWidget, onApp = { cellState.returning = true; onManageFavorites() }, onLetters = onEditScrubBand, onDone = { onEditModeChange(false) },
         )
@@ -1703,7 +1706,7 @@ fun HomeScreen(
             onChangeIcon = { name ->
                 // Picking an icon leaves this dialog for another screen, taking the half-typed
                 // name with it unless it is saved on the way out.
-                if (name.isNotBlank() && name.trim() != folder.name) onRenameFolder(folder, name.trim())
+                if (name.trim() != folder.name) onRenameFolder(folder, name.trim())
                 onChangeFolderIcon(folder)
                 folderRenameFor = null
             },
@@ -1943,6 +1946,8 @@ private fun FolderMenuItems(
     )
     var more by remember { mutableStateOf(false) }
     item(R.string.widget_add, Icons.Filled.Widgets) { onDismiss(); widgetActions.onAddWidgetToFolder(folder.id) }
+    val home = LocalNueHome.current
+    if (folder.widgets.isNotEmpty() || folder.nowPlaying) item(R.string.nue_tile_sizes, Icons.Filled.AspectRatio) { onDismiss(); home.size(folder.id) }
     item(R.string.home_folder_choose_apps, Icons.Filled.Checklist, onManage)
     item(R.string.home_folder_delete, Icons.Filled.Delete, onDelete)
     HorizontalDivider()
@@ -1956,7 +1961,6 @@ private fun FolderMenuItems(
         onClick = { more = !more },
     )
     if (!more) return
-    val home = LocalNueHome.current
     home.standsAlone(folder.id)?.let { alone ->
         item(if (alone) R.string.nue_group_with_apps else R.string.nue_group_alone, Icons.Filled.OpenWith) {
             onDismiss(); home.onPlaceGroup(folder.id, !alone)
@@ -2046,6 +2050,7 @@ private fun FolderRow(
     }
 
     val stacked = LocalStacked.current
+    val title = folder.title()
     val place = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val toggle = {
         place[0]?.takeIf { it.isAttached }?.let { row ->
@@ -2071,6 +2076,7 @@ private fun FolderRow(
                             Modifier
                         } else {
                             Modifier
+                                .semantics { if (folder.name.isBlank()) contentDescription = title }
                                 .onGloballyPositioned { place[0] = it }
                                 .recordTouchPosition(touchPosition)
                                 .slideGroup(
@@ -2089,10 +2095,11 @@ private fun FolderRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = alignment.arrangement(),
             ) {
+                val named = showLabels && folder.name.isNotBlank()
                 val folderPreview = if (stacked || expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
                 AlignedIconLabel(
                     alignment = alignment,
-                    showLabel = showLabels || folderPreview.isNotEmpty(),
+                    showLabel = named || folderPreview.isNotEmpty(),
                     iconSide = iconSide,
                     iconWidth = iconSizeDp.dp,
                     gapDp = if (singleLine) 10 else 16,
@@ -2104,7 +2111,7 @@ private fun FolderRow(
                     },
                 ) { labelModifier ->
                     Column(labelModifier, horizontalAlignment = alignment.columnAlignment()) {
-                        if (showLabels) OutlinedText(
+                        if (named) OutlinedText(
                             folder.name,
                             color = contentColor,
                             fontSize = labelSizeSp.sp,
@@ -2644,7 +2651,8 @@ internal fun FolderEditDialog(
         title = { Text(stringResource(R.string.action_edit_icon_and_name)) },
         text = {
             Column {
-                OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.home_folder_name_label)) })
+                OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.home_folder_name_label)) },
+                    supportingText = { Text(stringResource(R.string.nue_group_no_name)) })
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = { onChangeIcon(text) }) { Text(stringResource(R.string.action_change_icon)) }
                 if (hasCustomIcon) {
@@ -2653,7 +2661,7 @@ internal fun FolderEditDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { if (text.isNotBlank()) onConfirm(text.trim()) }) { Text(stringResource(R.string.action_save)) }
+            TextButton(onClick = { onConfirm(text.trim()) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )

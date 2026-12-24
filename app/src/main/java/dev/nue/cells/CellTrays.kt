@@ -101,14 +101,19 @@ fun CellTray(
     val key = "${cell.id}"
     if (tabs && sizing) sizes.forEach { TuneRow(key, it) }
     else {
+        Choice(
+            listOf(
+                R.string.nue_cell_left to Icons.AutoMirrored.Filled.FormatAlignLeft, R.string.nue_cell_center to Icons.Filled.FormatAlignCenter,
+                R.string.nue_cell_right to Icons.AutoMirrored.Filled.FormatAlignRight,
+            ),
+            // One that fills its cell is not on either side.
+            if (fills && (cell.style.side ?: 0) == 0) -1 else cell.style.align.ordinal,
+        ) { at ->
+            val align = CellAlign.entries[at]
+            // It has to be narrower than its cell to be on one side of it: by what the letters take.
+            change(true) { it.copy(align = align, side = if (fills && align != CellAlign.CENTER) maxOf(it.side ?: 0, LETTERS_DP / 2) else it.side) }
+        }
         if (!fills) {
-            Choice(
-                listOf(
-                    R.string.nue_cell_left to Icons.AutoMirrored.Filled.FormatAlignLeft, R.string.nue_cell_center to Icons.Filled.FormatAlignCenter,
-                    R.string.nue_cell_right to Icons.AutoMirrored.Filled.FormatAlignRight,
-                ),
-                cell.style.align.ordinal,
-            ) { at -> change(true) { it.copy(align = CellAlign.entries[at]) } }
             TuneRow(key, Tune(R.string.nue_edit_lift, 1000 - cell.style.down, 0..1000) { v, last -> change(last) { it.copy(down = 1000 - v) } })
         }
         TuneRow(key, Tune(R.string.nue_edit_side, cell.style.side ?: if (fills) 0 else sideDp, 0..96) { v, last -> change(last) { it.copy(side = v) } })
