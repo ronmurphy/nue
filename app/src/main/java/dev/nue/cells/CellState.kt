@@ -70,6 +70,13 @@ class CellState {
         if (boxes[token] != box) boxes[token] = box
     }
 
+    /** The clock's writing is less than the room it takes, which is what it is placed by. */
+    private val wholes = HashMap<String, Rect>()
+    fun whole(token: String, at: LayoutCoordinates) {
+        val canvas = canvas?.takeIf { it.isAttached && at.isAttached } ?: return
+        if (token != held) wholes[token] = canvas.localBoundingBoxOf(at, clipBounds = false)
+    }
+
     fun x(px: Float) = (px / area.width.coerceAtLeast(1f) * Cells.FULL).roundToInt()
     fun y(px: Float) = (px / area.height.coerceAtLeast(1f) * Cells.FULL).roundToInt()
     fun rect(cell: Cell) = Rect(
@@ -121,9 +128,9 @@ class CellState {
 
     /** What is in the two halves of a slash stays where it was, unless it stood in the middle. */
     fun settled(before: Cell, cells: Cells, shown: Set<String>): Cells = Cells(cells.list.map { cell ->
-        val held = cell.items.filter { it in shown }.mapNotNull { boxes[it] }
+        val held = cell.items.filter { it in shown }.mapNotNull { wholes[it] ?: boxes[it] }
         val within = cell.left >= before.left && cell.right <= before.right && cell.top >= before.top && cell.bottom <= before.bottom
-        if (!within || held.isEmpty() || abs(before.style.down - 50) <= 5) return@map cell
+        if (!within || held.isEmpty() || abs(before.style.down - 500) <= 50) return@map cell
         val box = rect(cell)
         val top = held.minOf { it.top }
         cell.copy(style = cell.style.copy(down = Cells.downFor(top, held.maxOf { it.bottom } - top, box.top, box.bottom)))

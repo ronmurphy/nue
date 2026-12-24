@@ -98,7 +98,7 @@ class CellsTest {
     }
 
     @Test fun `everything is read back, and nonsense is not`() {
-        val style = CellStyle(CellAlign.RIGHT, 70, 12, 48, 4, 3, true, SectionBackground(PanelStyle.LIQUID))
+        val style = CellStyle(CellAlign.RIGHT, 700, 12, 48, 4, 3, true, SectionBackground(PanelStyle.LIQUID))
         val cells = Cells(listOf(Cell(4, 0, 0, 10_000, 10_000, listOf("a|b,c/d#0", "stack:1,2"), style)))
         assertEquals(cells, Cells.decode(cells.encode()))
         assertNull(Cells.decode(null))

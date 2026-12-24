@@ -1189,7 +1189,7 @@ fun HomeScreen(
                 CompositionLocalProvider(LocalTextStyle provides sectionTextStyle(look.background)) {
                     when {
                         token == Cells.CLOCK -> NueClock(
-                            nue, color, along, look.sideDp,
+                            nue.copy(clockSizePercent = minOf(nue.clockSizePercent, look.clockPercent)), color, along, look.sideDp,
                             onEditLayout = { onEditModeChange(true) }, onOpenSettings = onOpenSettings,
                             arranging = editMode, onPlaced = { cellState.place(token, it) },
                         )

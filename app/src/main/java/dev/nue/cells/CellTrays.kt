@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,11 +60,11 @@ import kotlinx.coroutines.delay
 @Composable
 fun CellTopBar(state: CellState, onUndo: () -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, hint: Boolean = true) = Unshadowed {
     LaunchedEffect(state.said) { if (state.message != null) { delay(2800); state.message = null } }
-    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier.fillMaxWidth().height(60.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (hint) FilledTonalIconButton(onUndo, enabled = state.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.nue_cell_undo)) }
         val said = state.message
         if (said != null) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
-            Text(stringResource(said), fontSize = 14.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+            Text(stringResource(said), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
         } else if (!hint) Spacer(Modifier.weight(1f)) else Text(stringResource(R.string.nue_cell_hint), color = Color.White, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
         Button(onDone) {
             Icon(Icons.Filled.Done, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -108,7 +109,7 @@ fun CellTray(
                 ),
                 cell.style.align.ordinal,
             ) { at -> change(true) { it.copy(align = CellAlign.entries[at]) } }
-            TuneRow(key, Tune(R.string.nue_edit_lift, 100 - cell.style.down, 0..100) { v, last -> change(last) { it.copy(down = 100 - v) } })
+            TuneRow(key, Tune(R.string.nue_edit_lift, 1000 - cell.style.down, 0..1000) { v, last -> change(last) { it.copy(down = 1000 - v) } })
         }
         TuneRow(key, Tune(R.string.nue_edit_side, cell.style.side ?: if (fills) 0 else sideDp, 0..96) { v, last -> change(last) { it.copy(side = v) } })
         Row(verticalAlignment = Alignment.CenterVertically) {

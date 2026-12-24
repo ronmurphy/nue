@@ -5,14 +5,15 @@ import dev.nue.glass.SectionBackground
 import java.net.URLDecoder
 import java.net.URLEncoder
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 enum class CellAlign { LEFT, CENTER, RIGHT }
 
 /** How what is in a cell stands there. Null takes what the rest of the home screen uses. */
 data class CellStyle(
     val align: CellAlign = CellAlign.LEFT,
-    /** From the top of the cell (0) to the bottom (100). */
-    val down: Int = 50,
+    /** From the top of the cell (0) to the bottom (1000). */
+    val down: Int = 500,
     val side: Int? = null,
     val icon: Int? = null,
     val space: Int? = null,
@@ -185,7 +186,7 @@ data class Cells(val list: List<Cell>) {
 
         /** Where [height] from [top] is between [from] and [to], as [CellStyle.down]. */
         fun downFor(top: Float, height: Float, from: Float, to: Float): Int =
-            if (to - from - height < 1f) 50 else ((top - from) / (to - from - height) * 100).toInt().coerceIn(0, 100)
+            if (to - from - height < 1f) 500 else ((top - from) / (to - from - height) * 1000).roundToInt().coerceIn(0, 1000)
 
         /** Null for anything that does not cover the screen exactly once. */
         fun decode(text: String?): Cells? = runCatching {
@@ -198,7 +199,7 @@ data class Cells(val list: List<Cell>) {
                     id, l, t, r, b,
                     items.split(',').filter { it.isNotEmpty() }.map { URLDecoder.decode(it, "UTF-8") },
                     CellStyle(
-                        CellAlign.valueOf(s[0]), s[1].toInt().coerceIn(0, 100), s[2].toIntOrNull(), s[3].toIntOrNull(), s[4].toIntOrNull(),
+                        CellAlign.valueOf(s[0]), s[1].toInt().coerceIn(0, 1000), s[2].toIntOrNull(), s[3].toIntOrNull(), s[4].toIntOrNull(),
                         s[5].toIntOrNull()?.coerceIn(1, 6), s[6] == "1", SectionBackground.decodeOne(s[7]),
                     ),
                 )

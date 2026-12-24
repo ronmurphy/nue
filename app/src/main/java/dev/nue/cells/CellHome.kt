@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
@@ -57,7 +59,11 @@ import dev.victorialauncher.ui.home.NueHome
 import kotlin.math.roundToInt
 
 /** What a thing needs to know of the cell it is in to draw itself. */
-class CellLook(val align: CellAlign, val iconDp: Int, val names: Boolean, val sideDp: Int, val background: SectionBackground?)
+class CellLook(
+    val align: CellAlign, val iconDp: Int, val names: Boolean, val sideDp: Int, val background: SectionBackground?,
+    /** The most of its size the clock has room for, in percent. */
+    val clockPercent: Int,
+)
 
 fun sectionOf(token: String): HomeSection = when {
     token == Cells.CLOCK -> HomeSection.CLOCK
@@ -76,6 +82,9 @@ fun columnsIn(widthDp: Float, iconDp: Int, asked: Int?, usual: Int): Int = asked
 /** Under this there is no room for a name beside an icon. */
 private const val NAMED_DP = 118f
 private const val TWO_DP = 250f
+/** What the clock takes at its usual size, with the lines under it. */
+private const val CLOCK_WIDTH_DP = 260f
+private const val CLOCK_HEIGHT_DP = 165f
 
 /**
  * The home screen in cells. [entry] draws an app or group, [block] anything else; a widget is
@@ -146,18 +155,21 @@ private fun CellContent(
     val inner = widthDp - start.value - end.value - 2 * (side - 8).coerceAtLeast(0)
     val columns = columnsIn(inner, icon, style.columns, home.settings.columns)
     val names = inner / columns >= NAMED_DP
-    val look = { token: String -> CellLook(style.align, icon, names, side, style.look ?: home.settings.backgrounds[sectionOf(token)]) }
+    val clockRoom = (minOf(inner / CLOCK_WIDTH_DP, if (items.size == 1) state.heightDp(cell) / CLOCK_HEIGHT_DP else 1.5f) * 100).toInt().coerceIn(35, 150)
+    val look = { token: String -> CellLook(style.align, icon, names, side, style.look ?: home.settings.backgrounds[sectionOf(token)], clockRoom) }
     val fills = items.any(Cells::isWidget)
 
     @Composable
     fun Modifier.carried(token: String): Modifier =
         if (state.held != token) this else zIndex(1f).offset { state.heldBy.round() }.then(Modifier)
 
-    Box(Modifier.fillMaxSize(), contentAlignment = if (fills) Alignment.TopStart else BiasAlignment(0f, style.down / 50f - 1f)) {
+    Box(Modifier.fillMaxSize(), contentAlignment = if (fills) Alignment.TopStart else BiasAlignment(0f, style.down / 500f - 1f)) {
         val scroll = rememberScrollState()
         Column(
             Modifier.fillMaxWidth().then(
                 if (fills) Modifier.fillMaxSize()
+                // Scrolling cuts off at the edge of the cell, which what is carried has to leave.
+                else if (state.held in items) Modifier.wrapContentHeight(unbounded = true)
                 else Modifier.verticalScroll(scroll, enabled = !editing && scroll.maxValue > 0),
             ),
         ) {
@@ -168,7 +180,7 @@ private fun CellContent(
                     val widget = Cells.isWidget(token)
                     key(token) {
                         Box(
-                            Modifier.fillMaxWidth().then(if (widget) Modifier.weight(1f) else Modifier.padding(start = start, end = end)).carried(token),
+                            Modifier.fillMaxWidth().then(if (widget) Modifier.weight(1f) else Modifier.onGloballyPositioned { state.whole(token, it) }.padding(start = start, end = end)).carried(token),
                         ) {
                             block(
                                 token, look(token),
@@ -246,7 +258,8 @@ private fun Modifier.drawCells(
     val looks = (shared.values + cells.list.mapNotNull { it.style.look }).map { it.color }.distinct()
     val tints = looks.associateWith { panelTint(it, textColor) }
     val screen = wholeScreen()
-    val bright = MaterialTheme.colorScheme.primary
+    // Edit layout dims the wallpaper, so the lighter of the two is the one that shows.
+    val bright = MaterialTheme.colorScheme.let { if (it.primary.luminance() > it.inversePrimary.luminance()) it.primary else it.inversePrimary }
     drawWithContent {
         val margin = 12.dp.toPx()
         fun panel(look: SectionBackground, box: Rect) {
