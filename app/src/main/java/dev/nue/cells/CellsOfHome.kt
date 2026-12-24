@@ -125,7 +125,8 @@ fun BoxScope.CellControls(
         return
     }
     var from by remember(cell.id) { mutableStateOf<Cells?>(null) }
-    fun style(last: Boolean, by: (CellStyle) -> CellStyle) {
+    // Not a local function: `::style` equals the one from before, so Compose would keep the first cell's.
+    val style: (Boolean, (CellStyle) -> CellStyle) -> Unit = { last, by ->
         val before = from ?: cells
         if (last) { state.remember(before); from = null } else if (from == null) from = cells
         home.change(last) { s -> s.copy(cells = (s.cells ?: cells).change(cell.id) { it.copy(style = by(it.style)) }) }
@@ -146,7 +147,7 @@ fun BoxScope.CellControls(
     }
     val first = items.first()
     CellTray(
-        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(sectionOf(first).label), state, sideDp, sizes, items.any(Cells::isWidget), ::style,
+        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(sectionOf(first).label), state, sideDp, sizes, items.any(Cells::isWidget), style,
         onSplit = { upright ->
             val middle = if (upright) (cell.left + cell.right) / 2 else (cell.top + cell.bottom) / 2
             state.divide(context, cells, cell.id, upright, cells.snap(middle, upright, state.near(upright, 10f)), cell.items.filter { it in state.boxes }.toSet())?.let(::set)

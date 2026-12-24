@@ -82,6 +82,8 @@ fun columnsIn(widthDp: Float, iconDp: Int, asked: Int?, usual: Int): Int = asked
 /** Under this there is no room for a name beside an icon. */
 private const val NAMED_DP = 118f
 private const val TWO_DP = 250f
+/** What the letters at the edge take. */
+private const val LETTERS_DP = 56
 /** What the clock takes at its usual size, with the lines under it. */
 private const val CLOCK_WIDTH_DP = 260f
 private const val CLOCK_HEIGHT_DP = 165f
@@ -147,15 +149,22 @@ private fun CellContent(
     val icon = style.icon ?: iconDp
     val widthDp = state.widthDp(cell)
     // The room the letters' edge takes, on whichever side this cell reaches it.
-    val start = if (cell.left == 0) clear.first else 0.dp
-    val end = if (cell.right == Cells.FULL) clear.second else 0.dp
     val narrow = widthDp < TWO_DP
+    // In the middle only the letters themselves are kept clear, not the whole edge that opens the
+    // list: with all of it, the middle would be hardly any further than the left.
+    val most = if (style.align == CellAlign.CENTER) LETTERS_DP.dp else Dp.Infinity
+    val start = if (cell.left == 0) minOf(clear.first, most) else 0.dp
+    val end = if (cell.right == Cells.FULL) minOf(clear.second, most) else 0.dp
+    // The clock in the middle keeps the same room on both sides, or it would not be the middle.
+    val centered = style.align == CellAlign.CENTER && !narrow
+    val blockStart = if (centered) maxOf(start, end) else start
+    val blockEnd = if (centered) maxOf(start, end) else end
     // A narrow cell has no room to spare for a margin made for the whole screen.
     val side = (style.side ?: if (narrow) minOf(sideDp, 12) else sideDp)
     val inner = widthDp - start.value - end.value - 2 * (side - 8).coerceAtLeast(0)
     val columns = columnsIn(inner, icon, style.columns, home.settings.columns)
     val names = inner / columns >= NAMED_DP
-    val clockRoom = (minOf(inner / CLOCK_WIDTH_DP, if (items.size == 1) state.heightDp(cell) / CLOCK_HEIGHT_DP else 1.5f) * 100).toInt().coerceIn(35, 150)
+    val clockRoom = (minOf((inner + start.value + end.value - blockStart.value - blockEnd.value) / CLOCK_WIDTH_DP, if (items.size == 1) state.heightDp(cell) / CLOCK_HEIGHT_DP else 1.5f) * 100).toInt().coerceIn(35, 150)
     val look = { token: String -> CellLook(style.align, icon, names, side, style.look ?: home.settings.backgrounds[sectionOf(token)], clockRoom) }
     val fills = items.any(Cells::isWidget)
 
@@ -180,7 +189,7 @@ private fun CellContent(
                     val widget = Cells.isWidget(token)
                     key(token) {
                         Box(
-                            Modifier.fillMaxWidth().then(if (widget) Modifier.weight(1f) else Modifier.onGloballyPositioned { state.whole(token, it) }.padding(start = start, end = end)).carried(token),
+                            Modifier.fillMaxWidth().then(if (widget) Modifier.weight(1f) else Modifier.onGloballyPositioned { state.whole(token, it) }.padding(start = blockStart, end = blockEnd)).carried(token),
                         ) {
                             block(
                                 token, look(token),
@@ -192,7 +201,7 @@ private fun CellContent(
                     i++
                 } else {
                     val run = items.drop(i).takeWhile { !Cells.isBlock(it) }
-                    AppLines(columns, style.align, (style.space ?: spaceDp).dp, Modifier.padding(start = start, end = end).padding(horizontal = (side - 8).coerceAtLeast(0).dp)) {
+                    AppLines(columns, style.align, (style.space ?: spaceDp).dp, (end - start) / 2, Modifier.padding(start = start, end = end).padding(horizontal = (side - 8).coerceAtLeast(0).dp)) {
                         run.forEach { app ->
                             key(app) {
                                 Box(Modifier.carried(app).onGloballyPositioned { state.place(app, it) }, Alignment.Center) { entry(app, look(app)) }
@@ -209,9 +218,10 @@ private fun CellContent(
 /**
  * Apps in lines of [columns]. From the left, each has an equal share of the width; in the middle or
  * from the right they are only as wide as the longest name, so that there is something to align.
+ * [lean] is how far the middle of the cell is from the middle of the room there is for them.
  */
 @Composable
-private fun AppLines(columns: Int, align: CellAlign, space: Dp, modifier: Modifier, content: @Composable () -> Unit) =
+private fun AppLines(columns: Int, align: CellAlign, space: Dp, lean: Dp, modifier: Modifier, content: @Composable () -> Unit) =
     Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
         val share = constraints.maxWidth / columns
         val own = align != CellAlign.LEFT
@@ -221,7 +231,7 @@ private fun AppLines(columns: Int, align: CellAlign, space: Dp, modifier: Modifi
         val lines = placed.chunked(used)
         val left = when (align) {
             CellAlign.LEFT -> 0
-            CellAlign.CENTER -> (constraints.maxWidth - width * used) / 2
+            CellAlign.CENTER -> (constraints.maxWidth - width * used).let { spare -> (spare / 2 + lean.roundToPx()).coerceIn(0, spare.coerceAtLeast(0)) }
             CellAlign.RIGHT -> constraints.maxWidth - width * used
         }
         val gap = space.roundToPx()
