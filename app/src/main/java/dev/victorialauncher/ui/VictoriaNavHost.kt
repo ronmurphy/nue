@@ -203,10 +203,6 @@ fun VictoriaNavHost(
     }
     LaunchedEffect(Unit) { reloadApps(known = null, pass = reloadOrder.begin()) }
 
-    // Before anything the user does can write to the store, so "the store is empty" still
-    // means "this is a first run" when it is read.
-    LaunchedEffect(Unit) { app.prefs.ensureInstallMarker() }
-
     DisposableEffect(Unit) {
         val launcherApps = context.getSystemService(LauncherApps::class.java)
         fun refresh() {
@@ -421,7 +417,13 @@ fun VictoriaNavHost(
     val iconSide by app.prefs.iconSide.collectAsState(initial = IconSide.LEFT)
     val statusBarPeekSeconds by app.prefs.statusBarPeekSeconds.collectAsState(initial = 5)
     val scrubBand by app.prefs.scrubBand.collectAsState(initial = null)
-    val layoutDefaultsVersion by app.prefs.layoutDefaultsVersion.collectAsState(initial = null)
+    // Before anything the user does can write to the store, so "the store is empty" still means
+    // "this is a first run" when it is read. Listened to only once it is written: a listener that
+    // starts at the same moment can miss it, and a new home screen then never asks how to start.
+    val layoutDefaultsVersion by produceState<Int?>(null) {
+        app.prefs.ensureInstallMarker()
+        app.prefs.layoutDefaultsVersion.collect { value = it }
+    }
 
     // Victoria's clock widget made way for nue's own clock; one left on the home screen goes.
     LaunchedEffect(widgetIds) {

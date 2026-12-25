@@ -1,0 +1,36 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const bg='linear-gradient(160deg,#27455c,#101c2b)',Y='#ffd479',K='#2a2412';
+const clock=at('left:24px;top:46px','<div class=big>9:41</div><div style="font-size:15px">Friday, December 25</div>');
+const btn=(t,on=1,css='')=>`<span style="display:inline-block;border-radius:22px;padding:11px 20px;font-size:15px;font-weight:600;${on?`background:${Y};color:${K}`:'background:#ffffff1f'};${css}">${t}</span>`;
+const finger=(x,y,ring=1)=>at(`left:${x-24}px;top:${y-24}px;width:48px;height:48px;border-radius:50%;background:#ffd47966;border:3px solid ${Y};${ring?'box-shadow:0 0 0 12px #ffd4792e':''}`,'');
+const line=(x1,y1,x2,y2)=>at('inset:0;pointer-events:none',`<svg width=350 height=750><defs><marker id=m viewBox="0 0 10 10" refX=6 refY=5 markerWidth=5 markerHeight=5 orient=auto><path d="M0 0L10 5L0 10z" fill="${Y}"/></marker></defs><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${Y}" stroke-width=4 stroke-dasharray="2 9" stroke-linecap=round fill=none marker-end="url(#m)"/></svg>`);
+const dots=(n,k)=>`<span style="display:inline-flex;gap:7px">${Array.from({length:n},(_,i)=>`<i style="width:${i==k?20:7}px;height:7px;border-radius:7px;background:${i==k?Y:'#fff6'}"></i>`).join('')}</span>`;
+const cell=(css,h,on)=>at(`border-radius:20px;border:2px ${on?'solid '+Y:'dashed #fff6'};padding:10px 14px;${css}`,h);
+const apps=t=>at(`left:22px;width:270px;top:${t}px`,row('Phone')+row('Messages')+row('Camera')+row('Music'));
+const mini=(cells)=>`<div style="position:relative;width:86px;height:150px;border-radius:14px;background:linear-gradient(160deg,#3a6380,#182a3d);overflow:hidden;flex:none;border:1px solid #fff4">${cells}</div>`;
+const bar=(css,c='#fff9')=>`<i style="position:absolute;border-radius:3px;background:${c};${css}"></i>`;
+const M1=mini(bar('left:9px;top:12px;width:42px;height:13px','#fff')+[0,1,2,3].map(i=>bar(`left:9px;top:${58+i*19}px;width:12px;height:12px`,Y)+bar(`left:27px;top:${61+i*19}px;width:36px;height:6px`)).join(''));
+const M2=mini(bar('left:9px;top:12px;width:42px;height:13px','#fff')+bar('left:9px;top:38px;width:66px;height:36px','#fff4')+[0,1,2].flatMap(i=>[0,1].map(j=>bar(`left:${9+j*35}px;top:${86+i*19}px;width:12px;height:12px`,Y)+bar(`left:${24+j*35}px;top:${89+i*19}px;width:15px;height:6px`))).join(''));
+const M3=mini(bar('left:20px;top:56px;width:44px;height:15px','#fff')+[0,1,2].map(i=>bar(`left:${20+i*17}px;top:124px;width:12px;height:12px`,Y)).join(''));
+const M4=mini(`<div style="position:absolute;inset:8px;border:2px dashed #fff9;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:28px">+</div>`);
+const pick=(m,a,b,on)=>`<div style="display:flex;gap:14px;align-items:center;padding:9px;border-radius:20px;${on?`box-shadow:0 0 0 2.5px ${Y};background:#ffffff14`:''}">${m.replace(/86px/,'62px').replace(/150px/,'104px').replace('position:relative;','position:relative;zoom:1;')}<div class=t><b style="font-size:17px">${a}</b><div style="font-size:13px;opacity:.8;line-height:1.35">${b}</div></div></div>`;
+const small=m=>`<div style="width:62px;height:108px;flex:none"><div style="transform:scale(.72);transform-origin:0 0">${m}</div></div>`;
+const choice=(m,a,b,on)=>`<div style="display:flex;gap:14px;align-items:center;padding:9px 11px;border-radius:20px;margin-bottom:8px;${on?`box-shadow:0 0 0 2.5px ${Y};background:#ffffff14`:'background:#ffffff0d'}">${small(m)}<div class=t><b style="font-size:17px;font-weight:600">${a}</b><div style="font-size:13px;opacity:.8;line-height:1.35">${b}</div></div></div>`;
+
+page('nue: a first-run intro. Each one can be skipped, and opened again from the settings',[
+phone('A. Try it','Practice on your real screen. nue asks for one gesture at a time and goes on when you have done it. Five steps: open the list, slide the letters, hold for the menu, divide a cell, move something.',bg,
+ `<div style="opacity:.45">${clock+apps(150)}</div>`+strip(13,'right',130,19)+finger(318,392)+line(262,425,262,545)+
+ at('left:18px;right:18px;bottom:30px;background:#0d1722f2;border-radius:24px;padding:18px 20px',`<div style="font-size:19px;font-weight:600">Slide down the letters</div><div style="font-size:14px;opacity:.85;margin:5px 0 16px;line-height:1.4">Your apps follow your finger. Let go on the one you want.</div><div style="display:flex;justify-content:space-between;align-items:center">${dots(5,1)}<span style="font-size:14.5px;opacity:.85">Skip</span></div>`)),
+phone('B. Pick a start','One question instead of a lesson: what should your home screen look like? Four ready layouts, using your own apps. You learn nothing about the gestures, but the screen is never empty.',bg,
+ at('left:20px;right:20px;top:44px','<div style="font-size:24px;font-weight:600">How should it start?</div><div style="font-size:14px;opacity:.8;margin:3px 0 13px">You can change all of it later.</div>'+
+ choice(M1,'Simple list','A clock and your favorite apps.',1)+choice(M2,'With widgets','A clock, a widget, and apps in two columns.')+choice(M3,'Almost nothing','A clock and three icons.')+choice(M4,'Empty','Build it yourself.'))+
+ at('left:20px;right:20px;bottom:26px;display:flex;justify-content:space-between;align-items:center','<span style="font-size:14.5px;opacity:.85">Skip</span>'+btn('Use this one'))),
+phone('C. Pick, then try (my pick)','B first, then three steps of A on the screen you just chose: letters, hold for the menu, move something. Dividing cells waits until you first open Edit layout, where it gets a tip of its own.',bg,
+ clock+cell('left:16px;top:142px;width:270px;height:238px',row('Phone')+row('Messages')+row('Camera')+row('Music'))+finger(180,520)+
+ at('left:92px;top:556px;width:176px;text-align:center;font-size:12.5px;opacity:.85','')+
+ at('left:18px;right:18px;bottom:30px;background:#0d1722f2;border-radius:24px;padding:18px 20px',`<div style="font-size:19px;font-weight:600">Now hold an empty spot</div><div style="font-size:14px;opacity:.85;margin:5px 0 16px;line-height:1.4">That opens the menu: add apps and widgets, edit the layout, open settings.</div><div style="display:flex;justify-content:space-between;align-items:center">${dots(4,2)}<span style="font-size:14.5px;opacity:.85">Skip</span></div>`)),
+phone('D. Small tips, when they matter','No intro at all. The first time you reach something, a small note says how it works, once. Quickest to start with, but someone who never holds the wallpaper never finds the menu.',bg,
+ clock+apps(150)+strip(-1,'right',130,19)+
+ at(`left:62px;width:236px;top:418px;background:${Y};color:${K};border-radius:18px;padding:13px 16px`,`<div style="font-size:15px;font-weight:600">All your apps are here</div><div style="font-size:13.5px;line-height:1.4;margin:2px 0 8px">Slide a finger down the letters.</div><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600"><span>No more tips</span><span>Got it</span></div>`)+
+ at(`left:291px;top:446px;width:16px;height:16px;background:${Y};transform:rotate(45deg)`,''))]);
+</script>

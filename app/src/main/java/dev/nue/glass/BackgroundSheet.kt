@@ -132,7 +132,8 @@ fun KeepGlassPicture(home: NueHome) {
     LifecycleResumeEffect(Unit) { resumed++; onPauseOrDispose { } }
     val blurs = (home.settings.backgrounds.values + home.settings.slidePanel + home.settings.shownCells?.list.orEmpty().mapNotNull { it.style.look }).filter { it.style.usesPicture }.map { it.blur }.toSet()
     // The swatches in the sheet show every style, whichever are in use.
-    val wanted = if (home.editing != null || home.choosingLook) blurs + PanelStyle.entries.filter { it.usesPicture }.map { it.blur } else blurs
+    val choosing = home.editing != null || home.choosingLook
+    val wanted = if (choosing) blurs + PanelStyle.entries.filter { it.usesPicture }.map { it.blur } else blurs
     LaunchedEffect(wanted.isEmpty(), resumed, home.pictureTick) {
         // Where nue may read the wallpaper, a new one is followed without anyone picking it.
         if (wanted.isNotEmpty() && GlassPicture.fileNow(context) == null) GlassPicture.copyWallpaper(context)
@@ -143,7 +144,7 @@ fun KeepGlassPicture(home: NueHome) {
             home.pictureKey = key.takeIf { home.picture != null }
         }
     }
-    LaunchedEffect(home.picture, wanted) { home.picture?.let { p -> wanted.forEach { p.prepare(it) } } }
+    LaunchedEffect(home.picture, wanted, choosing) { home.picture?.prepare(wanted, more = choosing) }
 }
 
 /**

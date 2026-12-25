@@ -506,12 +506,6 @@
     <string name="icon_picker_not_browsable">This pack didn\'t expose a browsable icon list.</string>
     <string name="icon_picker_no_matches">No icons match “%1$s”.</string>
 
-    <!-- Welcome -->
-    <string name="welcome_title">Welcome to nue</string>
-    <string name="welcome_favorites">Long-press the wallpaper to add favorites, a widget, or open settings.</string>
-    <string name="welcome_widget">Swipe in from either edge of the screen for all your apps, and slide along the A-Z strip to jump to a letter.</string>
-    <string name="welcome_layout">Edit layout lets you move things around and set the spacing.</string>
-    <string name="welcome_got_it">Got it</string>
 
     <!-- Widgets -->
     <string name="widget_add">Add widget</string>
@@ -748,4 +742,35 @@
     <string name="nue_layout_remove_confirm">Remove “%1$s”?</string>
     <string name="nue_layout_remove_body">Its groups and arrangement are gone for good, and so are widgets no other layout has.</string>
     <string name="nue_layout_more">Options for %1$s</string>
+    <string name="nue_intro_title">Welcome to nue</string>
+    <string name="nue_intro_ask">How should your home screen start? You can change all of it later.</string>
+    <string name="nue_intro_ask_again">What you have now is kept: another choice becomes a new layout.</string>
+    <string name="nue_intro_keep">Keep my home screen</string>
+    <string name="nue_intro_keep_about">Only show how things work.</string>
+    <string name="nue_intro_list">Simple list</string>
+    <string name="nue_intro_list_about">A clock and the apps most people use.</string>
+    <string name="nue_intro_widgets">With widgets</string>
+    <string name="nue_intro_widgets_about">A clock, room for a widget, and apps in two columns.</string>
+    <string name="nue_intro_little">Almost nothing</string>
+    <string name="nue_intro_little_about">A clock and three icons.</string>
+    <string name="nue_intro_empty">Empty</string>
+    <string name="nue_intro_empty_about">Build it yourself.</string>
+    <string name="nue_intro_use">Use this one</string>
+    <string name="nue_intro_skip">Skip</string>
+    <string name="nue_intro_next">Next</string>
+    <string name="nue_intro_step">Step %1$d of %2$d</string>
+    <string name="nue_intro_letters">Slide down the letters</string>
+    <string name="nue_intro_letters_about">All your apps are there and follow your finger. Go back when you have seen enough.</string>
+    <string name="nue_intro_letters_hidden">Swipe in from the side</string>
+    <string name="nue_intro_menu">Now hold an empty spot</string>
+    <string name="nue_intro_menu_about">That opens the menu: add apps and widgets, change the layout, open the settings.</string>
+    <string name="nue_intro_move">Move something</string>
+    <string name="nue_intro_move_about">Hold an empty spot and choose Edit layout. There you can move everything.</string>
+    <string name="nue_intro_move_hint">Hold an app, then drag it somewhere else</string>
+    <string name="nue_intro_divide_hint">Good! A finger straight across a cell divides it. Tap Done when you are ready</string>
+    <string name="nue_intro_done">That is all you need</string>
+    <string name="nue_intro_done_about">To see this again, open the settings and choose “Show the intro”, at the bottom.</string>
+    <string name="nue_intro_done_widgets">There is room for a widget under the clock: hold an empty spot and choose Add widget.</string>
+    <string name="nue_intro_again">Show the intro</string>
+    <string name="nue_intro_again_about">Pick a start for a new home screen, or see how things work</string>
 </resources>

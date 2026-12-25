@@ -1190,9 +1190,7 @@ fun HomeRoute(
 
         dev.nue.settings.KeepLetters(band, scrub.side == EdgeSide.LEFT, stripAlwaysVisible)
         dev.nue.layouts.KeepPicture(resting = !homeEditMode && !appListVisible)
-        if (showWelcome) {
-            WelcomeDialog(onDismiss = onWelcomeDismissed)
-        }
+        dev.nue.intro.IntroOnHome(showWelcome, onWelcomeDismissed, appListVisible, homeEditMode)
 
         folderToDelete?.let { folder ->
             AlertDialog(

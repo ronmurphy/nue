@@ -53,6 +53,7 @@ import dev.nue.arrange.Tray
 import dev.nue.arrange.Tune
 import dev.nue.arrange.TuneRow
 import dev.nue.arrange.Unshadowed
+import dev.nue.intro.Intro
 import dev.victorialauncher.R
 import kotlinx.coroutines.delay
 
@@ -65,7 +66,7 @@ fun CellTopBar(state: CellState, onUndo: () -> Unit, onDone: () -> Unit, modifie
         val said = state.message
         if (said != null) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
             Text(stringResource(said), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
-        } else if (!hint) Spacer(Modifier.weight(1f)) else Text(stringResource(R.string.nue_cell_hint), color = Color.White, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
+        } else if (!hint) Spacer(Modifier.weight(1f)) else Text(stringResource(Intro.editHint(state) ?: R.string.nue_cell_hint), color = Color.White, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
         Button(onDone) {
             Icon(Icons.Filled.Done, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))

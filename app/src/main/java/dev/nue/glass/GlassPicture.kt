@@ -35,19 +35,31 @@ import kotlin.math.roundToInt
  * Android gave the wallpaper it is for: once that changes the copy shows something that is no
  * longer there, and is not used.
  */
-class GlassPicture(val full: Bitmap, private val density: Float) {
-    /** By blur percentage, each made once. Read while drawing, so one arriving is drawn at once. */
-    private val blurred = mutableStateMapOf<Int, Bitmap>()
+class GlassPicture(private val density: Float, private val read: () -> Bitmap?) {
+    /** By blur percentage, each made once, 0 being the picture itself. Read while drawing, so one arriving is drawn at once. */
+    private val made = mutableStateMapOf<Int, Bitmap>()
+    /** As large as the screen, so it is held only while more blurs are likely to be asked for. */
+    private var whole: Bitmap? = null
+    private val making = Mutex()
 
     /** The nearest there is until the right one is made, so a slider being dragged does not flash. */
     fun at(blur: Int): Bitmap? =
-        if (blur == 0) full else blurred[blur] ?: blurred.keys.minByOrNull { kotlin.math.abs(it - blur) }?.let { blurred[it] }
+        made[blur] ?: made.keys.minByOrNull { kotlin.math.abs(it - blur) }?.let { made[it] }
 
-    suspend fun prepare(blur: Int) {
-        if (blur == 0 || blurred.containsKey(blur)) return
-        val made = withContext(Dispatchers.Default) { soften(full, blur / 100f * MAX_BLUR_DP * density) }
-        if (blurred.size >= KEPT) blurred.keys.firstOrNull()?.let { blurred.remove(it) }
-        blurred[blur] = made
+    /** Makes what [wanted] needs. Unless [more] are coming, the whole picture is let go of again, if it is not itself shown. */
+    suspend fun prepare(wanted: Set<Int>, more: Boolean) = making.withLock {
+        val missing = wanted.filter { it !in made }
+        if (missing.isNotEmpty()) {
+            val full = whole ?: made[0] ?: withContext(Dispatchers.IO) { read() } ?: return@withLock
+            whole = full
+            missing.forEach { blur ->
+                val one = if (blur == 0) full else withContext(Dispatchers.Default) { soften(full, blur / 100f * MAX_BLUR_DP * density) }
+                if (made.size >= KEPT) made.keys.firstOrNull { it !in wanted }?.let { made.remove(it) }
+                made[blur] = one
+            }
+        }
+        if (0 !in wanted) made.remove(0)
+        if (!more) whole = null
     }
 
     companion object {
@@ -105,7 +117,9 @@ class GlassPicture(val full: Bitmap, private val density: Float) {
         }
 
         suspend fun load(context: Context, file: File): GlassPicture? = withContext(Dispatchers.IO) {
-            BitmapFactory.decodeFile(file.path)?.let { GlassPicture(it, context.resources.displayMetrics.density) }
+            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, size)
+            if (size.outWidth <= 0) null else GlassPicture(context.resources.displayMetrics.density) { BitmapFactory.decodeFile(file.path) }
         }
 
         /**

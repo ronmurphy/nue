@@ -339,12 +339,6 @@
     <string name="icon_picker_not_browsable">Ni ddatgelodd y pecyn hwn restr eicon y gellir ei bori.</string>
     <string name="icon_picker_no_matches">Nid oes unrhyw eiconau yn cyfateb i “%1$s”.</string>
 
-    <!-- Welcome -->
-    <string name="welcome_title">Croeso i nue</string>
-    <string name="welcome_favorites">Pwyswch y papur wal yn hir i ychwanegu ffefrynnau, teclyn, neu agor y gosodiadau.</string>
-    <string name="welcome_widget">Llusgwch i mewn o\'r naill ymyl neu\'r llall i weld eich holl apiau, a llithrwch ar hyd y stribed A-Z i neidio i lythyren.</string>
-    <string name="welcome_layout">Mae golygu cynllun yn gadael i chi symud pethau o gwmpas a gosod y bylchau.</string>
-    <string name="welcome_got_it">Iawn</string>
 
     <!-- Widgets -->
     <string name="widget_add">Ychwanegu teclyn</string>

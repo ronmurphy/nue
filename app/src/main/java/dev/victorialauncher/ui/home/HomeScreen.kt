@@ -499,6 +499,7 @@ fun HomeScreen(
     // value while DataStore catches up.
     var backgroundMenu by remember { mutableStateOf(false) }
     var backgroundMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
+    LaunchedEffect(backgroundMenu) { if (backgroundMenu) dev.nue.intro.Intro.menuOpened() }
 
 
     var rootY by remember { mutableFloatStateOf(0f) }

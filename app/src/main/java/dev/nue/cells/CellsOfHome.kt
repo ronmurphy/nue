@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.nue.arrange.AddTray
 import dev.nue.arrange.Tune
 import dev.nue.glass.label
+import dev.nue.intro.Intro
 import dev.nue.settings.partsOf
 import androidx.compose.runtime.SideEffect
 import dev.nue.slide.fadesBehind
@@ -59,7 +60,9 @@ fun BoxScope.CellsOfHome(
         listOfNotNull(Cells.CLOCK.takeIf { clock }, Cells.NOW_PLAYING.takeIf { nowPlaying }) + widgets.map { "${Cells.WIDGET}$it" } + favorites.map { it.token }
     }
     val placed = remember(cells, present) { cells.with(present, null) }
-    LaunchedEffect(present, cells) {
+    LaunchedEffect(present, cells, Intro.placing) {
+        // Half of it is still the old home screen: saving that would put it over the new one.
+        if (Intro.placing) return@LaunchedEffect
         // What was asked for from a cell goes in that cell, if it is large enough.
         val target = state.selected.takeIf { editing }
         val there = cells.with(present, target)

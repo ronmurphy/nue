@@ -339,12 +339,6 @@
     <string name="icon_picker_not_browsable">Tento balík nezobrazil zoznam ikon na prehliadanie.</string>
     <string name="icon_picker_no_matches">Žiadna ikona nezodpovedá „%1$s“.</string>
 
-    <!-- Welcome -->
-    <string name="welcome_title">Vitajte vo Victorii</string>
-    <string name="welcome_favorites">Dlhým stlačením na ploche pridáte obľúbené, widget alebo otvoríte nastavenia.</string>
-    <string name="welcome_widget">Potiahnite prstom z ktoréhokoľvek okraja obrazovky pre všetky svoje aplikácie a posúvajte po zozname od A po Z, aby ste preskočili na písmeno.</string>
-    <string name="welcome_layout">Úprava rozloženia vám umožňuje presúvať veci a nastaviť medzery.</string>
-    <string name="welcome_got_it">Rozumiem</string>
 
     <!-- Widgets -->
     <string name="widget_add">Pridať widget</string>

@@ -48,7 +48,9 @@ import dev.nue.glass.PanelStyle
 import dev.nue.glass.label
 import dev.nue.layouts.CellsSketch
 import dev.nue.layouts.LayoutPictures
+import dev.nue.intro.Intro
 import dev.nue.layouts.LayoutsRow
+import dev.nue.layouts.goHome
 import dev.victorialauncher.R
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.NueSettings
@@ -207,6 +209,8 @@ fun Everyday(
     }
     Card { PageRow(stringResource(R.string.nue_front_all), about = stringResource(R.string.nue_front_all_about, others), onClick = onEverything) }
     Card { PageRow(stringResource(SettingsPage.PHONE.label), about = stringResource(SettingsPage.PHONE.about)) { onOpen(SettingsPage.PHONE) } }
+    val context = LocalContext.current
+    Card { PageRow(stringResource(R.string.nue_intro_again), about = stringResource(R.string.nue_intro_again_about)) { Intro.choosing = true; goHome(context) } }
 }
 
 /** Every page there is, with what is in it. */

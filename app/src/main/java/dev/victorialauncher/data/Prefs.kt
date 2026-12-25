@@ -456,6 +456,27 @@ class Prefs(private val context: Context) {
         }
     }
 
+    /**
+     * Starts a home screen off as [start] with [apps] on it. With [asNew] the one there was is kept,
+     * and this is another, by that id and name.
+     */
+    suspend fun applyStart(start: dev.nue.intro.Start, apps: List<String>, asNew: Pair<String, String>?) {
+        context.dataStore.edit { pref ->
+            asNew?.let { (id, name) ->
+                val now = pref.layoutNow()
+                pref[Keys.NUE_LAYOUTS] = Layouts.decode(pref[Keys.NUE_LAYOUTS]).added(id, name, now).encode()
+                pref.putLayout(Layouts.emptied(now))
+            }
+            pref.writeFavorites(apps)
+            pref[Keys.FAVORITES_EVER_SET] = true
+            pref[Keys.SHOW_FAVORITE_LABELS] = start.labels
+            pref[Keys.NUE_CLOCK] = (if (start.clock) ClockStyle.LINES else ClockStyle.OFF).name
+            pref[Keys.NUE_SHOW_WIDGETS] = true
+            pref[Keys.NUE_USE_CELLS] = true
+            pref[Keys.NUE_CELLS] = start.cells(apps).encode()
+        }
+    }
+
     suspend fun renameLayout(id: String, name: String) {
         context.dataStore.edit { it[Keys.NUE_LAYOUTS] = Layouts.decode(it[Keys.NUE_LAYOUTS]).renamed(id, name).encode() }
     }

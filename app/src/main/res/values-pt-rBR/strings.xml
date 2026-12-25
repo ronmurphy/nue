@@ -337,12 +337,6 @@
     <string name="icon_picker_not_browsable">Este pacote não disponibilizou uma lista de ícones navegável.</string>
     <string name="icon_picker_no_matches">Nenhum ícone corresponde a “%1$s”.</string>
 
-    <!-- Welcome -->
-    <string name="welcome_title">Boas-vindas ao nue</string>
-    <string name="welcome_favorites">Toque e segure o papel de parede para adicionar favoritos, um widget ou abrir as configurações.</string>
-    <string name="welcome_widget">Deslize a partir de qualquer borda da tela para ver todos os seus apps e deslize pela barra A-Z para saltar até uma letra.</string>
-    <string name="welcome_layout">Editar layout permite mover os elementos de lugar e definir o espaçamento.</string>
-    <string name="welcome_got_it">Entendi</string>
 
     <!-- Widgets -->
     <string name="widget_add">Adicionar widget</string>

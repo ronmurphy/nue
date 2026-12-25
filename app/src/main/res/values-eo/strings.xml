@@ -338,12 +338,6 @@
     <string name="icon_picker_not_browsable">Ĉi tiu pako ne montris foliumeblan ikonliston.</string>
     <string name="icon_picker_no_matches">Neniuj ikonoj kongruas kun “%1$s”.</string>
 
-    <!-- Welcome -->
-    <string name="welcome_title">Bonvenon al nue</string>
-    <string name="welcome_favorites">Longe premu la ekranfonon por aldoni ŝatatojn, fenestraĵon, aŭ malfermi agordojn.</string>
-    <string name="welcome_widget">Ŝovu enen de iu ajn rando de la ekrano por ĉiuj viaj aplikaĵoj, kaj glitu laŭ la A-Z strio por salti al litero.</string>
-    <string name="welcome_layout">Redakti aranĝon permesas al vi movi aferojn kaj agordi la interspacon.</string>
-    <string name="welcome_got_it">Komprenite</string>
 
     <!-- Widgets -->
     <string name="widget_add">Aldoni fenestraĵon</string>

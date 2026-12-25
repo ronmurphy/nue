@@ -311,11 +311,6 @@
     <string name="icon_picker_clear_search">Garbitu bilaketa</string>
     <string name="icon_picker_not_browsable">Pakete honek ez du arakatzeko moduko ikono-zerrendarik eskaintzen.</string>
     <string name="icon_picker_no_matches">Ez dago «%1$s» bilaketarekin bat datorren ikonorik.</string>
-    <string name="welcome_title">Ongi etorri nuera</string>
-    <string name="welcome_favorites">Sakatu eta eutsi horma-papera gogokoak edo widget bat gehitzeko, edo ezarpenak irekitzeko.</string>
-    <string name="welcome_widget">Pasatu hatza pantailaren edozein ertzetatik aplikazio guztiak ikusteko, eta irristatu A-Z barran zehar letra batera jauzi egiteko.</string>
-    <string name="welcome_layout">Editatu diseinua aukerarekin, elementuak lekuz alda ditzakezu eta tartea doitu.</string>
-    <string name="welcome_got_it">Ulertu dut</string>
     <string name="widget_add">Gehitu widgeta</string>
     <string name="widget_clock_label">Erlojua eta data</string>
     <string name="widget_clock_description">Ordua eta data, abiarazlearen estilo propioarekin</string>

@@ -73,7 +73,7 @@ class NueHome {
 
     /** Where things on the home screen are, for its picture in the settings. */
     var parts: () -> List<HomePart> = { emptyList() }
-    var lettersAt: Rect? = null
+    var lettersAt by mutableStateOf<Rect?>(null)
     /** Edit layout was asked for in the settings: it opens once the home screen is there. */
     var editNext = false
     var cornerAt: Rect? = null

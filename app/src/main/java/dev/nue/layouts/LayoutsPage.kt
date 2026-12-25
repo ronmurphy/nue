@@ -75,7 +75,7 @@ fun LayoutsRow() {
 }
 
 /** Shows the home screen that was just put in place. */
-private fun goHome(context: Context) {
+internal fun goHome(context: Context) {
     context.startActivity(
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )

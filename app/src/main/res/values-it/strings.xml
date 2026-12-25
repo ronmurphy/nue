@@ -339,12 +339,6 @@
     <string name="icon_picker_not_browsable">Questo pacchetto non fornisce un elenco di icone da sfogliare.</string>
     <string name="icon_picker_no_matches">Nessuna icona corrisponde a \"%1$s\".</string>
 
-    <!-- Welcome -->
-    <string name="welcome_title">Ti diamo il benvenuto in nue</string>
-    <string name="welcome_favorites">Tieni premuto lo sfondo per aggiungere preferiti o widget oppure per aprire le impostazioni.</string>
-    <string name="welcome_widget">Scorri da uno dei bordi laterali verso il centro per vedere tutte le app. Scorri lungo la barra A-Z per passare a una lettera.</string>
-    <string name="welcome_layout">Con Modifica layout puoi spostare gli elementi e regolarne la distanza.</string>
-    <string name="welcome_got_it">Ho capito</string>
 
     <!-- Widgets -->
     <string name="widget_add">Aggiungi widget</string>

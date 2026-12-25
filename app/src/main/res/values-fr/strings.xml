@@ -339,12 +339,6 @@
     <string name="icon_picker_not_browsable">Ce pack n\'expose pas de liste d\'icônes consultable.</string>
     <string name="icon_picker_no_matches">Aucune icône ne correspond à « %1$s ».</string>
 
-    <!-- Welcome -->
-    <string name="welcome_title">Bienvenue dans nue</string>
-    <string name="welcome_favorites">Appuyez longuement sur le fond d\'écran pour ajouter des favoris, un widget, ou ouvrir les paramètres.</string>
-    <string name="welcome_widget">Balayez depuis l\'un des bords de l\'écran pour accéder à toutes vos applis, et glissez le long de la bande A-Z pour sauter à une lettre.</string>
-    <string name="welcome_layout">Modifier la disposition vous permet de déplacer les éléments et de régler les espacements.</string>
-    <string name="welcome_got_it">Compris</string>
 
     <!-- Widgets -->
     <string name="widget_add">Ajouter un widget</string>
