@@ -127,6 +127,8 @@ data class Cells(val list: List<Cell>) {
         list.map { if (upright) it.left else it.top }.filter { it != 0 && it != except && abs(it - at) <= near }.minByOrNull { abs(it - at) }
             ?: (if (upright) FULL / COLUMNS else FULL / ROWS).let { step -> ((at + step / 2) / step * step).coerceIn(step, FULL - step) }
 
+    fun without(token: String) = Cells(list.map { if (token in it.items) it.copy(items = it.items - token) else it })
+
     /** Takes [token] out of wherever it is and puts it in [id] before the thing now at [index]. */
     fun put(token: String, id: Int, index: Int): Cells {
         val target = get(id) ?: return this

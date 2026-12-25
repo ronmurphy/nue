@@ -18,6 +18,7 @@ nue is built on [Victoria Launcher](https://github.com/adelmonte/victoria-launch
 - Edit layout › tap a part › Look: Solid, Soft, Aero or Liquid behind the clock, widgets, Now playing or the apps, with opacity, blur, corners and color. The glass uses a copy of your wallpaper: allow nue "All files access" and it follows the wallpaper by itself, or pick the picture (`dev/nue/glass`).
 - Pinned apps: a ★ in the bottom corner, right or left. Press, slide to an app and let go, or tap to leave them out. They come out as a fan on a circle of glass, a grid, a dock that swells, a column or a row. Groups do the same when pressed, as a grid with names unless you choose another (`dev/nue/slide`). The star can hold your recent apps instead, or both: the last four near the thumb and the pinned ones further out. Recent apps need Android's Usage access.
 - Recent apps as a block in any cell of the home screen: a grid as large as the cell, with or without names. Hold an app to pin it to its place, hold it again to let it move (`dev/nue/recents`).
+- The clock, the recent apps and Now Playing come off the home screen with the bin in Edit layout, and go back on from the bar at the bottom.
 - Swipe an app for its pop-up: its notifications with quick reply, its shortcuts, and apps you tuck in there (`dev/nue/popup`).
 - Settings › Layout, show and hide: a switch for each widget, the search bar, names, icons and the A-Z strip.
 - Settings › Appearance › Letter style: four ways to keep the alphabet and names readable on the wallpaper.

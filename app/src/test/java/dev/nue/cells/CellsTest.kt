@@ -3,6 +3,8 @@ package dev.nue.cells
 
 import dev.nue.glass.PanelStyle
 import dev.nue.glass.SectionBackground
+import dev.nue.clock.ClockStyle
+import dev.victorialauncher.data.NueSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -89,6 +91,23 @@ class CellsTest {
         assertEquals(listOf("new"), cells.with(listOf("new"), 2)[2]!!.items)
         val stacked = Cells(listOf(Cell(1, 0, 0, 10_000, 10_000, listOf("stack:1,2"))))
         assertEquals(stacked, stacked.with(listOf("widget:1", "widget:2"), null))
+    }
+
+    @Test fun `a block taken off leaves its cell free, and comes back as it was`() {
+        val cells = one.split(1, false, 5000) { 1 }!!.put("clock", 2, 0)
+        val left = cells.without("clock")
+        assertEquals(emptyList<String>(), left[2]!!.items)
+        assertEquals(cells[1], left[1])
+        assertEquals(listOf("clock"), left.with(listOf("clock"), null)[2]!!.items)
+        val tall = NueSettings(clock = ClockStyle.TALL, recents = true)
+        assertEquals(ClockStyle.OFF, tall.showing("clock", false).clock)
+        assertEquals(ClockStyle.TALL, tall.showing("clock", false).showing("clock", true).clock)
+        assertEquals(false, tall.showing("recents", false).recents)
+        val state = CellState()
+        state.remember(cells); state.remember(cells); state.remember(cells, "clock")
+        assertEquals(cells to "clock", state.undo())
+        assertEquals(cells to null, state.undo())
+        assertEquals(null, state.undo())
     }
 
     @Test fun `moving a thing within its cell and to another`() {

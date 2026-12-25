@@ -2,6 +2,7 @@
 package dev.nue.cells
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,12 +15,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.filled.FormatAlignRight
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.FormatAlignCenter
 import androidx.compose.material.icons.filled.HorizontalSplit
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -48,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.nue.glass.label
 import androidx.compose.ui.unit.sp
 import dev.nue.arrange.Tray
 import dev.nue.arrange.Tune
@@ -82,7 +87,7 @@ fun CellTopBar(state: CellState, onUndo: () -> Unit, onDone: () -> Unit, modifie
 @Composable
 fun CellTray(
     cell: Cell, name: String, state: CellState, sideDp: Int, sizes: List<Tune>, fills: Boolean,
-    change: (Boolean, (CellStyle) -> CellStyle) -> Unit, onSplit: (upright: Boolean) -> Unit, onLook: () -> Unit,
+    change: (Boolean, (CellStyle) -> CellStyle) -> Unit, items: List<String>, onRemove: (String) -> Unit, onSplit: (upright: Boolean) -> Unit, onLook: () -> Unit,
     modifier: Modifier, inset: Modifier,
 ) = Tray(modifier, inset) {
     var sizing by remember { mutableStateOf(false) }
@@ -90,6 +95,17 @@ fun CellTray(
         Text(name, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         FilledTonalIconButton({ onSplit(false) }) { Icon(Icons.Filled.HorizontalSplit, stringResource(R.string.nue_cell_split_across)) }
         FilledTonalIconButton({ onSplit(true) }) { Icon(Icons.Filled.VerticalSplit, stringResource(R.string.nue_cell_split_down)) }
+        val own = items.filter { it in OWN_BLOCKS }
+        if (own.isNotEmpty()) Box {
+            // With more in the cell, the button alone would not say what goes.
+            var asking by remember(cell.id) { mutableStateOf(false) }
+            FilledTonalIconButton({ if (items.size == 1) onRemove(own.first()) else asking = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.nue_cell_remove)) }
+            DropdownMenu(asking, { asking = false }) {
+                own.forEach { token ->
+                    DropdownMenuItem({ Text(stringResource(R.string.nue_cell_remove_one, stringResource(sectionOf(token).label))) }, { asking = false; onRemove(token) })
+                }
+            }
+        }
         Spacer(Modifier.width(4.dp))
         FilledTonalButton(onLook) {
             Icon(Icons.Filled.Palette, contentDescription = null, modifier = Modifier.size(18.dp))

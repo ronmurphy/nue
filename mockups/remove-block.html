@@ -1,0 +1,53 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const pic=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='350' height='750'><defs><linearGradient id='s' x2='0' y2='1'><stop stop-color='#3f7fb0'/><stop offset='1' stop-color='#a9cfe0'/></linearGradient></defs><rect width='350' height='750' fill='url(#s)'/><g fill='#e9eef0' stroke='#6d93b0' stroke-width='1.5'><circle cx='90' cy='420' r='95'/><circle cx='200' cy='330' r='110'/><circle cx='300' cy='430' r='90'/><circle cx='170' cy='480' r='110'/></g><path d='M0 590Q90 520 190 580T350 550V750H0Z' fill='#5f9160'/><path d='M0 670Q120 600 230 660T350 640V750H0Z' fill='#e0b45c'/><g fill='#c65f55'><circle cx='250' cy='620' r='16'/><circle cx='290' cy='690' r='20'/><circle cx='150' cy='700' r='14'/></g></svg>`)}") center/cover`, bg='var(--pic)';
+document.documentElement.style.setProperty('--pic',pic);
+document.head.insertAdjacentHTML('beforeend','<style>main{display:grid!important;grid-template-columns:repeat(4,360px)!important;gap:28px!important}</style>');
+const mini=a=>`<span style="width:40px;height:40px;border-radius:32%;background:#ffffff40;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.slice(0,4).map(x=>ic(x,14)).join('')}</span>`;
+const grp=(n,a)=>`<div class=row>${mini(a)}<div class=t><b>${n}</b></div></div>`;
+const S=['Messages','Mail','Phone','Notes','Chrome','Calendar','Camera','Music'],M=['Camera','Gallery','Music','Maps'];
+const P=['Phone','Messages','Camera','Chrome','Music','Maps'];
+const clock=at('left:24px;top:52px','<div class=big>9:41</div><div style="font-size:15px">Thursday, December 24</div>');
+const home=(o,g=o)=>at('left:20px;bottom:96px;width:145px',`<div style="opacity:${o}">${row('Chrome')+row('Maps')}</div><div style="opacity:${g}">${grp('Online',S)}</div>`)+at('left:168px;bottom:96px;width:135px',`<div style="opacity:${o}">${row('Calendar')+row('Notes')+grp('Media',M)}</div>`);
+const dim=at('inset:0;background:#0006','');
+const GL={liquid:'background:linear-gradient(135deg,#ffffff38,#ffffff14);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);box-shadow:inset 0 0 0 1.5px #ffffff90,inset 0 0 22px #ffffff50,0 6px 24px #0006',aero:'background:linear-gradient(170deg,#ffffff66,#7fb6dc55 45%,#3d7fae66);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffffa0,0 6px 24px #0006',solid:'background:#17364bf2;box-shadow:0 6px 24px #0007'};
+const cx=304,cy=696;
+const disc=(x,y,r,k)=>at(`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;${GL[k]}`,'');
+const panel=(css,k,h)=>at(`${css};border-radius:28px;${GL[k]}`,h);
+const pin=on=>at(`left:${cx-28}px;top:${cy-28}px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:${on?'#ffd479':'#ffffff40'};color:${on?'#2a2412':'#fff'}`,'★');
+const thumb=(x,y)=>at(`left:${x-27}px;top:${y-27}px;width:54px;height:54px;border-radius:50%;background:#ffd47955;border:2px solid #ffd479`,'');
+const fan=(x0,y0,r,a0,a1,names,hot,b=46)=>names.map((n,i)=>{const a=(a0+(a1-a0)*i/(names.length-1))*Math.PI/180,x=x0+r*Math.cos(a),y=y0-r*Math.sin(a),s=i==hot?b+14:b;return at(`left:${x-s/2}px;top:${y-s/2}px;${i==hot?'border-radius:32%;box-shadow:0 0 0 4px #ffd479;z-index:2':''}`,ic(n,s))}).join('');
+const tag=(css,t)=>at(css+';z-index:3',`<span class="pill on" style="font-size:17px">${t}</span>`);
+const grid=(names,hot,cols,cell=68)=>`<div style="display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:8px 0;justify-content:center">${names.map((n,i)=>`<div style="text-align:center;font-size:11px;padding:5px 0;border-radius:16px;${i==hot?'background:#ffd479;color:#2a2412;font-weight:700':''}">${ic(n,42)}<div>${n}</div></div>`).join('')}</div>`;
+
+
+const tack=(z,c='currentColor')=>`<svg viewBox="0 0 24 24" width=${z} height=${z} style="transform:rotate(35deg)"><path fill="${c}" d="M8 3h8v2l-1.200 1v5l3.200 3v2h-5v6l-1 1-1-1v-6H6v-2l3.200-3V6L8 5z"/></svg>`;
+const badge=(k,z)=>{const b=`position:absolute;right:-6px;top:-6px;width:${z}px;height:${z}px;border-radius:50%;display:grid;place-items:center;`;
+ return k=='tack'?`<span style="${b}background:#ffd479;color:#2a2412;box-shadow:0 1px 4px #0006">${tack(z*.74)}</span>`:k=='bare'?`<span style="${b}filter:drop-shadow(0 1px 2px #000)">${tack(z*1.050,'#ffd479')}</span>`:k=='ring'?`<span style="position:absolute;inset:-5px;border:2.500px solid #ffd479;border-radius:36%"></span>`:''};
+const app=(n,s,pin,o={})=>`<div style="text-align:center;min-width:0;${o.wide?`grid-column:span 2;grid-row:span 2;`:''}"><span style="position:relative;display:inline-block;line-height:0;${o.lift?'transform:scale(1.18);filter:drop-shadow(0 6px 8px #0008);':''}">${ic(n,s)}${pin?badge(pin,o.b||21):''}</span>${o.name?`<div style="font-size:12px;margin-top:5px;white-space:nowrap;text-shadow:none">${n}${o.ago?`<br><span style="opacity:.75;font-size:11px">${o.ago}</span>`:''}</div>`:''}</div>`;
+const block=(top,cols,gap,h)=>at(`left:16px;top:${top}px;width:290px;border-radius:24px;padding:16px 12px;color:#1b2a36;font-weight:600;${GL.liquid}`,`<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:${gap};align-items:center">${h}</div>`);
+const favs=at('left:24px;bottom:70px;width:270px',row('Phone')+row('Camera'));
+const letters=strip(-1,'right',150,19);
+const starb=at(`left:${cx-24}px;top:${cy-24}px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#ffffff40`,'★');
+const P8=['Chrome','Messages','Maps','Discord','Mail','Notes','Music','Drive'],pinned={Messages:1,Music:1};
+const list=(n,s,o)=>P8.slice(0,n).map(x=>app(x,s,pinned[x]&&'tack',o)).join('');
+const ago=['now','4 min','20 min','1 h','2 h','3 h'];
+const rest=clock+favs+letters+starb;
+
+const P7=P8, inner=(o='')=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 0;align-items:center;${o}">${list(8,46,{name:1})}</div>`;
+const sel='outline:3px solid #ffd479;outline-offset:4px;';
+const blk=(css,extra='')=>at(`left:16px;top:150px;width:318px;border-radius:24px;padding:16px 12px;color:#1b2a36;font-weight:600;${GL.liquid};${css}`,inner()+extra);
+const bar=at('left:14px;right:14px;top:38px;display:flex;align-items:center;gap:8px;z-index:4',`<span style="flex:1;font-size:12.5px">Slash to divide, pinch to join, hold to move, tap to adjust</span><span class="pill" style="margin:0;background:#17364bcc">↶ Undo</span><span class="pill on" style="margin:0">✓ Done</span>`);
+const bin=(z,c)=>`<svg viewBox="0 0 24 24" width=${z} height=${z} style="vertical-align:middle"><path fill="${c}" d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>`;
+const rb=(h,css='')=>`<span style="width:38px;height:38px;border-radius:50%;background:#34566d;display:grid;place-items:center;font-size:16px;${css}">${h}</span>`;
+const seg=(a,on)=>`<div style="display:flex;border:1px solid #ffffff50;border-radius:18px;overflow:hidden;margin-top:9px;font-size:13px;text-align:center">${a.map((x,i)=>`<span style="flex:1;padding:7px 0;${i==on?'background:#34566d':''}">${x}</span>`).join('')}</div>`;
+const sl=(t,v)=>`<div style="display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px"><span style="width:60px">${t}</span><span style="flex:1;height:5px;border-radius:3px;background:linear-gradient(90deg,#ffd479 ${v}%,#ffffff40 ${v}%)"></span></div>`;
+const tray=(btns,foot='')=>at('left:0;right:0;bottom:0;background:#17303f;border-radius:26px 26px 0 0;padding:16px 16px 28px;z-index:3',`<div style="display:flex;align-items:center;gap:6px"><b style="flex:1;font-size:16px;white-space:nowrap">Recent apps</b>${rb('⬓')}${rb('◧')}${btns}<span class="pill" style="margin:0;background:#34566d">Look</span></div>${seg(['Place','Size'],0)}${seg(['Left','Center','Right'],-1)}${sl('Side',12)}${foot}`);
+const cap=(css,t)=>at(css+';z-index:5',`<span class="pill on" style="font-size:13px">${t}</span>`);
+page('nue: taking the Recent apps block off the home screen',[
+phone('A. A bin in the tray (my pick)','Edit layout, tap the block, tap the bin. It sits with the other buttons for that block, and Undo at the top brings it back.',bg,bar+blk(sel)+tray(rb(bin(19,'#2a2412'),'background:#ffd479;box-shadow:0 0 0 4px #ffd47955'))),
+phone('B. An × on the block','In Edit layout, the block has an × on its corner. The quickest, but easy to hit by accident while dragging.',bg,bar+blk(sel,at('right:-8px;top:-12px;width:34px;height:34px;border-radius:50%;background:#ffd479;color:#2a2412;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 6px #0007','×'))+tray('')),
+phone('C. Drag it to a bin','Hold the block and a bin appears at the bottom: drop it there. Like most launchers, but hidden until you start to drag.',bg,bar+at('left:16px;top:150px;width:318px;height:200px;border-radius:24px;border:2px dashed #ffffffa0','')+blk('top:330px;left:26px;transform:scale(.86) rotate(-2deg)')+thumb(180,560)+at('left:40px;right:40px;bottom:34px;height:74px;border-radius:26px;background:#ffd479;color:#2a2412;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:17px;z-index:3',bin(26,'#2a2412')+'Remove')),
+phone('D. A Remove line in the tray','The same as A, but in words at the bottom of the tray. The clearest to read, but the tray gets taller and covers more.',bg,bar+blk(sel)+tray('',`<div style="margin-top:16px;border-radius:20px;background:#ffd479;color:#2a2412;font-weight:700;text-align:center;padding:10px;font-size:14px">${bin(18,'#2a2412')} Take off the home screen</div>`))
+]);
+document.body.insertAdjacentHTML('beforeend','<style>body{overflow:hidden}</style>');
+</script>

@@ -1575,7 +1575,7 @@ fun HomeScreen(
         }
 
         if (cells != null && editMode && !cellState.letters) CellControls(
-            cells, nueHome, sidePaddingDp, iconSizeDp, itemSpacingDp, nowPlayingHeightDp, onResizeNowPlaying,
+            cells, nueHome, sidePaddingDp, iconSizeDp, itemSpacingDp, nowPlayingHeightDp, nowPlayingEnabled && !nueHome.playerLeaving, onResizeNowPlaying,
             nameOf = { token ->
                 favorites.firstOrNull { it.token == token }?.let { if (it is FavoriteEntry.App) displayName(it.app) else (it as FavoriteEntry.FolderRef).folder.name.ifBlank { null } }
             },

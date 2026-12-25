@@ -289,6 +289,7 @@ class Prefs(private val context: Context) {
         val NUE_ICON_EFFECT = stringPreferencesKey("nue_icon_effect")
         val NUE_SHOW_WIDGETS = booleanPreferencesKey("nue_show_widgets")
         val NUE_CLOCK = stringPreferencesKey("nue_clock")
+        val NUE_CLOCK_LAST = stringPreferencesKey("nue_clock_last")
         val NUE_CLOCK_DATE = booleanPreferencesKey("nue_clock_date")
         val NUE_CLOCK_BATTERY = booleanPreferencesKey("nue_clock_battery")
         val NUE_CLOCK_EVENTS = booleanPreferencesKey("nue_clock_events")
@@ -650,6 +651,7 @@ class Prefs(private val context: Context) {
         showWidgets = pref[Keys.NUE_SHOW_WIDGETS] ?: true,
         hiddenWidgets = pref[Keys.NUE_HIDDEN_WIDGETS].orEmpty().mapNotNull { it.toIntOrNull() }.toSet(),
         clock = ClockStyle.entries.firstOrNull { it.name == pref[Keys.NUE_CLOCK] } ?: ClockStyle.LINES,
+        lastClock = ClockStyle.entries.firstOrNull { it != ClockStyle.OFF && it.name == pref[Keys.NUE_CLOCK_LAST] } ?: ClockStyle.LINES,
         clockDate = pref[Keys.NUE_CLOCK_DATE] ?: true,
         clockBattery = pref[Keys.NUE_CLOCK_BATTERY] ?: true,
         clockEvents = pref[Keys.NUE_CLOCK_EVENTS] ?: false,
@@ -693,6 +695,7 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_ICON_EFFECT] = next.iconEffect
             pref[Keys.NUE_SHOW_WIDGETS] = next.showWidgets
             pref[Keys.NUE_CLOCK] = next.clock.name
+            pref[Keys.NUE_CLOCK_LAST] = (if (next.clock == ClockStyle.OFF) next.lastClock else next.clock).name
             pref[Keys.NUE_CLOCK_DATE] = next.clockDate
             pref[Keys.NUE_CLOCK_BATTERY] = next.clockBattery
             pref[Keys.NUE_CLOCK_EVENTS] = next.clockEvents

@@ -24,7 +24,9 @@ import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Height
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.nue.cells.Cells
 import dev.victorialauncher.R
 import kotlin.math.roundToInt
 
@@ -115,25 +118,43 @@ internal fun Tray(modifier: Modifier, inset: Modifier, content: @Composable () -
     }
 }
 
-/** What can be put on the shelves. */
+/** What can be put on the shelves. [blocks] are nue's own that are not shown now. */
 @Composable
-fun AddTray(modifier: Modifier, inset: Modifier, onWidget: () -> Unit, onGroup: () -> Unit, onApp: () -> Unit, onLetters: () -> Unit, onRecents: (() -> Unit)? = null) = Tray(modifier, inset) {
-    Row(Modifier.fillMaxWidth()) {
-        @Composable
-        fun item(icon: ImageVector, @StringRes text: Int, onClick: () -> Unit) = Column(
-            Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(16.dp)), Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+fun AddTray(
+    modifier: Modifier, inset: Modifier, onWidget: () -> Unit, onGroup: () -> Unit, onApp: () -> Unit, onLetters: () -> Unit,
+    blocks: List<String> = emptyList(), onBlock: (String) -> Unit = {},
+) = Tray(modifier, inset) {
+    val items = buildList<Triple<ImageVector, Int, () -> Unit>> {
+        add(Triple(Icons.Filled.Widgets, R.string.nue_edit_widget, onWidget))
+        add(Triple(Icons.Filled.CreateNewFolder, R.string.nue_edit_group, onGroup))
+        add(Triple(Icons.Filled.Apps, R.string.nue_edit_app, onApp))
+        blocks.forEach { token ->
+            val (icon, text) = when (token) {
+                Cells.CLOCK -> Icons.Filled.Schedule to R.string.nue_clock
+                Cells.RECENTS -> Icons.Filled.History to R.string.nue_star_recent
+                else -> Icons.Filled.MusicNote to R.string.nue_background_now_playing
             }
-            Text(stringResource(text), fontSize = 13.sp, maxLines = 1)
+            add(Triple(icon, text) { onBlock(token) })
         }
-        item(Icons.Filled.Widgets, R.string.nue_edit_widget, onWidget)
-        item(Icons.Filled.CreateNewFolder, R.string.nue_edit_group, onGroup)
-        item(Icons.Filled.Apps, R.string.nue_edit_app, onApp)
-        onRecents?.let { item(Icons.Filled.History, R.string.nue_star_recent, it) }
-        item(Icons.Filled.Height, R.string.nue_edit_letters, onLetters)
+        add(Triple(Icons.Filled.Height, R.string.nue_edit_letters, onLetters))
+    }
+    // Five fit side by side, but not with the longest name among them.
+    val across = if (items.size > 5 || items.size == 5 && Cells.NOW_PLAYING in blocks) (items.size + 1) / 2 else items.size
+    items.chunked(across).forEach { line ->
+        Row(Modifier.fillMaxWidth()) {
+            line.forEach { (icon, text, onClick) ->
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(16.dp)), Alignment.Center) {
+                        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                    Text(stringResource(text), fontSize = 13.sp, maxLines = 1)
+                }
+            }
+            repeat(across - line.size) { Spacer(Modifier.weight(1f)) }
+        }
     }
 }
 

@@ -99,6 +99,9 @@ class NueHome {
     var onPlaceGroup: (String, Boolean) -> Unit = { _, _ -> }
     var onNewGroup: (String) -> Unit = {}
 
+    /** The player was taken off the home screen, and its switch has yet to follow. */
+    var playerLeaving by mutableStateOf(false)
+    var onPlayer: (Boolean) -> Unit = {}
     var onSave: (NueSettings) -> Unit = {}
 
     /** Shown at once; a slider only saves where it is let go. */

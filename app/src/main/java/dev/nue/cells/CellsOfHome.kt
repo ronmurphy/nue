@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.nue.arrange.AddTray
 import dev.nue.arrange.Tune
+import dev.nue.clock.ClockStyle
 import dev.nue.glass.label
 import dev.nue.intro.Intro
 import dev.nue.settings.partsOf
@@ -57,8 +58,11 @@ fun BoxScope.CellsOfHome(
     val context = LocalContext.current
     val entries = remember(favorites) { favorites.associateBy { it.token } }
     val recents = home.settings.shownRecents
-    val present = remember(entries, widgets, clock, nowPlaying, recents) {
-        listOfNotNull(Cells.CLOCK.takeIf { clock }, Cells.NOW_PLAYING.takeIf { nowPlaying }, Cells.RECENTS.takeIf { recents }) + widgets.map { "${Cells.WIDGET}$it" } + favorites.map { it.token }
+    // Its switch is stored apart from the cells and follows a moment later.
+    val player = nowPlaying && !home.playerLeaving
+    LaunchedEffect(nowPlaying) { if (!nowPlaying) home.playerLeaving = false }
+    val present = remember(entries, widgets, clock, player, recents) {
+        listOfNotNull(Cells.CLOCK.takeIf { clock }, Cells.NOW_PLAYING.takeIf { player }, Cells.RECENTS.takeIf { recents }) + widgets.map { "${Cells.WIDGET}$it" } + favorites.map { it.token }
     }
     val placed = remember(cells, present) { cells.with(present, null) }
     LaunchedEffect(present, cells, Intro.placing) {
@@ -114,7 +118,7 @@ fun BoxScope.CellsOfHome(
 /** The bars over and under the home screen in Edit layout. */
 @Composable
 fun BoxScope.CellControls(
-    cells: Cells, home: NueHome, sideDp: Int, iconDp: Int, spaceDp: Int, nowPlayingDp: Int, onNowPlaying: (Int) -> Unit,
+    cells: Cells, home: NueHome, sideDp: Int, iconDp: Int, spaceDp: Int, nowPlayingDp: Int, playerOn: Boolean, onNowPlaying: (Int) -> Unit,
     nameOf: (String) -> String?, onWidget: () -> Unit, onApp: () -> Unit, onLetters: () -> Unit, onDone: () -> Unit,
 ) {
     val state = home.cells
@@ -123,7 +127,7 @@ fun BoxScope.CellControls(
     fun set(next: Cells) = home.change(true) { it.copy(cells = next) }
     BackHandler(enabled = state.selected != null) { state.selected = null }
     CellTopBar(
-        state, onUndo = { state.undo()?.let { back -> if (state.selected?.let(back::get) == null) state.selected = null; set(back) } }, onDone,
+        state, onUndo = { state.undo()?.let { (back, gone) -> if (state.selected?.let(back::get) == null) state.selected = null; if (gone != null) home.putOn(gone, back) else set(back) } }, onDone,
         Modifier.align(Alignment.TopCenter).onSizeChanged { state.topBar = it.height }.statusBarsPadding(),
     )
     if (home.editing != null) return
@@ -133,8 +137,10 @@ fun BoxScope.CellControls(
     val items = cell?.items.orEmpty().filter { it in state.boxes }
     if (cell == null || items.isEmpty()) {
         // Its place follows from the cell that is chosen, as a widget's does.
-        val onRecents = if (nue.shownRecents) null else ({ home.change(true) { it.copy(recents = true, showWidgets = true) } })
-        AddTray(tray, Modifier.navigationBarsPadding(), onWidget, { home.namingGroup = true }, onApp, onLetters, onRecents)
+        val off = OWN_BLOCKS.filterNot { token ->
+            when (token) { Cells.CLOCK -> nue.shownClock != ClockStyle.OFF; Cells.RECENTS -> nue.shownRecents; else -> playerOn }
+        }
+        AddTray(tray, Modifier.navigationBarsPadding(), onWidget, { home.namingGroup = true }, onApp, onLetters, off) { token -> home.putOn(token, if (cell != null) cells.without(token) else cells) }
         return
     }
     var from by remember(cell.id) { mutableStateOf<Cells?>(null) }
@@ -160,7 +166,7 @@ fun BoxScope.CellControls(
     }
     val first = items.first()
     CellTray(
-        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(if (items.size == 1 && folderIdFromToken(first) != null) R.string.nue_edit_group else sectionOf(first).label), state, sideDp, sizes, items.any(Cells::fills), style,
+        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(if (items.size == 1 && folderIdFromToken(first) != null) R.string.nue_edit_group else sectionOf(first).label), state, sideDp, sizes, items.any(Cells::fills), style, items, onRemove = { home.takeOff(it, cells) },
         onSplit = { upright ->
             val middle = if (upright) (cell.left + cell.right) / 2 else (cell.top + cell.bottom) / 2
             state.divide(context, cells, cell.id, upright, cells.snap(middle, upright, state.near(upright, 10f)), cell.items.filter { it in state.boxes }.toSet())?.let(::set)

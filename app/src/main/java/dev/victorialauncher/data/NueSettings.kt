@@ -45,6 +45,8 @@ data class NueSettings(
     val hiddenWidgets: Set<Int> = emptySet(),
     /** A new setup gets [ClockStyle.LINES]; off here so nothing flashes up before the settings are read. */
     val clock: ClockStyle = ClockStyle.OFF,
+    /** The one it had, for when it is put back from Edit layout. */
+    val lastClock: ClockStyle = ClockStyle.LINES,
     val clockDate: Boolean = true,
     val clockBattery: Boolean = true,
     /** Off until asked for: it needs leave to read the calendar. */

@@ -54,12 +54,13 @@ class CellState {
     var message by mutableStateOf<Int?>(null)
     /** Counts up, so the same message twice stays its full time again. */
     var said by mutableIntStateOf(0)
-    private val undos = mutableStateListOf<Cells>()
+    /** What the cells were, and the block that was taken off the home screen then, if one was. */
+    private val undos = mutableStateListOf<Pair<Cells, String?>>()
     val canUndo get() = undos.isNotEmpty()
 
     fun say(@StringRes text: Int) { message = text; said++ }
-    fun remember(cells: Cells) { if (undos.lastOrNull() != cells) undos += cells; if (undos.size > 60) undos.removeAt(0) }
-    fun undo(): Cells? = undos.removeLastOrNull()
+    fun remember(cells: Cells, gone: String? = null) { if (gone != null || undos.lastOrNull()?.first != cells) undos += cells to gone; if (undos.size > 60) undos.removeAt(0) }
+    fun undo(): Pair<Cells, String?>? = undos.removeLastOrNull()
 
     fun leave() { selected = null; message = null; undos.clear(); drop() }
     fun drop() { cut = null; wall = null; held = null; over = null; pinched = emptySet(); heldBy = Offset.Zero }
