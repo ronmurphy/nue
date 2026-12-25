@@ -1218,6 +1218,9 @@ fun HomeScreen(
                                 onOpenSettings = { nowPlayingMenu = false; onOpenSettings() },
                             )
                         }
+                        token == Cells.RECENTS -> CompositionLocalProvider(LocalIconConfig provides favoriteIconConfig) {
+                            dev.nue.recents.RecentsBlock(nueHome, look.iconDp, color, editMode, onLaunch, Modifier.onGloballyPositioned { cellState.place(token, it) }, modifier)
+                        }
                         else -> BoxWithConstraints(modifier) {
                             WidgetSlot(
                                 widgetIds = Cells.widgetIds(token).filter { it in widgetIds },

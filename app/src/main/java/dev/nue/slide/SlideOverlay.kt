@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,14 +67,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.nue.arrange.Unshadowed
 import dev.nue.arrange.wholeScreen
 import dev.nue.glass.PanelStyle
 import dev.nue.glass.drawPanel
 import dev.nue.glass.panelTint
 import dev.nue.glass.textOn
-import dev.victorialauncher.BuildConfig
 import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.service.HapticUtil
@@ -86,27 +83,20 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /** The button in the corner that the pinned apps come out of: press and slide, or tap to leave them out. */
 @Composable
 fun PinnedCorner(home: NueHome, color: Color, launch: (AppInfo) -> Unit, onBounds: (Rect) -> Unit, modifier: Modifier = Modifier) {
     val mode = home.settings.star
     // All of it only while there is something to be recent.
-    val recent = if (mode == StarApps.PINNED) emptyList() else remember(home.lastUsed, home.apps, home.hiddenApps) {
-        recentApps(home.lastUsed, home.apps.values, home.hiddenApps, BuildConfig.APPLICATION_ID)
-    }
+    val recent = if (mode == StarApps.PINNED) emptyList() else rememberRecents(home)
     val star = starred(mode, recent, home.pinnedApps)
     val nowRecents by rememberUpdatedState(star.recents)
     val apps = star.apps
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     if (asking) AskForRecents { asking = false }
-    if (mode != StarApps.PINNED) LifecycleResumeEffect(mode) {
-        val reading = scope.launch { home.lastUsed = Recents.lastUsed(context) }
-        onPauseOrDispose { reading.cancel() }
-    }
+    if (mode != StarApps.PINNED) ReadRecents(home)
     val whenEmpty by rememberUpdatedState {
         when {
             mode == StarApps.PINNED -> home.choosingPins = true

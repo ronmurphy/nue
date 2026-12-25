@@ -15,12 +15,18 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.victorialauncher.BuildConfig
 import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
+import dev.victorialauncher.ui.home.NueHome
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** What comes out of the star in the corner. */
@@ -94,6 +100,22 @@ object Recents {
             if (runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
         }
     }
+}
+
+/** Reads which apps were used last each time the home screen comes back. */
+@Composable
+fun ReadRecents(home: NueHome) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(home) {
+        val reading = scope.launch { home.lastUsed = Recents.lastUsed(context) }
+        onPauseOrDispose { reading.cancel() }
+    }
+}
+
+@Composable
+fun rememberRecents(home: NueHome): List<AppInfo> = remember(home.lastUsed, home.apps, home.hiddenApps) {
+    recentApps(home.lastUsed, home.apps.values, home.hiddenApps, BuildConfig.APPLICATION_ID)
 }
 
 /** Says what the access is for before Android's own page asks for it. */

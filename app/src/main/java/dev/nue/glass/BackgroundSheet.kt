@@ -94,6 +94,7 @@ val HomeSection.label: Int
         HomeSection.WIDGETS -> R.string.nue_widgets
         HomeSection.NOW_PLAYING -> R.string.nue_background_now_playing
         HomeSection.APPS -> R.string.nue_background_apps
+        HomeSection.RECENTS -> R.string.nue_star_recent_title
     }
 
 @get:StringRes
@@ -235,7 +236,7 @@ fun BackgroundSheet(section: HomeSection, home: NueHome, textColor: Color, scree
     // In cells, each has a look of its own.
     val cell = home.settings.shownCells?.let { all -> home.cells.selected?.let(all::get) }
     BackgroundSheet(
-        stringResource(section.label), cell?.style?.look ?: home.settings.backgrounds[section] ?: SectionBackground(), home, textColor, screen,
+        stringResource(section.label), cell?.style?.look ?: home.settings.looks[section] ?: SectionBackground(), home, textColor, screen,
         { value, save ->
             home.change(save) { s ->
                 if (cell == null) s.copy(backgrounds = s.backgrounds + (section to value))

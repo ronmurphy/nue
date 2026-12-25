@@ -203,7 +203,7 @@ fun Everyday(
         Line()
         SwitchRow(stringResource(R.string.nue_widgets), nue.showWidgets) { on -> onUpdate { it.copy(showWidgets = on) } }
         Line()
-        SwitchRow(stringResource(R.string.nue_star), nue.showPins) { on -> onUpdate { it.copy(showPins = on) } }
+        PageRow(stringResource(SettingsPage.PINS.label), stringResource(if (nue.showPins) nue.star.label else R.string.nue_slide_off)) { onOpen(SettingsPage.PINS) }
         Line()
         SwitchRow(stringResource(R.string.nue_search_bar), nue.searchBar) { on -> onUpdate { it.copy(searchBar = on) } }
     }

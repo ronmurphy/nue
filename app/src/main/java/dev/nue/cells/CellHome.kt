@@ -69,6 +69,7 @@ class CellLook(
 fun sectionOf(token: String): HomeSection = when {
     token == Cells.CLOCK -> HomeSection.CLOCK
     token == Cells.NOW_PLAYING -> HomeSection.NOW_PLAYING
+    token == Cells.RECENTS -> HomeSection.RECENTS
     Cells.isWidget(token) -> HomeSection.WIDGETS
     else -> HomeSection.APPS
 }
@@ -173,8 +174,8 @@ private fun CellContent(
     val columns = columnsIn(inner, icon, style.columns, home.settings.columns)
     val names = inner / columns >= NAMED_DP
     val clockRoom = (minOf((inner + start.value + end.value - blockStart.value - blockEnd.value) / CLOCK_WIDTH_DP, if (items.size == 1) state.heightDp(cell) / CLOCK_HEIGHT_DP else 1.5f) * 100).toInt().coerceIn(35, 150)
-    val look = { token: String -> CellLook(style.align, icon, names, side, style.look ?: home.settings.backgrounds[sectionOf(token)], clockRoom) }
-    val fills = items.any(Cells::isWidget)
+    val look = { token: String -> CellLook(style.align, icon, names, side, style.look ?: home.settings.looks[sectionOf(token)], clockRoom) }
+    val fills = items.any(Cells::fills)
 
     @Composable
     fun Modifier.carried(token: String): Modifier =
@@ -194,14 +195,16 @@ private fun CellContent(
             while (i < items.size) {
                 val token = items[i]
                 if (Cells.isBlock(token)) {
-                    val widget = Cells.isWidget(token)
+                    val widget = Cells.fills(token)
+                    val recents = token == Cells.RECENTS
                     key(token) {
                         Box(
                             Modifier.fillMaxWidth().then(if (widget) Modifier.weight(1f) else Modifier.onGloballyPositioned { state.whole(token, it) }.padding(start = blockStart, end = blockEnd)).carried(token),
                         ) {
                             block(
                                 token, look(token),
-                                if (widget) Modifier.fillMaxSize().padding(widgetMargin(style.align, style.side ?: 0)).onGloballyPositioned { state.place(token, it) }
+                                if (recents) Modifier.fillMaxSize().padding(widgetMargin(style.align, style.side ?: 4))
+                                else if (widget) Modifier.fillMaxSize().padding(widgetMargin(style.align, style.side ?: 0)).onGloballyPositioned { state.place(token, it) }
                                 else Modifier,
                             )
                         }
@@ -276,7 +279,7 @@ internal fun brightAccent(): Color = MaterialTheme.colorScheme.let { if (it.prim
 private fun Modifier.drawCells(
     state: CellState, cells: Cells, home: NueHome, shown: Set<String>, textColor: Color, editing: Boolean,
 ): Modifier = composed {
-    val shared = home.settings.backgrounds
+    val shared = home.settings.looks
     val looks = (shared.values + cells.list.mapNotNull { it.style.look }).map { it.color }.distinct()
     val tints = looks.associateWith { panelTint(it, textColor) }
     val screen = wholeScreen()

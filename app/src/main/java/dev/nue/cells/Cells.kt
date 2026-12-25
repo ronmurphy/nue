@@ -146,6 +146,11 @@ data class Cells(val list: List<Cell>) {
         var now = this
         val placed = list.flatMap { it.items }.flatMap(::widgetsIn).toSet()
         present.filter { token -> widgetsIn(token).any { it !in placed } }.forEach { token ->
+            // It is as large as its cell, so with none free it gets half of the largest that has no widget.
+            if (token == RECENTS && target == null && now.list.none { it.items.isEmpty() }) {
+                val large = now.list.filter { cell -> cell.items.none(::fills) }.maxByOrNull { it.width.toLong() * it.height }
+                if (large != null) now = now.split(large.id, upright = false, (large.top + large.bottom) / 2) { FULL } ?: now
+            }
             val cell = target?.let(now::get)
                 ?: now.list.firstOrNull { isBlock(token) && it.items.isEmpty() }
                 ?: now.list.lastOrNull { cell -> cell.items.any { !isBlock(it) } }
@@ -170,9 +175,12 @@ data class Cells(val list: List<Cell>) {
         const val CLOCK = "clock"
         const val NOW_PLAYING = "nowplaying"
         const val WIDGET = "widget:"
+        const val RECENTS = "recents"
 
         /** Everything but apps and groups, which take turns in lines; these take a line each. */
-        fun isBlock(token: String) = token == CLOCK || token == NOW_PLAYING || isWidget(token)
+        fun isBlock(token: String) = token == CLOCK || token == NOW_PLAYING || fills(token)
+        /** What takes all the height there is in its cell. */
+        fun fills(token: String) = token == RECENTS || isWidget(token)
         fun isWidget(token: String) = token.startsWith(WIDGET) || token.startsWith(STACK)
 
         /** The ids of the widgets that are swiped between in one place, or of the one there is. */

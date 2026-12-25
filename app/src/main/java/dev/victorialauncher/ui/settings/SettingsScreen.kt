@@ -1182,6 +1182,9 @@ fun SettingsScreen(
         SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.settings_now_playing_show), "media music") {
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
         },
+        SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.nue_recents_show), "recent apps last used grid pin tack names switch task", visible = nue.shownCells != null) {
+            dev.nue.recents.RecentsSettings(nue, onUpdateNue)
+        },
         SettingsEntry(SettingsPage.WIDGETS, stringResource(R.string.nue_player), "now playing media music audiobook audible podcast skip 30 seconds time line theme start continue") {
             PlayerSettings(nue, onUpdateNue)
         },

@@ -1,0 +1,49 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const pic=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='350' height='750'><defs><linearGradient id='s' x2='0' y2='1'><stop stop-color='#3f7fb0'/><stop offset='1' stop-color='#a9cfe0'/></linearGradient></defs><rect width='350' height='750' fill='url(#s)'/><g fill='#e9eef0' stroke='#6d93b0' stroke-width='1.5'><circle cx='90' cy='420' r='95'/><circle cx='200' cy='330' r='110'/><circle cx='300' cy='430' r='90'/><circle cx='170' cy='480' r='110'/></g><path d='M0 590Q90 520 190 580T350 550V750H0Z' fill='#5f9160'/><path d='M0 670Q120 600 230 660T350 640V750H0Z' fill='#e0b45c'/><g fill='#c65f55'><circle cx='250' cy='620' r='16'/><circle cx='290' cy='690' r='20'/><circle cx='150' cy='700' r='14'/></g></svg>`)}") center/cover`, bg='var(--pic)';
+document.documentElement.style.setProperty('--pic',pic);
+document.head.insertAdjacentHTML('beforeend','<style>main{display:grid!important;grid-template-columns:repeat(4,360px)!important;gap:28px!important}</style>');
+const mini=a=>`<span style="width:40px;height:40px;border-radius:32%;background:#ffffff40;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.slice(0,4).map(x=>ic(x,14)).join('')}</span>`;
+const grp=(n,a)=>`<div class=row>${mini(a)}<div class=t><b>${n}</b></div></div>`;
+const S=['Messages','Mail','Phone','Notes','Chrome','Calendar','Camera','Music'],M=['Camera','Gallery','Music','Maps'];
+const P=['Phone','Messages','Camera','Chrome','Music','Maps'];
+const clock=at('left:24px;top:52px','<div class=big>9:41</div><div style="font-size:15px">Thursday, December 24</div>');
+const home=(o,g=o)=>at('left:20px;bottom:96px;width:145px',`<div style="opacity:${o}">${row('Chrome')+row('Maps')}</div><div style="opacity:${g}">${grp('Online',S)}</div>`)+at('left:168px;bottom:96px;width:135px',`<div style="opacity:${o}">${row('Calendar')+row('Notes')+grp('Media',M)}</div>`);
+const dim=at('inset:0;background:#0006','');
+const GL={liquid:'background:linear-gradient(135deg,#ffffff38,#ffffff14);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);box-shadow:inset 0 0 0 1.5px #ffffff90,inset 0 0 22px #ffffff50,0 6px 24px #0006',aero:'background:linear-gradient(170deg,#ffffff66,#7fb6dc55 45%,#3d7fae66);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffffa0,0 6px 24px #0006',solid:'background:#17364bf2;box-shadow:0 6px 24px #0007'};
+const cx=304,cy=696;
+const disc=(x,y,r,k)=>at(`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;${GL[k]}`,'');
+const panel=(css,k,h)=>at(`${css};border-radius:28px;${GL[k]}`,h);
+const pin=on=>at(`left:${cx-28}px;top:${cy-28}px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:${on?'#ffd479':'#ffffff40'};color:${on?'#2a2412':'#fff'}`,'★');
+const thumb=(x,y)=>at(`left:${x-27}px;top:${y-27}px;width:54px;height:54px;border-radius:50%;background:#ffd47955;border:2px solid #ffd479`,'');
+const fan=(x0,y0,r,a0,a1,names,hot,b=46)=>names.map((n,i)=>{const a=(a0+(a1-a0)*i/(names.length-1))*Math.PI/180,x=x0+r*Math.cos(a),y=y0-r*Math.sin(a),s=i==hot?b+14:b;return at(`left:${x-s/2}px;top:${y-s/2}px;${i==hot?'border-radius:32%;box-shadow:0 0 0 4px #ffd479;z-index:2':''}`,ic(n,s))}).join('');
+const tag=(css,t)=>at(css+';z-index:3',`<span class="pill on" style="font-size:17px">${t}</span>`);
+const grid=(names,hot,cols,cell=68)=>`<div style="display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:8px 0;justify-content:center">${names.map((n,i)=>`<div style="text-align:center;font-size:11px;padding:5px 0;border-radius:16px;${i==hot?'background:#ffd479;color:#2a2412;font-weight:700':''}">${ic(n,42)}<div>${n}</div></div>`).join('')}</div>`;
+
+
+const tack=(z,c='currentColor')=>`<svg viewBox="0 0 24 24" width=${z} height=${z} style="transform:rotate(35deg)"><path fill="${c}" d="M8 3h8v2l-1.200 1v5l3.200 3v2h-5v6l-1 1-1-1v-6H6v-2l3.200-3V6L8 5z"/></svg>`;
+const badge=(k,z)=>{const b=`position:absolute;right:-6px;top:-6px;width:${z}px;height:${z}px;border-radius:50%;display:grid;place-items:center;`;
+ return k=='tack'?`<span style="${b}background:#ffd479;color:#2a2412;box-shadow:0 1px 4px #0006">${tack(z*.74)}</span>`:k=='bare'?`<span style="${b}filter:drop-shadow(0 1px 2px #000)">${tack(z*1.050,'#ffd479')}</span>`:k=='ring'?`<span style="position:absolute;inset:-5px;border:2.500px solid #ffd479;border-radius:36%"></span>`:''};
+const app=(n,s,pin,o={})=>`<div style="text-align:center;min-width:0;${o.wide?`grid-column:span 2;grid-row:span 2;`:''}"><span style="position:relative;display:inline-block;line-height:0;${o.lift?'transform:scale(1.18);filter:drop-shadow(0 6px 8px #0008);':''}">${ic(n,s)}${pin?badge(pin,o.b||21):''}</span>${o.name?`<div style="font-size:12px;margin-top:5px;white-space:nowrap;text-shadow:none">${n}${o.ago?`<br><span style="opacity:.75;font-size:11px">${o.ago}</span>`:''}</div>`:''}</div>`;
+const block=(top,cols,gap,h)=>at(`left:16px;top:${top}px;width:290px;border-radius:24px;padding:16px 12px;color:#1b2a36;font-weight:600;${GL.liquid}`,`<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:${gap};align-items:center">${h}</div>`);
+const favs=at('left:24px;bottom:70px;width:270px',row('Phone')+row('Camera'));
+const letters=strip(-1,'right',150,19);
+const starb=at(`left:${cx-24}px;top:${cy-24}px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#ffffff40`,'★');
+const P8=['Chrome','Messages','Maps','Discord','Mail','Notes','Music','Drive'],pinned={Messages:1,Music:1};
+const list=(n,s,o)=>P8.slice(0,n).map(x=>app(x,s,pinned[x]&&'tack',o)).join('');
+const ago=['now','4 min','20 min','1 h','2 h','3 h'];
+const rest=clock+favs+letters+starb;
+page('nue: a Recents block for the home screen',[
+phone('A. Icons only','Eight apps in a small space. Clean, but you have to know the icons.',bg,rest+block(270,4,'18px 0',list(8,50,{}))),
+phone('B. Icons with names (my pick)','The same grid with names, like the grid in ★. The names can be switched off, and that gives you A.',bg,rest+block(250,4,'14px 0',list(8,48,{name:1}))),
+phone('C. Newest one large','The app you just left is the easiest to hit. The large one always changes, so it can\'t be pinned.',bg,rest+block(230,4,'14px 0',app('Chrome',112,0,{wide:1,name:1})+['Messages','Maps','Discord','Mail','Notes','Music','Drive','Gallery'].map(x=>app(x,46,pinned[x]&&'tack')).join(''))),
+phone('D. With when you used it','Fewer apps, with how long ago. Tells you more, but takes the most room and shows more to others.',bg,rest+block(240,3,'16px 0',P8.slice(0,6).map((x,i)=>app(x,52,pinned[x]&&'tack',{name:1,ago:ago[i]})).join('')))
+]);
+const S4=(a,p,o={})=>`<div style="width:300px;border-radius:22px;padding:18px 10px;background:#2d5a78;color:#fff;display:grid;grid-template-columns:repeat(4,1fr)">${a.map(x=>app(x,46,x==p&&'tack',{lift:x==o.lift,name:1})).join('')}</div>`;
+const step=(t,n,h)=>`<div style="width:300px"><b>${t}</b><div style="margin:8px 0">${h}</div><p style="margin:0">${n}</p></div>`;
+const look=(k,t)=>`<div style="text-align:center;width:104px"><div style="background:#2d5a78;border-radius:20px;padding:20px 0 14px">${app('Messages',50,k)}</div><p style="margin-top:6px">${t}</p></div>`;
+document.body.insertAdjacentHTML('beforeend',`<style>body{overflow:hidden}</style><h2 style="margin-top:26px">Your thumbtack: hold an app to keep it where it is, hold again to let it move</h2><div style="display:flex;gap:28px;font-size:15px">
+${step('1. Hold Messages','A buzz, and the thumbtack appears.',S4(['Chrome','Messages','Maps','Discord'],'Messages',{lift:'Messages'}))}
+${step('2. You open Camera','Camera comes in first. Chrome and Maps move along around Messages, and Discord drops out.',S4(['Camera','Messages','Chrome','Maps'],'Messages'))}
+${step('3. Hold it again','The thumbtack goes, and Messages goes back to its turn: behind Chrome, which you used later.',S4(['Camera','Chrome','Messages','Maps'],''))}
+<div><b>How a pinned app looks</b><div style="display:flex;gap:14px;margin-top:8px">${look('tack','1. Badge (my pick)')}${look('bare','2. Bare tack')}${look('ring','3. Ring')}</div></div></div>`);
+</script>

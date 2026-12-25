@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Height
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
@@ -116,7 +117,7 @@ internal fun Tray(modifier: Modifier, inset: Modifier, content: @Composable () -
 
 /** What can be put on the shelves. */
 @Composable
-fun AddTray(modifier: Modifier, inset: Modifier, onWidget: () -> Unit, onGroup: () -> Unit, onApp: () -> Unit, onLetters: () -> Unit) = Tray(modifier, inset) {
+fun AddTray(modifier: Modifier, inset: Modifier, onWidget: () -> Unit, onGroup: () -> Unit, onApp: () -> Unit, onLetters: () -> Unit, onRecents: (() -> Unit)? = null) = Tray(modifier, inset) {
     Row(Modifier.fillMaxWidth()) {
         @Composable
         fun item(icon: ImageVector, @StringRes text: Int, onClick: () -> Unit) = Column(
@@ -131,6 +132,7 @@ fun AddTray(modifier: Modifier, inset: Modifier, onWidget: () -> Unit, onGroup: 
         item(Icons.Filled.Widgets, R.string.nue_edit_widget, onWidget)
         item(Icons.Filled.CreateNewFolder, R.string.nue_edit_group, onGroup)
         item(Icons.Filled.Apps, R.string.nue_edit_app, onApp)
+        onRecents?.let { item(Icons.Filled.History, R.string.nue_star_recent, it) }
         item(Icons.Filled.Height, R.string.nue_edit_letters, onLetters)
     }
 }

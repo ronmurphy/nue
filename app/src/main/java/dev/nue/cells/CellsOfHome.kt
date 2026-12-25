@@ -56,8 +56,9 @@ fun BoxScope.CellsOfHome(
     val view = LocalView.current
     val context = LocalContext.current
     val entries = remember(favorites) { favorites.associateBy { it.token } }
-    val present = remember(entries, widgets, clock, nowPlaying) {
-        listOfNotNull(Cells.CLOCK.takeIf { clock }, Cells.NOW_PLAYING.takeIf { nowPlaying }) + widgets.map { "${Cells.WIDGET}$it" } + favorites.map { it.token }
+    val recents = home.settings.shownRecents
+    val present = remember(entries, widgets, clock, nowPlaying, recents) {
+        listOfNotNull(Cells.CLOCK.takeIf { clock }, Cells.NOW_PLAYING.takeIf { nowPlaying }, Cells.RECENTS.takeIf { recents }) + widgets.map { "${Cells.WIDGET}$it" } + favorites.map { it.token }
     }
     val placed = remember(cells, present) { cells.with(present, null) }
     LaunchedEffect(present, cells, Intro.placing) {
@@ -117,6 +118,7 @@ fun BoxScope.CellControls(
     nameOf: (String) -> String?, onWidget: () -> Unit, onApp: () -> Unit, onLetters: () -> Unit, onDone: () -> Unit,
 ) {
     val state = home.cells
+    val nue = home.settings
     val context = LocalContext.current
     fun set(next: Cells) = home.change(true) { it.copy(cells = next) }
     BackHandler(enabled = state.selected != null) { state.selected = null }
@@ -130,7 +132,9 @@ fun BoxScope.CellControls(
     // What is in it and can be seen has a box; the rest may be missing just now.
     val items = cell?.items.orEmpty().filter { it in state.boxes }
     if (cell == null || items.isEmpty()) {
-        AddTray(tray, Modifier.navigationBarsPadding(), onWidget, { home.namingGroup = true }, onApp, onLetters)
+        // Its place follows from the cell that is chosen, as a widget's does.
+        val onRecents = if (nue.shownRecents) null else ({ home.change(true) { it.copy(recents = true, showWidgets = true) } })
+        AddTray(tray, Modifier.navigationBarsPadding(), onWidget, { home.namingGroup = true }, onApp, onLetters, onRecents)
         return
     }
     var from by remember(cell.id) { mutableStateOf<Cells?>(null) }
@@ -141,10 +145,10 @@ fun BoxScope.CellControls(
         home.change(last) { s -> s.copy(cells = (s.cells ?: cells).change(cell.id) { it.copy(style = by(it.style)) }) }
     }
     val apps = items.filterNot(Cells::isBlock)
-    val nue = home.settings
     val sizes = buildList {
         if (Cells.CLOCK in items) add(Tune(R.string.nue_edit_size, nue.clockSizePercent, 70..150) { v, last -> home.change(last) { it.copy(clockSizePercent = v) } })
         if (Cells.NOW_PLAYING in items) add(Tune(R.string.nue_cell_height, nowPlayingDp, 48..220) { v, _ -> onNowPlaying(v) })
+        if (apps.isEmpty() && Cells.RECENTS in items) add(Tune(R.string.nue_cell_icon, cell.style.icon ?: iconDp, 24..96) { v, last -> style(last) { it.copy(icon = v) } })
         if (apps.isNotEmpty()) {
             val icon = cell.style.icon ?: iconDp
             add(Tune(R.string.nue_cell_icon, icon, 24..96) { v, last -> style(last) { it.copy(icon = v) } })
@@ -156,7 +160,7 @@ fun BoxScope.CellControls(
     }
     val first = items.first()
     CellTray(
-        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(if (items.size == 1 && folderIdFromToken(first) != null) R.string.nue_edit_group else sectionOf(first).label), state, sideDp, sizes, items.any(Cells::isWidget), style,
+        cell, items.singleOrNull()?.let(nameOf) ?: stringResource(if (items.size == 1 && folderIdFromToken(first) != null) R.string.nue_edit_group else sectionOf(first).label), state, sideDp, sizes, items.any(Cells::fills), style,
         onSplit = { upright ->
             val middle = if (upright) (cell.left + cell.right) / 2 else (cell.top + cell.bottom) / 2
             state.divide(context, cells, cell.id, upright, cells.snap(middle, upright, state.near(upright, 10f)), cell.items.filter { it in state.boxes }.toSet())?.let(::set)

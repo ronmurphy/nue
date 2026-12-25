@@ -296,6 +296,9 @@ class Prefs(private val context: Context) {
         val NUE_BACKGROUNDS = stringPreferencesKey("nue_backgrounds")
         val NUE_SHOW_PINS = booleanPreferencesKey("nue_show_pins")
         val NUE_PINS = stringPreferencesKey(PREF_NUE_PINS)
+        val NUE_RECENTS = booleanPreferencesKey("nue_recents")
+        val NUE_RECENT_NAMES = booleanPreferencesKey("nue_recent_names")
+        val NUE_RECENT_PINS = stringPreferencesKey("nue_recent_pins")
         val NUE_STAR = stringPreferencesKey("nue_star")
         val NUE_PINS_LEFT = booleanPreferencesKey("nue_pins_left")
         val NUE_PIN_SHAPE = stringPreferencesKey("nue_pin_shape")
@@ -656,6 +659,9 @@ class Prefs(private val context: Context) {
         pins = readPins(pref[Keys.NUE_PINS], pref[Keys.CORNER_BUTTON_KEY]),
         cornerTaken = pref[Keys.CORNER_BUTTON_KEY] != null,
         star = dev.nue.slide.StarApps.entries.firstOrNull { it.name == pref[Keys.NUE_STAR] } ?: dev.nue.slide.StarApps.PINNED,
+        recents = pref[Keys.NUE_RECENTS] ?: false,
+        recentNames = pref[Keys.NUE_RECENT_NAMES] ?: true,
+        recentPins = dev.nue.recents.decodePlaces(pref[Keys.NUE_RECENT_PINS]),
         pinsLeft = pref[Keys.NUE_PINS_LEFT] ?: false,
         pinShape = SlideShape.entries.firstOrNull { it.name == pref[Keys.NUE_PIN_SHAPE] && it != SlideShape.OFF } ?: SlideShape.AUTO,
         groupShape = SlideShape.entries.firstOrNull { it.name == pref[Keys.NUE_GROUP_SHAPE] } ?: SlideShape.AUTO,
@@ -694,6 +700,9 @@ class Prefs(private val context: Context) {
             pref[Keys.NUE_BACKGROUNDS] = SectionBackground.encode(next.backgrounds)
             pref[Keys.NUE_SHOW_PINS] = next.showPins
             pref[Keys.NUE_PINS] = Tucked.encode(mapOf(PINS to next.pins))
+            pref[Keys.NUE_RECENTS] = next.recents
+            pref[Keys.NUE_RECENT_NAMES] = next.recentNames
+            pref[Keys.NUE_RECENT_PINS] = dev.nue.recents.encodePlaces(next.recentPins)
             pref[Keys.NUE_STAR] = next.star.name
             pref[Keys.NUE_PINS_LEFT] = next.pinsLeft
             pref[Keys.NUE_PIN_SHAPE] = next.pinShape.name

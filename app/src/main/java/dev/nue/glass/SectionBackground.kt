@@ -2,7 +2,7 @@
 package dev.nue.glass
 
 /** The parts of the home screen that can have a background of their own. */
-enum class HomeSection { CLOCK, WIDGETS, NOW_PLAYING, APPS }
+enum class HomeSection { CLOCK, WIDGETS, NOW_PLAYING, APPS, RECENTS }
 
 /** What is drawn behind a section. Opacity and blur are percentages the style starts at. */
 enum class PanelStyle(val opacity: Int, val blur: Int) {

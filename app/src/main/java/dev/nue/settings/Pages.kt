@@ -29,7 +29,7 @@ data class HomePart(val page: SettingsPage, val box: Rect)
 
 fun pageOf(section: HomeSection): SettingsPage = when (section) {
     HomeSection.CLOCK -> SettingsPage.CLOCK
-    HomeSection.WIDGETS, HomeSection.NOW_PLAYING -> SettingsPage.WIDGETS
+    HomeSection.WIDGETS, HomeSection.NOW_PLAYING, HomeSection.RECENTS -> SettingsPage.WIDGETS
     HomeSection.APPS -> SettingsPage.APPS
 }
 

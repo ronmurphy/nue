@@ -60,6 +60,10 @@ data class NueSettings(
     /** Whether one app, search or the assistant is set for the corner; only read, never saved from here. */
     val cornerTaken: Boolean = false,
     val pinsLeft: Boolean = false,
+    /** The apps last used in a cell of the home screen, and the places the pinned ones keep there. */
+    val recents: Boolean = false,
+    val recentNames: Boolean = true,
+    val recentPins: Map<String, Int> = emptyMap(),
     val pinShape: SlideShape = SlideShape.AUTO,
     /** How a pressed group's apps come out to the thumb. */
     val groupShape: SlideShape = SlideShape.AUTO,
@@ -93,6 +97,13 @@ data class NueSettings(
     val opensInPanel: Boolean get() = groupPanel || columns == 2 || shownCells != null
 
     val shownCells: Cells? get() = cells.takeIf { useCells }
+
+    /** They go with the widgets too. Only cells have room for them. */
+    val shownRecents: Boolean get() = recents && showWidgets
+
+    /** Until they are given a look, the recent apps lie on what the star's apps do. */
+    val looks: Map<HomeSection, SectionBackground>
+        get() = if (HomeSection.RECENTS in backgrounds) backgrounds else backgrounds + (HomeSection.RECENTS to slidePanel)
 
     /** The clock is one of the widgets, so it goes with them. */
     val shownClock: ClockStyle get() = if (showWidgets) clock else ClockStyle.OFF
