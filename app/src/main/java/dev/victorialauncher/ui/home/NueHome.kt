@@ -14,6 +14,7 @@ import dev.nue.glass.HomeSection
 import dev.nue.settings.HomePart
 import androidx.compose.ui.geometry.Rect
 import dev.nue.slide.SlideState
+import dev.nue.slide.StarApps
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.NueSettings
 
@@ -64,7 +65,11 @@ class NueHome {
     val starters: List<AppInfo> get() = settings.playerApps.mapNotNull { apps[it] }
     val pinnedApps: List<AppInfo> get() = settings.pins.mapNotNull { apps[it] }
     /** With nothing pinned the button is still there, to choose some, unless something else has the corner. */
-    val showsPins: Boolean get() = settings.showPins && (pinnedApps.isNotEmpty() || !settings.cornerTaken)
+    val showsPins: Boolean get() = settings.showPins && (settings.star != StarApps.PINNED || pinnedApps.isNotEmpty() || !settings.cornerTaken)
+    /** When each package was last used; read again each time the home screen comes back. */
+    var lastUsed by mutableStateOf<Map<String, Long>>(emptyMap())
+    /** Apps left out of the lists are left out of the recent ones too. */
+    var hiddenApps by mutableStateOf<Set<String>>(emptySet())
 
     /** Whether what the apps lie on hides the home screen: glass is made of the wallpaper alone. */
     val slideHides: Boolean get() = settings.slidePanel.style.usesPicture && picture != null

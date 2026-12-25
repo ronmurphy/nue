@@ -14,7 +14,7 @@ enum class SettingsPage(@StringRes val label: Int, @StringRes val about: Int) {
     WIDGETS(R.string.nue_widgets, R.string.nue_page_widgets_about),
     APPS(R.string.nue_page_apps, R.string.nue_page_apps_about),
     LETTERS(R.string.nue_page_letters, R.string.nue_page_letters_about),
-    PINS(R.string.nue_pins, R.string.nue_page_pins_about),
+    PINS(R.string.nue_star, R.string.nue_page_pins_about),
     ICONS(R.string.nue_page_icons, R.string.nue_page_icons_about),
     TEXT(R.string.nue_page_text, R.string.nue_page_text_about),
     BACKGROUNDS(R.string.nue_backgrounds, R.string.nue_page_backgrounds_about),

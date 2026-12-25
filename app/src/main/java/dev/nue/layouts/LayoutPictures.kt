@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import dev.nue.glass.GlassPicture
 import dev.nue.intro.Intro
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.ui.home.LocalNueHome
 import dev.victorialauncher.data.PrivateSpace
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -79,8 +80,11 @@ fun KeepPicture(resting: Boolean) {
     // A dialog over it, such as the intro's question, takes the focus, and gives it back when it closes.
     val inFront = LocalWindowInfo.current.isWindowFocused
     val intro = Intro.step != null || Intro.placing
-    LaunchedEffect(resting, inFront, intro) {
-        if (!resting || !inFront || intro) return@LaunchedEffect
+    // Nor with apps out over it: the recent ones are nobody's business in a kept picture.
+    val home = LocalNueHome.current
+    val covered = intro || home.slide.open || home.panelPath.isNotEmpty()
+    LaunchedEffect(resting, inFront, covered) {
+        if (!resting || !inFront || covered) return@LaunchedEffect
         var found: Context? = context
         while (found is ContextWrapper && found !is Activity) found = found.baseContext
         val activity = found as? Activity ?: return@LaunchedEffect

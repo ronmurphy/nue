@@ -13,6 +13,10 @@
          SHOW_ALARMS activity behind this, and it is granted at install with no prompt. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <!-- Only for the recent apps that can come out of the star: which apps were used last. Off
+         until someone allows it in Android's settings. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
     <!-- A launcher must be able to see every installed app, icon pack, and widget provider
          on the device; without this, PackageManager silently filters almost everything out
          on Android 11+. This is one of Google's own documented justified uses of the permission. -->

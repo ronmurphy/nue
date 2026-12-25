@@ -35,6 +35,9 @@ class SlideState {
     /** Whether these are the pinned apps, whose button stays lit. */
     var fromCorner by mutableStateOf(false)
         private set
+    /** How many of the apps, from the first, are there for having been used last. */
+    var recents by mutableStateOf(0)
+        private set
     /** What the apps belong to, over a grid of them. */
     var title by mutableStateOf("")
         private set
@@ -49,9 +52,9 @@ class SlideState {
 
     val open: Boolean get() = plan != null
 
-    fun begin(apps: List<AppInfo>, shape: SlideShape, anchor: Offset, fromCorner: Boolean, title: String, launch: (AppInfo) -> Unit) {
+    fun begin(apps: List<AppInfo>, shape: SlideShape, anchor: Offset, fromCorner: Boolean, title: String, launch: (AppInfo) -> Unit, recents: Int = 0) {
         if (apps.isEmpty() || area.isEmpty) return
-        this.apps = apps
+        this.recents = recents
         this.fromCorner = fromCorner
         this.launch = launch
         hot = -1
@@ -59,8 +62,13 @@ class SlideState {
         this.title = title
         finger = anchor
         val wanted = if (shape == SlideShape.AUTO && !fromCorner) SlideShape.GRID else shape
-        plan = planSlide(wanted, apps.size, anchor, area, dp, corner = fromCorner)
+        val next = planSlide(wanted, apps.size, anchor, area, dp, corner = fromCorner, split = split(apps.size))
+        this.apps = if (next.shape == SlideShape.FAN) middleFirst(apps.take(recents)) + apps.drop(recents) else apps
+        plan = next
     }
+
+    /** Only with others next to them do the recent ones need a ring of their own. */
+    private fun split(count: Int) = if (recents < count) recents else 0
 
     fun move(finger: Offset, view: View) {
         val next = plan?.pick(finger, dp) ?: return
@@ -74,7 +82,7 @@ class SlideState {
         val now = plan ?: return
         hot = -1
         stays = true
-        plan = planSlide(now.shape, apps.size, now.anchor, area, dp, named = true, corner = fromCorner)
+        plan = planSlide(now.shape, apps.size, now.anchor, area, dp, named = true, corner = fromCorner, split = split(apps.size))
     }
 
     fun close() { plan = null; hot = -1; stays = false }

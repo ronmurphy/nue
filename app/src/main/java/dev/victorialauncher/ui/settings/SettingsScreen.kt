@@ -481,7 +481,7 @@ fun SettingsScreen(
                 checked = nue.groupPanel, onCheckedChange = { on -> onUpdateNue { it.copy(groupPanel = on) } },
             )
         },
-        SettingsEntry(SettingsPage.PINS, stringResource(R.string.nue_pins), "pinned apps corner button star fan grid dock column row left right hand thumb") {
+        SettingsEntry(SettingsPage.PINS, stringResource(R.string.nue_star), "pinned recent apps switch task corner button star fan grid dock column row left right hand thumb") {
             PinnedSettings(nue, onUpdateNue)
         },
         SettingsEntry(SettingsPage.APPS, stringResource(R.string.nue_slide_shape_groups), "folder group slide press fan grid dock column row") {

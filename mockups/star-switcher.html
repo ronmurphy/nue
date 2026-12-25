@@ -1,0 +1,46 @@
+<meta charset=utf-8><body><script src=mock.js></script><script>
+const pic=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='350' height='750'><defs><linearGradient id='s' x2='0' y2='1'><stop stop-color='#3f7fb0'/><stop offset='1' stop-color='#a9cfe0'/></linearGradient></defs><rect width='350' height='750' fill='url(#s)'/><g fill='#e9eef0' stroke='#6d93b0' stroke-width='1.5'><circle cx='90' cy='420' r='95'/><circle cx='200' cy='330' r='110'/><circle cx='300' cy='430' r='90'/><circle cx='170' cy='480' r='110'/></g><path d='M0 590Q90 520 190 580T350 550V750H0Z' fill='#5f9160'/><path d='M0 670Q120 600 230 660T350 640V750H0Z' fill='#e0b45c'/><g fill='#c65f55'><circle cx='250' cy='620' r='16'/><circle cx='290' cy='690' r='20'/><circle cx='150' cy='700' r='14'/></g></svg>`)}") center/cover`, bg='var(--pic)';
+document.documentElement.style.setProperty('--pic',pic);
+document.head.insertAdjacentHTML('beforeend','<style>main{display:grid!important;grid-template-columns:repeat(4,360px)!important;gap:28px!important}</style>');
+const mini=a=>`<span style="width:40px;height:40px;border-radius:32%;background:#ffffff40;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:4px;flex:none">${a.slice(0,4).map(x=>ic(x,14)).join('')}</span>`;
+const grp=(n,a)=>`<div class=row>${mini(a)}<div class=t><b>${n}</b></div></div>`;
+const S=['Messages','Mail','Phone','Notes','Chrome','Calendar','Camera','Music'],M=['Camera','Gallery','Music','Maps'];
+const P=['Phone','Messages','Camera','Chrome','Music','Maps'];
+const clock=at('left:24px;top:52px','<div class=big>9:41</div><div style="font-size:15px">Thursday, December 24</div>');
+const home=(o,g=o)=>at('left:20px;bottom:96px;width:145px',`<div style="opacity:${o}">${row('Chrome')+row('Maps')}</div><div style="opacity:${g}">${grp('Online',S)}</div>`)+at('left:168px;bottom:96px;width:135px',`<div style="opacity:${o}">${row('Calendar')+row('Notes')+grp('Media',M)}</div>`);
+const dim=at('inset:0;background:#0006','');
+const GL={liquid:'background:linear-gradient(135deg,#ffffff38,#ffffff14);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);box-shadow:inset 0 0 0 1.5px #ffffff90,inset 0 0 22px #ffffff50,0 6px 24px #0006',aero:'background:linear-gradient(170deg,#ffffff66,#7fb6dc55 45%,#3d7fae66);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffffa0,0 6px 24px #0006',solid:'background:#17364bf2;box-shadow:0 6px 24px #0007'};
+const cx=304,cy=696;
+const disc=(x,y,r,k)=>at(`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;${GL[k]}`,'');
+const panel=(css,k,h)=>at(`${css};border-radius:28px;${GL[k]}`,h);
+const pin=on=>at(`left:${cx-28}px;top:${cy-28}px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:${on?'#ffd479':'#ffffff40'};color:${on?'#2a2412':'#fff'}`,'★');
+const thumb=(x,y)=>at(`left:${x-27}px;top:${y-27}px;width:54px;height:54px;border-radius:50%;background:#ffd47955;border:2px solid #ffd479`,'');
+const fan=(x0,y0,r,a0,a1,names,hot,b=46)=>names.map((n,i)=>{const a=(a0+(a1-a0)*i/(names.length-1))*Math.PI/180,x=x0+r*Math.cos(a),y=y0-r*Math.sin(a),s=i==hot?b+14:b;return at(`left:${x-s/2}px;top:${y-s/2}px;${i==hot?'border-radius:32%;box-shadow:0 0 0 4px #ffd479;z-index:2':''}`,ic(n,s))}).join('');
+const tag=(css,t)=>at(css+';z-index:3',`<span class="pill on" style="font-size:17px">${t}</span>`);
+const grid=(names,hot,cols,cell=68)=>`<div style="display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:8px 0;justify-content:center">${names.map((n,i)=>`<div style="text-align:center;font-size:11px;padding:5px 0;border-radius:16px;${i==hot?'background:#ffd479;color:#2a2412;font-weight:700':''}">${ic(n,42)}<div>${n}</div></div>`).join('')}</div>`;
+
+const star='M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.5 9.6l6.6-.9z';
+const svg=(h,z)=>`<svg viewBox="0 0 24 24" width=${z} height=${z} fill=none stroke=currentColor stroke-width=2 stroke-linejoin=round stroke-linecap=round>${h}</svg>`;
+const ST=(k,x,y)=>`<path transform="translate(${x} ${y}) scale(${k})" d="${star}" fill=currentColor stroke=none />`;
+const I={
+pin:ST(1,0,0),
+cards:'<rect x=3 y=8 width=11 height=13 rx=2.5 fill=currentColor /><path d="M8 4.5A2 2 0 0 1 10 3h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/>',
+back:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M3.5 3.5v4h4"/><path d="M12 8v4.4l3 1.8"/>',
+swap:'<path d="M4 8.5h14M14.5 4.5l4 4-4 4M20 16H6M9.500 12l-4 4 4 4"/>',
+starcards:'<path d="M8.500 3.500H19a2.200 2.200 0 0 1 2.200 2.200V16"/><rect x=2.500 y=7 width=15 height=14 rx=3 />'+ST(.46,4.5,8.3),
+starring:'<path d="M3.200 9.500a9.300 9.300 0 0 1 17.600 0M20.800 14.500a9.300 9.300 0 0 1-17.600 0"/>'+ST(.58,5,5),
+stardot:ST(.86,0,3.2)+'<circle cx=19.500 cy=4.500 r=3.500 fill=currentColor stroke=none />'};
+const btn=(k,x=cx,y=cy,z=56,on=1)=>at(`left:${x-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px;border-radius:50%;display:grid;place-items:center;background:${on?'#ffd479':'#ffffff40'};color:${on?'#2a2412':'#fff'};z-index:2`,svg(I[k],z*.54));
+const arc=(r)=>at(`left:${cx-r}px;top:${cy-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;border:1.5px dashed #ffffffa0`,'');
+const word=(x,y,t)=>at(`left:${x}px;top:${y}px;font-size:12px;font-weight:700;background:#0007;border-radius:9px;padding:2px 8px;z-index:3`,t);
+const R=['Chrome','Messages','Discord','Notes','Mail','Drive'];
+const base=clock+home(.6)+dim;
+page('nue: ★ as an app switcher',[
+phone('A. Recent apps only','The circle you have, filled with the last apps you used. The last one is in the middle, the easiest place to reach. Pinned apps are put away.',bg,base+disc(cx,cy,222,'liquid')+btn('cards')+fan(cx,cy,172,86,180,['Drive','Notes','Chrome','Messages','Discord','Mail'],2)+tag('left:70px;top:478px','Chrome')),
+phone('B. Two rings (my pick)','Both at once. A short slide reaches the last four apps, a longer slide reaches your pinned ones. Nothing to switch or wait for.',bg,base+disc(cx,cy,250,'liquid')+arc(160)+btn('starcards')+fan(cx,cy,112,88,180,R.slice(0,4),1,42)+fan(cx,cy,205,87,180,['Phone','Camera','Music','Maps','Gallery','Calendar'],-1,42)+tag('left:52px;top:448px','Messages')+word(166,720,'Recent')+word(74,720,'Pinned')),
+phone('C. Slide or hold','Slide at once for pinned apps. Hold still for half a second and the circle turns over to recent apps. Big icons, but the hold is hidden and slower.',bg,base+disc(cx,cy,222,'liquid')+btn('starring')+fan(cx,cy,172,86,180,['Drive','Notes','Chrome','Messages','Discord','Mail'],-1)+at('left:210px;top:596px;z-index:3','<span class="pill on" style="font-size:14px">Held: recent</span>')+thumb(cx,cy)),
+phone('D. Two buttons','★ stays exactly as it is. A smaller button above it opens recent apps. Easy to understand, but takes more of the corner.',bg,base+disc(cx,cy-66,222,'liquid')+btn('pin',cx,cy,56,0)+btn('cards',cx,cy-68,48)+fan(cx,cy-68,172,86,180,['Drive','Notes','Chrome','Messages','Discord','Mail'],3)+tag('left:48px;top:478px','Messages'))
+]);
+const cell=(k,t,n)=>`<div style="width:200px;display:flex;gap:14px;align-items:center"><span style="width:72px;height:72px;border-radius:50%;background:#ffd479;color:#2a2412;display:grid;place-items:center;flex:none">${svg(I[k],40)}</span><span style="font-size:14.5px"><b>${t}</b><br>${n}</span></div>`;
+document.body.insertAdjacentHTML('beforeend',`<style>body{overflow:hidden}</style><h2 style="margin-top:26px">The icon tells you which one it is</h2><div style="display:flex;gap:16px">${cell('pin','Pinned','as today')}${cell('cards','Recent 1','cards (my pick)')}${cell('back','Recent 2','clock')}${cell('swap','Recent 3','swap')}${cell('starcards','Both 1','★ on cards (my pick)')}${cell('starring','Both 2','★ turning')}${cell('stardot','Both 3','★ and dot')}</div>`);
+</script>

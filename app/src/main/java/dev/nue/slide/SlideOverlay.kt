@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.nue.slide
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,16 +16,15 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -50,8 +53,10 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,12 +68,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.nue.arrange.Unshadowed
 import dev.nue.arrange.wholeScreen
 import dev.nue.glass.PanelStyle
 import dev.nue.glass.drawPanel
 import dev.nue.glass.panelTint
 import dev.nue.glass.textOn
+import dev.victorialauncher.BuildConfig
 import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.service.HapticUtil
@@ -79,11 +86,35 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /** The button in the corner that the pinned apps come out of: press and slide, or tap to leave them out. */
 @Composable
 fun PinnedCorner(home: NueHome, color: Color, launch: (AppInfo) -> Unit, onBounds: (Rect) -> Unit, modifier: Modifier = Modifier) {
-    val apps = home.pinnedApps
+    val mode = home.settings.star
+    // All of it only while there is something to be recent.
+    val recent = if (mode == StarApps.PINNED) emptyList() else remember(home.lastUsed, home.apps, home.hiddenApps) {
+        recentApps(home.lastUsed, home.apps.values, home.hiddenApps, BuildConfig.APPLICATION_ID)
+    }
+    val star = starred(mode, recent, home.pinnedApps)
+    val nowRecents by rememberUpdatedState(star.recents)
+    val apps = star.apps
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var asking by remember { mutableStateOf(false) }
+    if (asking) AskForRecents { asking = false }
+    if (mode != StarApps.PINNED) LifecycleResumeEffect(mode) {
+        val reading = scope.launch { home.lastUsed = Recents.lastUsed(context) }
+        onPauseOrDispose { reading.cancel() }
+    }
+    val whenEmpty by rememberUpdatedState {
+        when {
+            mode == StarApps.PINNED -> home.choosingPins = true
+            !Recents.allowed(context) -> asking = true
+            mode == StarApps.BOTH -> home.choosingPins = true
+            else -> Toast.makeText(context, R.string.nue_recents_none, Toast.LENGTH_SHORT).show()
+        }
+    }
     val shape by rememberUpdatedState(home.settings.pinShape)
     val nowApps by rememberUpdatedState(apps)
     val nowLaunch by rememberUpdatedState(launch)
@@ -91,20 +122,21 @@ fun PinnedCorner(home: NueHome, color: Color, launch: (AppInfo) -> Unit, onBound
     val place = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val touched = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val state = home.slide
-    val label = stringResource(R.string.nue_pins)
+    val label = stringResource(mode.title)
+    val nowLabel by rememberUpdatedState(label)
     fun begin() {
         val at = place[0]?.takeIf { it.isAttached } ?: return
-        state.begin(nowApps, shape, at.boundsInWindow().center, fromCorner = true, label, nowLaunch)
+        state.begin(nowApps, shape, at.boundsInWindow().center, fromCorner = true, nowLabel, nowLaunch, nowRecents)
     }
     Box(
         // Touched out to the edges of the screen, where a thumb in the corner lands.
-        modifier.semantics { role = Role.Button; contentDescription = label; onClick { if (nowApps.isEmpty()) home.choosingPins = true else { begin(); state.stay() }; true } }
+        modifier.semantics { role = Role.Button; contentDescription = label; onClick { if (nowApps.isEmpty()) whenEmpty() else { begin(); state.stay() }; true } }
             .pointerInput(state) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     down.consume()
                     if (nowApps.isEmpty()) {
-                        if (waitForUpOrCancellation() != null) home.choosingPins = true
+                        if (waitForUpOrCancellation() != null) whenEmpty()
                         return@awaitEachGesture
                     }
                     begin()
@@ -131,7 +163,7 @@ fun PinnedCorner(home: NueHome, color: Color, launch: (AppInfo) -> Unit, onBound
             Modifier.size(56.dp).onGloballyPositioned { place[0] = it; onBounds(it.boundsInWindow()) }
                 .background(color.copy(alpha = 0.18f), CircleShape),
             Alignment.Center,
-        ) { Icon(Icons.Filled.Star, null, Modifier.size(28.dp), tint = color) }
+        ) { Icon(painterResource(mode.icon), null, Modifier.size(28.dp), tint = color) }
     }
 }
 
@@ -167,6 +199,8 @@ fun SlideOverlay(home: NueHome, contentColor: Color) {
         val dockSize = with(density) { min(46.dp.toPx(), plan.step - 8.dp.toPx()) }
         val rise by animateFloatAsState(if (dock && state.hot >= 0) 1f else 0f, tween(110), label = "rise")
         val swells = if (dock) plan.swell(state.finger.x, rise, dockSize, state.area.left + 16 * density.density, state.area.right - 16 * density.density) else emptyList()
+        // The recent apps near the thumb and the pinned ones further out.
+        val rings = state.recents > 0 && plan.inner > 0
         plan.panel?.let { rest ->
             val tint = panelTint(look.color, ground)
             val screen = wholeScreen()
@@ -182,6 +216,10 @@ fun SlideOverlay(home: NueHome, contentColor: Color) {
                     grown(whole.left, plan.anchor.x), grown(whole.top, plan.anchor.y), grown(whole.right, plan.anchor.x), grown(whole.bottom, plan.anchor.y),
                 ).translate(-origin)
                 drawPanel(shown, box, tint, home.picture, origin, screen)
+                if (rings) drawCircle(
+                    ink.copy(alpha = 0.55f), plan.between * out.value, plan.anchor - origin,
+                    style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx()))),
+                )
             })
             if (grid) {
                 // The name over the grid is the app's while the thumb covers its own.
@@ -197,7 +235,7 @@ fun SlideOverlay(home: NueHome, contentColor: Color) {
         }
         if (state.fromCorner) At(plan.anchor - origin) {
             Box(Modifier.size(56.dp).background(scheme.primary, CircleShape), Alignment.Center) {
-                Icon(Icons.Filled.Star, null, Modifier.size(28.dp), tint = scheme.onPrimary)
+                Icon(painterResource(home.settings.star.icon), null, Modifier.size(28.dp), tint = scheme.onPrimary)
             }
         }
         val column = plan.shape == SlideShape.COLUMN
@@ -281,18 +319,29 @@ fun SlideOverlay(home: NueHome, contentColor: Color) {
                 }
             }
         }
+        // Which ring is which, where the apps have no names under them.
+        if (rings && !state.stays) for ((ring, name) in listOf(plan.centers.take(plan.inner) to R.string.nue_star_recent, plan.centers.drop(plan.inner) to R.string.nue_star_pinned)) {
+            At(ring.maxBy { it.y } + Offset(0f, with(density) { 40.dp.toPx() }) - origin, { alpha = out.value }) {
+                Unshadowed { Text(
+                    stringResource(name), Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(9.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
+                    Color.White, 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                ) }
+            }
+        }
         // The name clear of the hand, above the app the thumb is on.
         if (!column && !grid) state.apps.getOrNull(state.hot)?.let { app ->
             val center = swells.getOrNull(state.hot)?.let { Offset(it.x, plan.centers[state.hot].y - dockSize * (it.scale - 1f)) } ?: plan.centers[state.hot]
             val way = (center - plan.anchor).let { it / it.getDistance() }.takeIf { plan.shape == SlideShape.FAN } ?: Offset(0f, -1f)
-            At(center - origin, outward = way) {
+            // Past the far ring too, whose apps it would lie on.
+            val clear = if (state.hot < plan.inner) plan.anchor + way * plan.centers.drop(plan.inner).maxOf { (it - plan.anchor).getDistance() } else center
+            At(clear - origin, outward = way) {
                 Unshadowed { Text(
                     home.nameOf(app), Modifier.background(scheme.primary, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
                     color = scheme.onPrimary, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1,
                 ) }
             }
         }
-        if (state.stays && state.fromCorner) {
+        if (state.stays && state.fromCorner && home.settings.star != StarApps.RECENT) {
             val away = with(density) { 58.dp.toPx() }
             val left = if (plan.toRight) 1f else -1f
             // On the circle or the grid; beside the others, over the darkened screen.

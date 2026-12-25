@@ -91,9 +91,11 @@ private const val STRAY = 170f
 /**
  * Lays [count] apps out around [anchor] inside [area], [named] with room for names under them;
  * [dp] is the pixels in one. In a [corner], the circle under a fan is around the thumb itself.
+ * With a [split], that many of a fan's apps have the near ring to themselves.
  */
 fun planSlide(
     wanted: SlideShape, count: Int, anchor: Offset, area: Rect, dp: Float, named: Boolean = false, corner: Boolean = false,
+    split: Int = 0,
 ): SlidePlan {
     val toRight = anchor.x < area.center.x
     val across = if (toRight) area.right - anchor.x else anchor.x - area.left
@@ -102,7 +104,7 @@ fun planSlide(
     val gaps = max(count - 1, 1)
     val rowStep = min(ROW_STEP * dp, (across - (ROW_FIRST + KEEP_IN) * dp) / gaps)
     val dockStep = min(DOCK_STEP * dp, (area.width - 2 * (MARGIN + SHELF_HALF) * dp) / gaps)
-    val fits = count <= RING_MOST || (count <= FAN_MOST && min(across, along) >= (RING_LEAST + KEEP_IN) * dp)
+    val fits = (split == 0 && count <= RING_MOST) || (count <= FAN_MOST && (split == 0 || count - split <= FAN_MOST - INNER) && min(across, along) >= (RING_LEAST + KEEP_IN) * dp)
     val shape = when (wanted) {
         SlideShape.ROW -> if (count <= 1 || rowStep >= ROW_LEAST * dp) SlideShape.ROW else SlideShape.COLUMN
         SlideShape.COLUMN -> SlideShape.COLUMN
@@ -132,7 +134,7 @@ fun planSlide(
             SlidePlan(shape, anchor, centers, toRight, up, dockStep, shelf(centers, area, dp))
         }
         SlideShape.GRID -> grid(count, anchor, area, dp, toRight, up)
-        else -> fan(count, anchor, area, dp, named, corner, toRight, up, across)
+        else -> fan(count, anchor, area, dp, named, corner, toRight, up, across, split)
     }
 }
 
@@ -195,7 +197,7 @@ private fun grid(count: Int, anchor: Offset, area: Rect, dp: Float, toRight: Boo
 }
 
 private fun fan(
-    count: Int, anchor: Offset, area: Rect, dp: Float, named: Boolean, corner: Boolean, toRight: Boolean, up: Boolean, across: Float,
+    count: Int, anchor: Offset, area: Rect, dp: Float, named: Boolean, corner: Boolean, toRight: Boolean, up: Boolean, across: Float, split: Int,
 ): SlidePlan {
     val sx = if (toRight) 1f else -1f
     val sy = if (up) -1f else 1f
@@ -208,14 +210,16 @@ private fun fan(
             (anchor.y + sy * radius * sin(angle)).coerceIn(area.top + KEEP_IN * dp, area.bottom - KEEP_IN * dp),
         )
     }
-    val inner = if (count > RING_MOST) INNER else 0
+    val inner = if (split > 0) split else if (count > RING_MOST) INNER else 0
     val radius: Float
     val centers: List<Offset>
     if (inner > 0) {
         val limit = if (up) anchor.y - area.top else area.bottom - anchor.y
         radius = min((if (named) RING_FAR_NAMED else RING_FAR) * dp, min(room, limit - KEEP_IN * dp))
         val near = min((if (named) RING_NEAR_NAMED else RING_NEAR) * dp, radius * 0.56f)
-        centers = ring(inner, near, 90f) + ring(count - inner, radius, 90f)
+        // A few stay together in the middle instead of at the two ends.
+        fun spread(n: Int) = if (split > 0) min(90f, (n - 1) * 30f) else 90f
+        centers = ring(inner, near, spread(inner)) + ring(count - inner, radius, spread(count - inner))
     } else {
         // From straight along the screen to straight up it, or as much of that as few apps need.
         val spread = min(90f, (count - 1) * 30f)
@@ -228,6 +232,11 @@ private fun fan(
     val around = centers.maxOf { (it - middle).getDistance() } + CIRCLE_PAST * dp
     return SlidePlan(SlideShape.FAN, anchor, centers, toRight, up, radius, Rect(middle, around), round = true, inner = inner)
 }
+
+/** How far from the thumb the near ring ends and the far one begins, when there are two. */
+val SlidePlan.between: Float
+    get() = if (inner == 0) 0f
+    else (centers.take(inner).maxOf { (it - anchor).getDistance() } + centers.drop(inner).minOf { (it - anchor).getDistance() }) / 2f
 
 /** Which app the thumb at [finger] means, or -1. */
 fun SlidePlan.pick(finger: Offset, dp: Float): Int {
@@ -251,9 +260,7 @@ fun SlidePlan.pick(finger: Offset, dp: Float): Int {
             val distance = moved.getDistance()
             // By direction only, so a short flick and a long reach mean the same app. Only with two
             // rings does it matter how far.
-            val far = (centers.take(inner).maxOfOrNull { (it - anchor).getDistance() } ?: 0f).let { near ->
-                inner > 0 && distance > (near + centers.drop(inner).minOf { (it - anchor).getDistance() }) / 2f
-            }
+            val far = inner > 0 && distance > between
             val ring = if (inner == 0) centers.indices else if (far) inner..centers.lastIndex else 0 until inner
             fun turn(i: Int): Float {
                 val to = centers[i] - anchor

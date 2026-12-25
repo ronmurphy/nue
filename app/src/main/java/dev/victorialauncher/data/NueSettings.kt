@@ -11,6 +11,7 @@ import dev.nue.icons.IconEffects
 import dev.nue.icons.Icons
 import dev.nue.player.BOOK_APPS
 import dev.nue.slide.SlideShape
+import dev.nue.slide.StarApps
 
 /** How text over the wallpaper is kept readable. The text color setting, unless Auto, still picks the color. */
 enum class LetterStyle {
@@ -54,6 +55,8 @@ data class NueSettings(
     /** The pinned apps' button in the bottom corner. */
     val showPins: Boolean = true,
     val pins: List<String> = emptyList(),
+    /** Whether that button holds the pinned apps, the ones last used, or both. */
+    val star: StarApps = StarApps.PINNED,
     /** Whether one app, search or the assistant is set for the corner; only read, never saved from here. */
     val cornerTaken: Boolean = false,
     val pinsLeft: Boolean = false,

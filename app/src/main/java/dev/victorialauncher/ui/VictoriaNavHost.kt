@@ -813,8 +813,8 @@ fun VictoriaNavHost(
         }
     }
     KeepGlassPicture(nueHome)
-    LaunchedEffect(appsByKey, nameOverrides, hapticsEnabled) {
-        nueHome.apps = appsByKey; nueHome.names = nameOverrides; nueHome.haptics = hapticsEnabled
+    LaunchedEffect(appsByKey, nameOverrides, hapticsEnabled, hiddenApps) {
+        nueHome.apps = appsByKey; nueHome.names = nameOverrides; nueHome.haptics = hapticsEnabled; nueHome.hiddenApps = hiddenApps
     }
 
     CompositionLocalProvider(LocalNueHome provides nueHome) {

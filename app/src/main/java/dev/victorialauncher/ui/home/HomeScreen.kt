@@ -1699,7 +1699,7 @@ fun HomeScreen(
                 leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                 onClick = { backgroundMenu = false; onManageFavorites() },
             )
-            if (nue.showPins) DropdownMenuItem(
+            if (nue.showPins && nue.star != dev.nue.slide.StarApps.RECENT) DropdownMenuItem(
                 text = { Text(stringResource(R.string.nue_pins_choose)) },
                 leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
                 onClick = { backgroundMenu = false; nueHome.choosingPins = true },

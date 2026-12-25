@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.nue.arrange.wholeScreen
 import dev.nue.glass.BackgroundSheet
 import dev.nue.glass.label
@@ -67,7 +69,19 @@ fun PinnedSettings(nue: NueSettings, onUpdate: ((NueSettings) -> NueSettings) ->
     val title = stringResource(R.string.nue_pins)
     SwitchRow(stringResource(R.string.nue_pins_show), nue.showPins) { on -> onUpdate { it.copy(showPins = on) } }
     if (nue.showPins) {
-        SettingsLinkRow(
+        val context = LocalContext.current
+        var allowed by remember { mutableStateOf(true) }
+        var asking by remember { mutableStateOf(false) }
+        LifecycleResumeEffect(Unit) { allowed = Recents.allowed(context); onPauseOrDispose { } }
+        Choice(stringResource(R.string.nue_star_holds), StarApps.entries.map { it to stringResource(it.label) }, nue.star) { star ->
+            onUpdate { it.copy(star = star) }
+            if (star != StarApps.PINNED && !allowed) asking = true
+        }
+        if (nue.star != StarApps.PINNED && !allowed) {
+            SettingsLinkRow(stringResource(R.string.nue_recents_ask), stringResource(R.string.nue_recents_missing)) { asking = true }
+        }
+        if (asking) AskForRecents { asking = false }
+        if (nue.star != StarApps.RECENT) SettingsLinkRow(
             title,
             nue.pins.mapNotNull { home.apps[it] }.joinToString { home.nameOf(it) }.ifEmpty { stringResource(R.string.nue_pins_none) },
         ) { choosing = true }
